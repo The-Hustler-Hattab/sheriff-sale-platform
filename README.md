@@ -1,0 +1,113 @@
+# Allegheny County sheriff sale ingestion
+
+The pipeline discovers county PDFs, archives the original bytes by SHA-256, and publishes validated sale snapshots to PostgreSQL. The [Sheriff’s Sales page](https://sheriffalleghenycounty.com/sheriffs-sales/) is the primary source. Historical backfill also uses the county’s [public WordPress media endpoint](https://sheriffalleghenycounty.com/wp-json/wp/v2/media?mime_type=application%2Fpdf) and selects the year from the auction date printed in each PDF.
+
+## PostgreSQL setup and SQLite migration
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run `uv sync` from the project root. Set `POSTGRES_URL` to the existing PostgreSQL database and add `POSTGRES_SCHEMA=sheriff_sale_platform` to `.env`. Both settings are required for database operations. Environment variables take precedence over `.env`. Percent-encode reserved characters in the URL username and password.
+
+The database name comes from the URL. The schema selects a namespace within that database and supports names with hyphens. Tables, views, sequences, and Alembic history use this namespace. The database role needs database CREATE permission if the schema is absent, or schema CREATE and USAGE to initialize an existing schema. A schema move requires ownership of the application tables and view in the source, plus permission to create objects in the destination. Use a direct PostgreSQL connection or a session-mode pooler for advisory locks.
+
+For a fresh installation, check the configured database, initialize the schema, and preview the SQLite import.
+
+```sh
+uv run sheriff-pipeline db check
+uv run sheriff-pipeline db status
+uv run sheriff-pipeline db upgrade
+uv run sheriff-pipeline db migrate-sqlite --dry-run
+uv run sheriff-pipeline db migrate-sqlite
+uv run sheriff-pipeline db validate
+```
+
+`uv run alembic upgrade head` is equivalent to `db upgrade`. Schema changes run explicitly, and ingestion checks the current Alembic revision at startup.
+
+For an existing PostgreSQL installation, run `db check` to find candidate legacy schemas. Move the existing objects before initializing an empty destination. Substitute the actual legacy schema name for `public` if needed.
+
+```sh
+uv run sheriff-pipeline db migrate-schema --from-schema public --dry-run
+uv run sheriff-pipeline db migrate-schema --from-schema public
+uv run sheriff-pipeline db upgrade
+uv run sheriff-pipeline db validate
+```
+
+The preview reports object and sequence collisions before making changes. A successful move retains the original tables, indexes, identity sequences, view, and Alembic revision. It verifies the catalog identities, row counts, and current-sale view before committing. If the old schema contains unrelated objects, they stay in place.
+
+The import reads `$SHERIFF_DATA_DIR/sheriff-sales.sqlite3` by default. Use `--source <path>` to select a different file. Finish any outstanding SQLite ingestion before taking the final migration snapshot. Keep the archived PDFs in the same data directory so the stored relative paths still resolve.
+
+A dry run reports rows it would insert, rows already present, and conflicts. Resolve conflicts before importing. The real import preserves IDs, timestamps, status labels, hashes, monetary values, history, and quarantine. It verifies every imported row and its current-view membership before committing. Exact matches are skipped on a retry. The SQLite file stays available for reference.
+
+Migration reports are saved under `reports/migration-*.json` within the data directory. `db validate` checks PostgreSQL relationships and the current-sales view. The top-level `validate` command also checks published originals on disk and reports outstanding quarantine findings. The [data dictionary](docs/database-schema.md) describes the underlying tables.
+
+## Ingestion commands
+
+```sh
+uv run sheriff-pipeline discover
+uv run sheriff-pipeline download
+uv run sheriff-pipeline ingest
+uv run sheriff-pipeline backfill --year 2025
+uv run sheriff-pipeline parse --file /data/example.pdf
+uv run sheriff-pipeline reprocess --document-id 123
+uv run sheriff-pipeline validate
+uv run sheriff-pipeline profile
+```
+
+`discover` and `parse` can run without a database connection. `download` archives the original and records its date and page count. `ingest` refreshes official links and processes archived revisions. `reprocess` verifies and reads the stored PDF by document ID. Use `uv run playwright install chromium` for rendered discovery. Tesseract handles image-only pages when it is on PATH.
+
+Shared flags such as `--data-dir`, `--archive`, `--browser always` and `--no-ocr` go before the command.
+
+| Environment variable | Default | Purpose |
+| --- | --- | --- |
+| `POSTGRES_URL` | required for database operations | Synchronous PostgreSQL connection string |
+| `POSTGRES_SCHEMA` | required for database operations | Application namespace inside the configured PostgreSQL database |
+| `SHERIFF_DATA_DIR` | `data` locally and `/data` in Kubernetes | Originals, reports, and the default legacy input path |
+| `SHERIFF_INCLUDE_ARCHIVE` | `false` locally and `true` in Kubernetes | Include the public media archive during normal discovery |
+| `SHERIFF_BROWSER` | `auto` | Use Chromium when static discovery finds no links, or set `always` or `never` |
+| `SHERIFF_OCR` | `true` | Enable Tesseract for image-only pages |
+| `SHERIFF_AUCTION_DATES` | empty | Comma-separated `YYYY-MM-DD` dates for additional runs |
+
+Originals live under `raw/sheriff-sales/YYYY/MM/<document-type>/<sha256>.pdf`. Undated originals are available under `_undated`. The `current_sale_records` view exposes published snapshots. Full county reports publish by auction date and document type. Supplemental reports keep separate revisions by source URL. Failed revisions leave the prior snapshot available. Inactive sales that lack property details in the source remain visible with a warning.
+
+The parser checks printed page sequences and summary totals when available. Reports are written to stdout and saved under `reports/`. Insert and update counts refer to sale identifiers newly published or carried forward. Peak memory is the sampled aggregate RSS of the process and its subprocesses.
+
+## Data quality and profiling
+
+A CountySuite sale with blank address, municipality and parcel cells can publish when the parser verifies the native PDF headings, cell borders and absence of source marks. The sale keeps its case number, bid and status. It has zero property rows and is ineligible for property enrichment or valuation. The warning preserves the original record text, page and PDF bounding box. An unreadable or unfamiliar layout still blocks publication.
+
+A reparse of the same PDF must retain previously extracted sales and property identifiers. A new revision may omit previously published property details when the source cells are verified blank. Failed attempts leave the published snapshot and deliberately retain unresolved findings. Repeated findings reuse the open entry. A completed successful attempt resolves findings that no longer apply.
+
+Use `uv run sheriff-pipeline profile` to write a read-only JSON report to `reports/profile-*.json` under the configured data directory. The historical metrics cover all stored sale snapshots, including the published subset. The current metrics come from the current-sales view. The report also lists the count of noncurrent sales, document outcomes, and open and resolved findings. Property-level address and parcel counts cover existing property rows. Sales without a property row are counted separately.
+
+## Local administration dashboard
+
+Install the optional `admin` dependency group and launch on localhost.
+
+```powershell
+uv sync --group admin
+uv run --group admin streamlit run admin/app.py --server.address 127.0.0.1
+```
+
+On Windows, `.\admin\start.ps1` wraps the launch command. The dashboard uses your existing PostgreSQL and data directory settings. The pages cover Overview, Pipeline, Documents, Sales, Properties, Quarantine, Data Quality, Database, Architecture and Lineage, Documentation, and Settings.
+
+Start in Database to inspect connectivity and the Alembic revision. Use Pipeline for explicit command execution and monitoring. Open Documents to compare a local PDF page with extracted rows, and follow a sale or finding's document link to investigate its source. Learning Mode expands additional context and CLI references. The Documentation page includes the My First Ingestion walkthrough and glossary.
+
+The app binds to localhost and requires confirmation for database-writing operations. It keeps local job state and redacted logs under the configured data directory. Only files inside that directory can be previewed. The admin dependencies and dashboard stay out of the production batch image and Kubernetes manifests. For cache controls, verification and troubleshooting, see the [administration dashboard guide](docs/admin-dashboard.md).
+
+## Kubernetes
+
+Build the image from `Dockerfile` and set the image references in `k8s/ingestion.yaml` and `k8s/database-upgrade.yaml`. The manifests read `POSTGRES_URL` from the `sheriff-sale-postgres` Secret and `POSTGRES_SCHEMA` from the `sheriff-sale-ingestion` ConfigMap. Run the separate database upgrade Job before starting ingestion. The ingestion PVC stores originals and reports.
+
+The main CronJob runs at 5:00 a.m. `America/New_York`. For extra auction-day runs, set `SHERIFF_AUCTION_DATES` in the ConfigMap, adjust the second schedule, and set `suspend: false` on that CronJob.
+
+## Tests
+
+Set `TEST_POSTGRES_URL` in the shell to a disposable PostgreSQL database for database integration tests. The test role needs permission to create schemas there. The tests create isolated schemas and reject a test URL pointing at the same database as `POSTGRES_URL`.
+
+Set `SHERIFF_TEST_NETWORK=1` to fetch the official integration PDFs or set `SHERIFF_TEST_PDF_DIR` to a directory containing `jan27.pdf`, `jan25.pdf`, `jan26.pdf`, `feb26.pdf`, and `dec26-results.pdf`. The provided December listing URL returned HTTP 404 during Phase 1 verification. The suite uses the county’s December results for December coverage.
+
+```sh
+uv run ruff format .
+uv run ruff check .
+uv run mypy --strict src tests
+uv run pytest
+```
+

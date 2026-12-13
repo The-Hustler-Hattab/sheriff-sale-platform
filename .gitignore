@@ -1,0 +1,11 @@
+.venv/
+.scratch/
+data/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+.history/

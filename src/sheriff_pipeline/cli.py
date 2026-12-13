@@ -1,0 +1,283 @@
+"""Command-line entry point for the Allegheny County sale pipeline."""
+
+import argparse
+import json
+import os
+import sys
+from dataclasses import asdict
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import httpx
+from sqlalchemy.engine import Engine
+from sqlalchemy.exc import SQLAlchemyError
+
+from sheriff_pipeline.database import Database
+from sheriff_pipeline.db_cli import run_database_command
+from sheriff_pipeline.discovery import BrowserMode, discover
+from sheriff_pipeline.domain import DocumentType, RunReport
+from sheriff_pipeline.parsing import parse_pdf
+from sheriff_pipeline.pipeline import Config, Pipeline, RunMetrics
+from sheriff_pipeline.postgres import (
+    DatabaseError,
+    checked_connection,
+    create_database_engine,
+    database_error,
+    exclusive_run,
+    require_schema,
+)
+from sheriff_pipeline.profile import publish_profile
+from sheriff_pipeline.reports import publish_report
+from sheriff_pipeline.settings import Settings, load_settings
+
+
+class Arguments(argparse.Namespace):
+    """Typed values assigned by the CLI argument parser."""
+
+    data_dir: Path | None
+    browser: BrowserMode | None
+    archive: bool | None
+    ocr: bool | None
+    command: str
+    auction_day: bool
+    year: int
+    file: Path
+    type: DocumentType
+    document_id: int
+    db_command: str
+    source: Path | None
+    from_schema: str | None
+    dry_run: bool
+
+
+def _argument_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="sheriff-pipeline", description=__doc__)
+    parser.add_argument("--data-dir", type=Path)
+    parser.add_argument("--browser", type=BrowserMode, choices=list(BrowserMode))
+    parser.add_argument(
+        "--archive", action=argparse.BooleanOptionalAction, default=None
+    )
+    parser.add_argument("--ocr", action=argparse.BooleanOptionalAction, default=None)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("discover", help="List official source links")
+    commands.add_parser("download", help="Preserve source PDFs for later processing")
+    ingest = commands.add_parser(
+        "ingest", help="Refresh sources, process documents and emit a quality report"
+    )
+    ingest.add_argument(
+        "--auction-day",
+        action="store_true",
+        help="Run only on dates in SHERIFF_AUCTION_DATES",
+    )
+    backfill = commands.add_parser(
+        "backfill", help="Process historical auction documents"
+    )
+    backfill.add_argument(
+        "--year", type=int, required=True, choices=range(1900, 2200), metavar="YYYY"
+    )
+    parse = commands.add_parser(
+        "parse", help="Inspect a local PDF and print its records and findings"
+    )
+    parse.add_argument("--file", required=True, type=Path)
+    parse.add_argument(
+        "--type",
+        type=DocumentType,
+        choices=list(DocumentType),
+        default=DocumentType.UNKNOWN,
+    )
+    reprocess = commands.add_parser(
+        "reprocess", help="Retry a source using its preserved original"
+    )
+    reprocess.add_argument("--document-id", type=int, required=True)
+    commands.add_parser("validate", help="Audit published originals and quarantine")
+    commands.add_parser(
+        "profile", help="Report quality metrics for historical and published snapshots"
+    )
+    db = commands.add_parser("db", help="Manage the configured PostgreSQL schema")
+    db.set_defaults(source=None, dry_run=False, from_schema=None)
+    db_commands = db.add_subparsers(dest="db_command", required=True)
+    db_commands.add_parser(
+        "check", help="Check PostgreSQL connectivity, schema and permissions"
+    )
+    db_commands.add_parser("upgrade", help="Apply Alembic migrations")
+    db_commands.add_parser(
+        "status", help="Show installed schema revisions and record counts"
+    )
+    db_commands.add_parser(
+        "validate", help="Check database relationships and snapshot consistency"
+    )
+    migrate = db_commands.add_parser(
+        "migrate-sqlite", help="Compare and import the original SQLite database"
+    )
+    migrate.add_argument(
+        "--source", type=Path, help="Override the original SQLite database path"
+    )
+    migrate.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Compare both databases without writing any rows",
+    )
+    move = db_commands.add_parser(
+        "migrate-schema", help="Move the application from a legacy PostgreSQL schema"
+    )
+    move.add_argument("--from-schema", required=True)
+    move.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Inspect objects and conflicts without moving them",
+    )
+    return parser
+
+
+def _parse_file(path: Path, kind: DocumentType, *, ocr: bool) -> int:
+    result = parse_pdf(path.read_bytes(), kind, ocr=ocr)
+    print(
+        json.dumps(
+            {
+                "document_type": result.kind,
+                "sale_date": str(result.sale_date) if result.sale_date else None,
+                "page_count": result.page_count,
+                "records_detected": result.records_detected,
+                "records": [
+                    record.model_dump(mode="json") for record in result.records
+                ],
+                "findings": [asdict(finding) for finding in result.findings],
+            },
+            indent=2,
+        )
+    )
+    return int(result.has_errors)
+
+
+def _auction_day(settings: Settings) -> bool:
+    today = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+    return today in {value.strip() for value in settings.auction_dates.split(",")}
+
+
+def _execute_pipeline(args: Arguments, pipeline: Pipeline) -> bool:
+    report = pipeline.report
+    stop = False
+    if args.command in {"download", "ingest", "backfill"}:
+        pipeline.refresh()
+        stop = not report.documents_discovered or (
+            args.command == "backfill" and report.archive_available is False
+        )
+    if args.command in {"ingest", "backfill"}:
+        pipeline.process_pending(year=args.year if args.command == "backfill" else None)
+    elif args.command == "reprocess":
+        document = pipeline.db.get(args.document_id)
+        if document is None:
+            report.diagnostics.append(f"Unknown source document {args.document_id}")
+            stop = True
+        else:
+            pipeline.process(document, force=True)
+    elif args.command == "validate":
+        pipeline.validate()
+    return stop
+
+
+def _print_progress(message: str) -> None:
+    print(f"[stage] {message}", file=sys.stderr, flush=True)
+
+
+def _run_pipeline(
+    args: Arguments, settings: Settings, config: Config, client: httpx.Client
+) -> int:
+    metrics = RunMetrics()
+    report = RunReport()
+    engine: Engine | None = None
+    stop = False
+    try:
+        if args.command == "ingest" and args.auction_day and not _auction_day(settings):
+            report.diagnostics.append(
+                "No auction is scheduled for today in SHERIFF_AUCTION_DATES."
+            )
+        else:
+            engine = create_database_engine(
+                settings.database_url(), settings.database_schema()
+            )
+            with checked_connection(engine) as connection, exclusive_run(connection):
+                require_schema(connection)
+                connection.commit()
+                progress = (
+                    _print_progress
+                    if os.getenv("SHERIFF_ADMIN_PROGRESS") == "1"
+                    else None
+                )
+                pipeline = Pipeline(config, client, Database(engine), progress=progress)
+                report = pipeline.report
+                stop = _execute_pipeline(args, pipeline)
+    except (OSError, DatabaseError, ValueError) as exc:
+        report.diagnostics.append(str(exc))
+        stop = True
+    except SQLAlchemyError as exc:
+        report.diagnostics.append(
+            str(database_error("PostgreSQL ingestion operation failed", exc))
+        )
+        stop = True
+    finally:
+        if engine is not None:
+            engine.dispose()
+        metrics.finish(report)
+    publish_report(config.data_dir, report)
+    return int(stop or bool(report.documents_failed or report.quality_findings))
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the requested sheriff sale command and return its exit code."""
+    args = Arguments()
+    _argument_parser().parse_args(argv, namespace=args)
+    try:
+        settings = load_settings()
+        root = (args.data_dir or settings.data_dir).resolve()
+        config = Config(
+            data_dir=root,
+            browser=args.browser or settings.browser,
+            include_archive=args.command == "backfill"
+            or (settings.include_archive if args.archive is None else args.archive),
+            ocr=settings.ocr if args.ocr is None else args.ocr,
+        )
+        if args.command == "db":
+            return run_database_command(
+                settings,
+                args.db_command,
+                root,
+                source=args.source,
+                from_schema=args.from_schema,
+                dry_run=args.dry_run,
+            )
+        if args.command == "parse":
+            return _parse_file(args.file, args.type, ocr=config.ocr)
+        if args.command == "profile":
+            publish_profile(settings, root)
+            return 0
+        with httpx.Client(
+            timeout=httpx.Timeout(45, connect=15),
+            headers={"User-Agent": "AlleghenySheriffSalePipeline/0.1"},
+        ) as client:
+            if args.command == "discover":
+                found = discover(
+                    client,
+                    config.page_url,
+                    browser=config.browser,
+                    historical=config.include_archive,
+                )
+                print(
+                    json.dumps(
+                        {
+                            "documents": [
+                                item.model_dump(mode="json")
+                                for item in found.candidates.values()
+                            ],
+                            "archive_available": found.archive_available,
+                            "diagnostics": found.diagnostics,
+                        },
+                        indent=2,
+                    )
+                )
+                return int(not found.candidates)
+            return _run_pipeline(args, settings, config, client)
+    except (OSError, DatabaseError, ValueError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 1

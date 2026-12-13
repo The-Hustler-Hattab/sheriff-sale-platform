@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sheriff-sale-database-upgrade
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 600
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: database-upgrade
+          image: sheriff-sale-pipeline:0.1.0
+          args: ["db", "upgrade"]
+          env:
+            - name: POSTGRES_SCHEMA
+              valueFrom:
+                configMapKeyRef:
+                  name: sheriff-sale-ingestion
+                  key: POSTGRES_SCHEMA
+            - name: POSTGRES_URL
+              valueFrom:
+                secretKeyRef:
+                  name: sheriff-sale-postgres
+                  key: POSTGRES_URL
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+

@@ -1,0 +1,131 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sheriff-sale-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sheriff-sale-ingestion
+data:
+  SHERIFF_DATA_DIR: /data
+  POSTGRES_SCHEMA: sheriff_sale_platform
+  SHERIFF_INCLUDE_ARCHIVE: "true"
+  SHERIFF_AUCTION_DATES: ""
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sheriff-sale-ingestion
+spec:
+  schedule: "0 5 * * *"
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 1800
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 7200
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            fsGroup: 10001
+          containers:
+            - name: ingestion
+              image: sheriff-sale-pipeline:0.1.0
+              args: ["ingest"]
+              env:
+                - name: POSTGRES_SCHEMA
+                  valueFrom:
+                    configMapKeyRef:
+                      name: sheriff-sale-ingestion
+                      key: POSTGRES_SCHEMA
+                - name: POSTGRES_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: sheriff-sale-postgres
+                      key: POSTGRES_URL
+              envFrom:
+                - configMapRef:
+                    name: sheriff-sale-ingestion
+              resources:
+                requests:
+                  memory: "512Mi"
+                  cpu: "250m"
+                limits:
+                  memory: "2Gi"
+                  cpu: "1000m"
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: sheriff-sale-data
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sheriff-sale-ingestion-auction-day
+spec:
+  # Hourly from 8 AM to 6 PM on configured auction dates. Adjust as needed.
+  schedule: "0 8-18 * * *"
+  timeZone: America/New_York
+  suspend: true
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 1800
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            fsGroup: 10001
+          containers:
+            - name: ingestion
+              image: sheriff-sale-pipeline:0.1.0
+              args: ["ingest", "--auction-day"]
+              env:
+                - name: POSTGRES_SCHEMA
+                  valueFrom:
+                    configMapKeyRef:
+                      name: sheriff-sale-ingestion
+                      key: POSTGRES_SCHEMA
+                - name: POSTGRES_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: sheriff-sale-postgres
+                      key: POSTGRES_URL
+              envFrom:
+                - configMapRef:
+                    name: sheriff-sale-ingestion
+              resources:
+                requests:
+                  memory: "512Mi"
+                  cpu: "250m"
+                limits:
+                  memory: "2Gi"
+                  cpu: "1000m"
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: sheriff-sale-data
+

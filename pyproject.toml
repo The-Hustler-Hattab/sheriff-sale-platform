@@ -1,0 +1,61 @@
+[project]
+name = "sheriff-sale-pipeline"
+version = "0.1.0"
+description = "Allegheny County sheriff sale PDF ingestion"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.14,<2",
+    "beautifulsoup4>=4.13,<5",
+    "httpx>=0.28,<1",
+    "pdfplumber>=0.11.7,<0.12",
+    "pillow>=13,<14",
+    "playwright>=1.51,<2",
+    "psutil>=7,<8",
+    "psycopg2-binary>=2.9,<3",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.8,<3",
+    "sqlalchemy>=2.0.38,<2.1",
+    "tzdata>=2025.1",
+]
+
+[project.scripts]
+sheriff-pipeline = "sheriff_pipeline.cli:main"
+
+[dependency-groups]
+dev = ["mypy>=1.15", "pytest>=8.3", "ruff>=0.11", "types-psutil>=7"]
+admin = [
+    "streamlit>=1.50,<2",
+    "plotly>=6,<7",
+    "pandas>=2.2,<4",
+    "pandas-stubs",
+    "psutil>=7,<8",
+    "filelock>=3.16,<4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sheriff_pipeline"]
+dev-mode-dirs = ["src", "."]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+show_error_codes = true
+pretty = true
+plugins = ["pydantic.mypy"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.pytest.ini_options]
+markers = [
+    "official: integration test using public county documents",
+    "postgres: integration test using disposable PostgreSQL schemas",
+]
