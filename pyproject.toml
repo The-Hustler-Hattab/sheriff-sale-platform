@@ -23,6 +23,7 @@ sheriff-pipeline = "sheriff_pipeline.cli:main"
 
 [dependency-groups]
 dev = ["mypy>=1.15", "pytest>=8.3", "ruff>=0.11", "types-psutil>=7"]
+assessments = ["duckdb>=1.4,<2"]
 admin = [
     "streamlit>=1.50,<2",
     "plotly>=6,<7",
@@ -31,6 +32,9 @@ admin = [
     "psutil>=7,<8",
     "filelock>=3.16,<4",
 ]
+
+[tool.uv]
+default-groups = ["dev", "assessments"]
 
 [build-system]
 requires = ["hatchling"]

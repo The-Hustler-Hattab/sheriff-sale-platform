@@ -36,6 +36,21 @@ class Settings(BaseSettings):
     )
     ocr: bool = Field(default=True, validation_alias="SHERIFF_OCR")
     auction_dates: str = Field(default="", validation_alias="SHERIFF_AUCTION_DATES")
+    assessment_resource_id: str | None = Field(
+        default=None, validation_alias="SHERIFF_ASSESSMENT_RESOURCE_ID"
+    )
+    assessment_timeout: float = Field(
+        default=60, ge=5, le=600, validation_alias="SHERIFF_ASSESSMENT_TIMEOUT"
+    )
+    assessment_retries: int = Field(
+        default=2, ge=0, le=5, validation_alias="SHERIFF_ASSESSMENT_RETRIES"
+    )
+    assessment_memory_mb: int = Field(
+        default=768, ge=128, le=16384, validation_alias="SHERIFF_ASSESSMENT_MEMORY_MB"
+    )
+    assessment_threads: int = Field(
+        default=2, ge=1, le=16, validation_alias="SHERIFF_ASSESSMENT_THREADS"
+    )
 
     def database_url(self) -> URL:
         """Return the validated synchronous URL without exposing its credentials."""

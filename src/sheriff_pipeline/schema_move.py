@@ -11,7 +11,9 @@ from sqlalchemy.schema import CreateSchema
 from sheriff_pipeline.database import integrity_issues
 from sheriff_pipeline.postgres import (
     APP_TABLES,
+    APP_VIEWS,
     CURRENT_VIEW,
+    SHERIFF_TABLES,
     VERSION_TABLE,
     DatabaseError,
     configured_schema,
@@ -23,7 +25,7 @@ from sheriff_pipeline.postgres import (
 from sheriff_pipeline.settings import postgres_schema
 
 TABLES = (*APP_TABLES, VERSION_TABLE)
-KINDS = {**dict.fromkeys(TABLES, "r"), CURRENT_VIEW: "v"}
+KINDS = {**dict.fromkeys(TABLES, "r"), **dict.fromkeys(APP_VIEWS, "v")}
 RELATION_TYPES = {
     "r": "table",
     "v": "view",
@@ -65,6 +67,15 @@ class MoveReport(BaseModel):
         return self.outcome in {"planned", "moved", "no_source_objects"}
 
 
+def _revision_relations(revisions: tuple[str, ...]) -> set[str]:
+    if revisions in {(), ("0001_postgresql",), ("0002_quality_findings",)}:
+        return {*SHERIFF_TABLES, VERSION_TABLE, CURRENT_VIEW}
+    required = set(KINDS)
+    if revisions == ("0003_assessment_architecture",):
+        required.remove("historical_enriched_sale_properties")
+    return required
+
+
 def _inventory(connection: Connection, schema: str) -> list[Relation]:
     rows = connection.execute(
         text("""
@@ -89,19 +100,26 @@ def _inventory(connection: Connection, schema: str) -> list[Relation]:
         JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
         ORDER BY c.relname
     """),
-        {"schema": schema, "names": list(KINDS)},
+        {
+            "schema": schema,
+            "names": list(
+                _revision_relations(revision_status(connection, schema).current)
+            ),
+        },
     ).mappings()
     return [Relation.model_validate(row) for row in rows]
 
 
-def _counts(connection: Connection, schema: str) -> dict[str, int]:
+def _counts(
+    connection: Connection, schema: str, main: dict[str, Relation]
+) -> dict[str, int]:
     return {
         name: connection.execute(
             text(
                 f"SELECT count(*) FROM {qualified_relation(connection.dialect, schema, name)}"
             )
         ).scalar_one()
-        for name in KINDS
+        for name in main
     }
 
 
@@ -171,7 +189,9 @@ def _plan(
 ) -> dict[str, Relation]:
     source, target = report.from_schema, report.to_schema
     main = {obj.name: obj for obj in objects if obj.name in KINDS}
-    missing = sorted(set(KINDS) - main.keys())
+    revisions = revision_status(connection, source).current
+    required = _revision_relations(revisions)
+    missing = sorted(required - main.keys())
     wrong = sorted(name for name, obj in main.items() if obj.kind != KINDS[name])
     if missing or wrong:
         raise DatabaseError(
@@ -181,6 +201,30 @@ def _plan(
         obj.name: RELATION_TYPES.get(obj.kind, obj.kind) for obj in objects
     }
     report.conflicts.extend(_conflicts(connection, target, objects))
+    if "parcel_match_history" in main:
+        function_name = "assessment_parcel_audit"
+        target_function = qualified_relation(connection.dialect, target, function_name)
+        if connection.scalar(
+            text("SELECT to_regprocedure(:signature)"),
+            {"signature": target_function + "()"},
+        ):
+            report.conflicts.append(
+                f"Destination schema {target!r} already contains {function_name}()."
+            )
+        source_function = qualified_relation(connection.dialect, source, function_name)
+        if not connection.scalar(
+            text(
+                "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid=:oid AND tgname='immutable_decisions' AND tgfoid=to_regprocedure(:signature))"
+            ),
+            {
+                "oid": main["parcel_match_history"].oid,
+                "signature": source_function + "()",
+            },
+        ):
+            raise DatabaseError(
+                "The assessment audit function does not belong to the expected source trigger."
+            )
+        report.objects[function_name] = "trigger function"
     if report.conflicts:
         return main
     report.revisions = revision_status(connection, source).current
@@ -219,12 +263,17 @@ def _move(
     if report.creates_schema:
         connection.execute(CreateSchema(target))
     schema_sql = connection.dialect.identifier_preparer.quote_identifier(target)
-    table_oids = [main[name].oid for name in TABLES]
+    table_oids = [main[name].oid for name in TABLES if name in main]
     constraints = _constraints(connection, table_oids, source)
-    for name in KINDS:
+    for name in main:
         original = qualified_relation(connection.dialect, source, name)
-        kind_sql = "VIEW" if name == CURRENT_VIEW else "TABLE"
+        kind_sql = "VIEW" if name in APP_VIEWS else "TABLE"
         connection.execute(text(f"ALTER {kind_sql} {original} SET SCHEMA {schema_sql}"))
+    if "parcel_match_history" in main:
+        function = qualified_relation(
+            connection.dialect, source, "assessment_parcel_audit"
+        )
+        connection.execute(text(f"ALTER FUNCTION {function}() SET SCHEMA {schema_sql}"))
     actual = {obj.oid: obj for obj in _inventory(connection, target)}
     if set(actual) != {obj.oid for obj in objects} or any(
         obj.namespace != target for obj in actual.values()
@@ -241,7 +290,7 @@ def _move(
         )
     if revision_status(connection).current != report.revisions:
         raise DatabaseError("Alembic history changed during the schema move.")
-    report.destination_counts = _counts(connection, target)
+    report.destination_counts = _counts(connection, target, main)
     if report.destination_counts != report.source_counts:
         raise DatabaseError("Row counts changed during the schema move.")
     issues = integrity_issues(connection)
@@ -284,13 +333,14 @@ def migrate_schema(
                 names = ", ".join(
                     qualified_relation(connection.dialect, source, name)
                     for name in TABLES
+                    if name in main
                 )
                 connection.execute(text(f"LOCK TABLE {names} IN ACCESS EXCLUSIVE MODE"))
                 if _inventory(connection, source) != objects:
                     raise DatabaseError(
                         "The source catalog changed while waiting for locks. Retry the move."
                     )
-            report.source_counts = _counts(connection, source)
+            report.source_counts = _counts(connection, source, main)
             if not dry_run:
                 _move(connection, report, objects, main)
         report.outcome = "planned" if dry_run else "moved"

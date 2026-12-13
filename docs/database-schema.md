@@ -4,7 +4,7 @@ The Alembic baseline creates four application tables, the current-sale view, and
 
 SQLAlchemy maps the declarative metadata to the selected namespace for each engine. Alembic inspects only tracked tables in that schema for autogeneration. When authoring a revision with explicit table or view names, resolve the namespace with `op.get_context().version_table_schema` so the revision can run under different configurations.
 
-For legacy PostgreSQL installations, `db migrate-schema` relocates the four tables, the view and the Alembic revision table within the same database. The table moves carry their dependent indexes, constraints and owned identity sequences. The command verifies catalog identity, history and row counts before commit.
+For legacy PostgreSQL installations, `db migrate-schema` relocates the application relations installed at the source revision, their audit function where present, and the Alembic revision table within the same database. The table moves carry their dependent indexes, constraints and owned identity sequences. The command verifies catalog identity, history and row counts before commit.
 
 ```mermaid
 erDiagram
@@ -140,3 +140,12 @@ A view with the same columns and types as `sale_records`. It returns sales whose
 | --- | --- | --- |
 | `version_num` | VARCHAR(32) | Primary key recording the applied Alembic revision. |
 
+## County assessment and parcel matching
+
+The [assessment architecture dictionary](assessment-database-architecture.md) defines every new field, relationship, enum, constraint, index and reporting view. Revision 0003 adds six tables and four views. [Temporal membership](assessment-history-strategy.md) preserves unchanged observations. [Matching decisions](parcel-matching-data-model.md) retain the original sheriff evidence through reprocessing. Follow the [migration guide](assessment-migration-guide.md) to install or rehearse rollback.
+
+## Current evidence for sheriff enrichment
+
+Revision `0004_enrichment` adds `historical_enriched_sale_properties` at sheriff-property / parcel-occurrence grain. The published and upcoming views reuse that projection and preserve unmatched sheriff properties. County characteristics require an approved, unflagged link supported by the currently published assessment source. A manual approval can retain its audited county identity while flagged for a human recheck. [Matching operations and rules](production-parcel-matching.md)
+
+Phase 2.5 records normalized address components, terminal annotations, county class and use, shared PARIDs, raw identifier suffixes and conflict codes in the existing parcel decision evidence. Single-occurrence manual reviews store the reviewed county identity and publication hash. An explicit unresolved hold uses `REVIEW_REQUIRED` with `evidence.manual_hold`. The database trigger appends the actor, reason and before/after disposition to `parcel_match_history`. Local comparison exports can enumerate proposed changes before the operator applies them. [Review and recovery](parcel-rule-comparison.md)

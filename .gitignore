@@ -9,3 +9,6 @@ __pycache__/
 .env.*
 !.env.example
 .history/
+parcel-review.csv
+upcoming-review.csv
+verify-parcels.sql

@@ -13,6 +13,9 @@ import httpx
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
+from sheriff_pipeline.assessments.commands import Options as AssessmentOptions
+from sheriff_pipeline.assessments.commands import execute as execute_assessments
+from sheriff_pipeline.assessments.commands import register as register_assessments
 from sheriff_pipeline.database import Database
 from sheriff_pipeline.db_cli import run_database_command
 from sheriff_pipeline.discovery import BrowserMode, discover
@@ -32,7 +35,7 @@ from sheriff_pipeline.reports import publish_report
 from sheriff_pipeline.settings import Settings, load_settings
 
 
-class Arguments(argparse.Namespace):
+class Arguments(AssessmentOptions):
     """Typed values assigned by the CLI argument parser."""
 
     data_dir: Path | None
@@ -93,6 +96,11 @@ def _argument_parser() -> argparse.ArgumentParser:
     commands.add_parser("validate", help="Audit published originals and quarantine")
     commands.add_parser(
         "profile", help="Report quality metrics for historical and published snapshots"
+    )
+    register_assessments(
+        commands.add_parser(
+            "assessments", help="Research and profile county assessments"
+        )
     )
     db = commands.add_parser("db", help="Manage the configured PostgreSQL schema")
     db.set_defaults(source=None, dry_run=False, from_schema=None)
@@ -252,6 +260,17 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "profile":
             publish_profile(settings, root)
             return 0
+        if args.command == "assessments":
+            try:
+                report = execute_assessments(settings, root, args)
+            except ModuleNotFoundError as exc:
+                if exc.name != "duckdb":
+                    raise
+                raise ValueError(
+                    "Install the assessment dependency group with uv sync --group assessments."
+                ) from None
+            print(json.dumps(report, indent=2, default=str))
+            return int(bool(report.get("failures")))
         with httpx.Client(
             timeout=httpx.Timeout(45, connect=15),
             headers={"User-Agent": "AlleghenySheriffSalePipeline/0.1"},

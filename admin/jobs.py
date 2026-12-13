@@ -34,6 +34,21 @@ class Operation(StrEnum):
     STATUS = "Database status"
     DB_VALIDATE = "Database validation"
     SQLITE_PREVIEW = "SQLite migration dry run"
+    ASSESSMENT_DISCOVER = "Discover assessment sources"
+    ASSESSMENT_DOWNLOAD = "Archive assessment dataset"
+    ASSESSMENT_PROFILE = "Profile assessment data"
+    ASSESSMENT_MATCH = "Preview parcel matching"
+    LOAD_PREVIEW = "Preview county ingestion"
+    LOAD = "Ingest county assessments"
+    LOAD_STATUS = "County database status"
+    LOAD_VALIDATE = "Validate county assessments"
+    LINK_PREVIEW = "Preview persistent parcel decisions"
+    COMPARE_RULES = "Compare persisted and proposed parcel rules"
+    LINK = "Match sheriff parcels"
+    LINK_UNRESOLVED = "Re-evaluate unresolved parcels"
+    LINK_RECHECK = "Re-evaluate all parcel decisions"
+    COVERAGE = "Generate enrichment coverage"
+    ASSESSMENT_ANALYZE = "Run assessment analysis"
 
 
 class JobStatus(StrEnum):
@@ -131,6 +146,116 @@ OPERATIONS = {
         database=True,
         writes_files=True,
     ),
+    Operation.ASSESSMENT_DISCOVER: OperationInfo(
+        command=("assessments", "discover"),
+        details="Read the official WPRDC catalog and save resource metadata locally. Discovery transfers metadata only.",
+        network=True,
+        writes_files=True,
+    ),
+    Operation.ASSESSMENT_DOWNLOAD: OperationInfo(
+        command=("assessments", "download"),
+        details="Stream the selected WPRDC resource into the local archive, verify its size and reuse identical bytes by hash. The current CSV can require several hundred MB.",
+        network=True,
+        writes_files=True,
+    ),
+    Operation.ASSESSMENT_PROFILE: OperationInfo(
+        command=("assessments", "profile"),
+        details="Profile the latest archived snapshot in a local DuckDB copy and write versioned reports. If the archive is missing, fetch the current WPRDC export.",
+        network=True,
+        writes_files=True,
+    ),
+    Operation.ASSESSMENT_MATCH: OperationInfo(
+        command=("assessments", "match-preview"),
+        details="Compare local assessment rows with one read-only sheriff sale transaction. Save nonbinding candidates and diagnostics locally. Fetch the county CSV if the archive is missing.",
+        network=True,
+        database=True,
+        writes_files=True,
+    ),
+    Operation.LOAD_PREVIEW: OperationInfo(
+        command=("assessments", "ingest", "--dry-run"),
+        details="Stream the archive to temporary staging and compare fingerprints with the selected database.",
+        network=True,
+        database=True,
+        writes_database=False,
+        writes_files=True,
+    ),
+    Operation.LOAD: OperationInfo(
+        command=("assessments", "ingest"),
+        details="Register the source, merge changes and publish the full reconciled county file.",
+        network=True,
+        database=True,
+        writes_database=True,
+        writes_files=True,
+    ),
+    Operation.LOAD_STATUS: OperationInfo(
+        command=("assessments", "status"),
+        details="Read source identity, counts, failed attempts and relation sizes.",
+        network=False,
+        database=True,
+        writes_database=False,
+        writes_files=True,
+    ),
+    Operation.LOAD_VALIDATE: OperationInfo(
+        command=("assessments", "validate"),
+        details="Check published membership, interval coverage and audit consistency.",
+        network=False,
+        database=True,
+        writes_database=False,
+        writes_files=True,
+    ),
+    Operation.LINK_PREVIEW: OperationInfo(
+        command=("assessments", "match", "--dry-run"),
+        details="Compare sheriff occurrences with the current county publication and report proposed decisions.",
+        network=False,
+        database=True,
+        writes_database=False,
+        writes_files=True,
+    ),
+    Operation.COMPARE_RULES: OperationInfo(
+        command=("assessments", "compare-rules"),
+        details="Compare every original occurrence in a read-only snapshot. Save local CSV and JSON evidence for review.",
+        database=True,
+        writes_files=True,
+    ),
+    Operation.LINK: OperationInfo(
+        command=("assessments", "match"),
+        details="Persist new or changed decisions and append audit evidence.",
+        network=False,
+        database=True,
+        writes_database=True,
+        writes_files=True,
+    ),
+    Operation.LINK_UNRESOLVED: OperationInfo(
+        command=("assessments", "match", "--unmatched-only"),
+        details="Recheck unresolved identifiers against the published county source.",
+        network=False,
+        database=True,
+        writes_database=True,
+        writes_files=True,
+    ),
+    Operation.LINK_RECHECK: OperationInfo(
+        command=("assessments", "match", "--reevaluate"),
+        details="Compare existing approvals and manual decisions with current county evidence.",
+        network=False,
+        database=True,
+        writes_database=True,
+        writes_files=True,
+    ),
+    Operation.COVERAGE: OperationInfo(
+        command=("assessments", "enrichment-report"),
+        details="Write JSON and CSV coverage for active upcoming properties.",
+        network=False,
+        database=True,
+        writes_database=False,
+        writes_files=True,
+    ),
+    Operation.ASSESSMENT_ANALYZE: OperationInfo(
+        command=("assessments", "analyze"),
+        details="Refresh the WPRDC archive, profile the snapshot, compare sheriff sale properties in a read-only transaction and save consolidated local results.",
+        network=True,
+        database=True,
+        writes_files=True,
+    ),
 }
 
 
@@ -160,6 +285,7 @@ class JobRequest(BaseModel):
     year: int | None = Field(default=None, ge=1900, lt=2200)
     document_id: int | None = Field(default=None, gt=0)
     pdf_path: Path | None = None
+    resource_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,80}$")
 
     @model_validator(mode="after")
     def prerequisites(self) -> "JobRequest":
@@ -181,6 +307,8 @@ class JobRequest(BaseModel):
             tail.extend(("--document-id", str(self.document_id)))
         if self.operation == Operation.PARSE and self.pdf_path is not None:
             tail.extend(("--file", str(contained_file(self.data_dir, self.pdf_path))))
+        if self.operation == Operation.ASSESSMENT_DOWNLOAD and self.resource_id:
+            tail.extend(("--resource-id", self.resource_id))
         return [
             "--data-dir",
             str(self.data_dir.resolve()),

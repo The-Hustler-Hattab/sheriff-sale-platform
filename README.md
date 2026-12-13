@@ -92,6 +92,27 @@ Start in Database to inspect connectivity and the Alembic revision. Use Pipeline
 
 The app binds to localhost and requires confirmation for database-writing operations. It keeps local job state and redacted logs under the configured data directory. Only files inside that directory can be previewed. The admin dependencies and dashboard stay out of the production batch image and Kubernetes manifests. For cache controls, verification and troubleshooting, see the [administration dashboard guide](docs/admin-dashboard.md).
 
+## County property assessment analysis
+
+Run the WPRDC discovery and profiling workflow from the repository root. The default development environment includes DuckDB. Production batch builds exclude the analytics and dashboard dependency groups.
+
+```powershell
+uv run sheriff-pipeline assessments discover
+uv run sheriff-pipeline assessments download
+uv run sheriff-pipeline assessments inspect
+uv run sheriff-pipeline assessments profile
+uv run sheriff-pipeline assessments analyze-parcels
+uv run sheriff-pipeline assessments match-preview
+uv run sheriff-pipeline assessments report
+uv run sheriff-pipeline assessments analyze
+```
+
+`analyze` runs the complete workflow. Sheriff comparisons use one read-only PostgreSQL transaction. The independent county operations also work without PostgreSQL. Use `--file` to select an existing CSV, gzip, or a ZIP with one CSV member. Use `download --resource-id` or `download --year` to select a discovered historical file explicitly. Run `--help` on each command for available parameters. Shared flags such as `--data-dir` go before `assessments`.
+
+Raw originals, derived DuckDB data, and reports are stored separately under `SHERIFF_DATA_DIR`. Each report run has its own directory and identifies the dataset by SHA-256. `SHERIFF_ASSESSMENT_RESOURCE_ID`, `SHERIFF_ASSESSMENT_TIMEOUT`, `SHERIFF_ASSESSMENT_RETRIES`, `SHERIFF_ASSESSMENT_MEMORY_MB` and `SHERIFF_ASSESSMENT_THREADS` are optional settings. Default analysis caps DuckDB at 768 MB with two threads. Keep the local report directory private because match evidence can contain individual property information.
+
+In Streamlit, open **Property Assessments** to discover and archive sources, browse raw records, inspect definitions and quality, compare parcel candidates, or download reports. Review the [Phase 2.1 findings](docs/assessment-phase-2-1-summary.md), [official source analysis](docs/assessment-data-sources.md), and [Phase 2.2 database proposal](docs/assessment-database-proposal.md).
+
 ## Kubernetes
 
 Build the image from `Dockerfile` and set the image references in `k8s/ingestion.yaml` and `k8s/database-upgrade.yaml`. The manifests read `POSTGRES_URL` from the `sheriff-sale-postgres` Secret and `POSTGRES_SCHEMA` from the `sheriff-sale-ingestion` ConfigMap. Run the separate database upgrade Job before starting ingestion. The ingestion PVC stores originals and reports.
@@ -110,4 +131,31 @@ uv run ruff check .
 uv run mypy --strict src tests
 uv run pytest
 ```
+
+## County assessment database
+
+Phase 2.2 adds county identities, assessment history, parcel decisions and read-only administrative views. To install, confirm the target with `uv run sheriff-pipeline db check`, record `db status`, run `uv run sheriff-pipeline db upgrade`, then run `uv run sheriff-pipeline db status` and `uv run sheriff-pipeline db validate`. Empty assessment tables are expected until Phase 2.3.
+
+[Phase 2.2 implementation report](docs/assessment-phase-2-2-summary.md) | [Migration and rollback](docs/assessment-migration-guide.md) · [Architecture and field mappings](docs/assessment-database-architecture.md) · [Assessment history](docs/assessment-history-strategy.md) · [Parcel audit lifecycle](docs/parcel-matching-data-model.md)
+
+
+## Populate and browse county assessments
+
+Upgrade to `0004_enrichment`, preview the archived source, ingest and validate it, then preview and persist matching decisions. The production CLI uses streaming CSV, PostgreSQL COPY and set-based temporal merges. Local analytics and dashboard dependencies remain optional. Open **Enriched Sheriff Properties** for cards, filters, historical snapshots, parcel details and source lineage.
+
+```powershell
+uv run sheriff-pipeline db upgrade
+uv run sheriff-pipeline assessments ingest --dry-run
+uv run sheriff-pipeline assessments ingest
+uv run sheriff-pipeline assessments validate
+uv run sheriff-pipeline assessments match --dry-run
+uv run sheriff-pipeline assessments match
+uv run sheriff-pipeline assessments enrichment-report
+```
+
+[Phase 2.3 and 2.4 implementation report](docs/assessment-phase-2-3-2-4-summary.md) | [Production runbook and scheduling](docs/assessment-enrichment-operations.md) | [Bulk benchmark](docs/assessment-bulk-loading.md) | [Matching rules](docs/production-parcel-matching.md) | [Explorer, screenshot and coverage](docs/property-enrichment.md)
+
+[Phase 2.5 parcel rule comparison, measured results and manual review](docs/parcel-rule-comparison.md). Generate the local read-only evidence with `uv run sheriff-pipeline assessments compare-rules`.
+
+[Phase 2.6 extended parcel investigation and quality report](docs/extended-parcel-investigation.md) includes the read-only preview commands, audited baseline and review workflow for extended IDs, shared addresses and vacant land.
 

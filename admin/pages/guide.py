@@ -47,6 +47,12 @@ RELATIONSHIPS = (
   source_documents -> quarantine_records [label="source_document_id"];
   sale_records -> sale_properties [label="sale_record_id"];
   sale_records -> current_sale_records [label="current publication"];
+  sale_properties -> sale_property_parcels -> parcel_match_history;
+  properties -> sale_property_parcels;
+  assessment_source_documents -> assessment_observations;
+  properties -> assessment_observations;
+  assessment_source_documents -> property_assessments;
+  properties -> property_assessments -> current_property_assessments;
   quarantine_records [fillcolor="#fff0d7"];
 }"""
 )
@@ -121,6 +127,21 @@ def architecture_page(context: Context) -> None:
         with tab:
             st.caption(description)
             st.graphviz_chart(diagram, width="stretch")
+    with (
+        tabs[2],
+        st.expander(
+            "How parcels and assessment history work", expanded=context.learning
+        ),
+    ):
+        st.markdown(
+            "A sheriff property is a location printed in one sale. A single sale can include several county parcels. Each canonical property identifies a county parcel by its complete text ID, preserving leading zeros and letters. Ambiguous candidates need a reviewer before their characteristics can appear on a sale."
+        )
+        st.markdown(
+            "Slowly changing dimension Type 2 keeps a dated version when reported attributes change. For example, three bedrooms in January and February share a fingerprint and one version. Four in March opens a new version. Each file keeps its own membership evidence."
+        )
+        st.markdown(
+            "Every matching decision records the earlier and later disposition, actor and evidence. County assessments describe tax or base-year values. Estimating a market price requires separate transaction evidence."
+        )
     with tabs[4]:
         st.caption(f"Database target · {context.target()}")
         search = st.text_input(
@@ -220,6 +241,9 @@ WALKTHROUGH = (
 GUIDES = {
     "readme": "README.md",
     "schema": "docs/database-schema.md",
+    "assessment architecture": "docs/assessment-database-architecture.md",
+    "assessment history": "docs/assessment-history-strategy.md",
+    "parcel decisions": "docs/parcel-matching-data-model.md",
     "dashboard": "docs/admin-dashboard.md",
 }
 

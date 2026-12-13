@@ -12,6 +12,7 @@ from sqlalchemy.engine import Connection
 from sheriff_pipeline.database import integrity_issues
 from sheriff_pipeline.postgres import (
     APP_TABLES,
+    APP_VIEWS,
     CURRENT_VIEW,
     VERSION_TABLE,
     application_relation,
@@ -380,7 +381,7 @@ def database_inventory(
     views = set(inspector.get_view_names(schema=schema))
     objects: list[Record] = []
     structure: list[Record] = []
-    for name in (*APP_TABLES, VERSION_TABLE, CURRENT_VIEW):
+    for name in (*APP_TABLES, VERSION_TABLE, *APP_VIEWS):
         if name not in tables | views:
             continue
         qualified = application_relation(connection, name)
@@ -429,6 +430,23 @@ def database_inventory(
                         "detail": f"{key.get('constrained_columns')} → {key.get('referred_table')}.{key.get('referred_columns')}",
                     }
                 )
+    if set(APP_VIEWS) <= views:
+        occurrences = application_relation(connection, "sale_property_parcels")
+        sources = application_relation(connection, "assessment_source_documents")
+        summary = (
+            connection.execute(
+                text(f"""
+            SELECT count(*) FILTER (WHERE property_id IS NOT NULL AND sale_property_id IS NOT NULL) AS approved,
+                   count(*) FILTER (WHERE match_status='AMBIGUOUS') AS ambiguous,
+                   count(*) FILTER (WHERE match_status='UNMATCHED') AS unmatched,
+                   (SELECT original_filename FROM {sources} WHERE is_current) AS publication
+            FROM {occurrences}
+        """)
+            )
+            .mappings()
+            .one()
+        )
+        identity.update(summary)
     return identity, objects, structure
 
 

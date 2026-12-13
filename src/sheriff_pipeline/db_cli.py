@@ -11,7 +11,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from sheriff_pipeline.database import integrity_issues
 from sheriff_pipeline.postgres import (
     APP_TABLES,
-    CURRENT_VIEW,
+    APP_VIEWS,
+    ASSESSMENT_TABLES,
     VERSION_TABLE,
     DatabaseError,
     application_relation,
@@ -99,20 +100,15 @@ def _database_check(connection: Connection) -> bool:
             missing.append(f"{name} identity sequence USAGE")
         if not access[1]:
             import_missing.append(f"{name} ownership for transactional identity reset")
-    if (
-        CURRENT_VIEW in views
-        and identity["schema_usage"]
-        and not connection.scalar(
-            text("""
-        SELECT has_table_privilege(
-            :name, 'SELECT'
-        )
-    """),
-            {"name": application_relation(connection, CURRENT_VIEW)},
-        )
-    ):
-        missing.append(f"{CURRENT_VIEW} SELECT")
-    complete = set(APP_TABLES) <= set(tables) and CURRENT_VIEW in views
+    if identity["schema_usage"]:
+        for name in (*ASSESSMENT_TABLES, *APP_VIEWS):
+            if name in tables or name in views:
+                if not connection.scalar(
+                    text("SELECT has_table_privilege(:name, 'SELECT')"),
+                    {"name": application_relation(connection, name)},
+                ):
+                    missing.append(f"{name} SELECT")
+    complete = set(APP_TABLES) <= set(tables) and set(APP_VIEWS) <= set(views)
     current_revision: tuple[str, ...] | None = ()
     if not identity["schema_exists"]:
         if not identity["database_create"]:
@@ -155,8 +151,7 @@ def _status(connection: Connection) -> None:
     tables = inspect(connection).get_table_names(schema=schema)
     views = inspect(connection).get_view_names(schema=schema)
     names = [name for name in APP_TABLES if name in tables]
-    if CURRENT_VIEW in views:
-        names.append(CURRENT_VIEW)
+    names.extend(name for name in APP_VIEWS if name in views)
     counts = {
         name: connection.scalar(
             text(f"SELECT count(*) FROM {application_relation(connection, name)}")
@@ -173,6 +168,39 @@ def _status(connection: Connection) -> None:
             "record_counts": counts,
         }
     )
+
+
+def _assessment_issues(connection: Connection) -> list[str]:
+    """Check membership coverage and the latest decision without changing data."""
+    sources = application_relation(connection, "assessment_source_documents")
+    members = application_relation(connection, "assessment_observations")
+    versions = application_relation(connection, "property_assessments")
+    occurrences = application_relation(connection, "sale_property_parcels")
+    history = application_relation(connection, "parcel_match_history")
+    errors: list[str] = []
+    if connection.scalar(
+        text(f"""
+        SELECT EXISTS (SELECT 1 FROM {members} m JOIN {sources} s
+          ON s.id=m.assessment_source_document_id WHERE NOT EXISTS (
+            SELECT 1 FROM {versions} v WHERE v.property_id=m.property_id
+              AND v.observed_from <= s.assessment_as_of_date
+              AND (v.observed_until IS NULL OR s.assessment_as_of_date < v.observed_until)))
+    """)
+    ):
+        errors.append(
+            "Assessment source membership has no version covering its observation date"
+        )
+    if connection.scalar(
+        text(f"""
+        SELECT EXISTS (SELECT 1 FROM {occurrences} o LEFT JOIN LATERAL (
+            SELECT h.* FROM {history} h WHERE h.sale_property_parcel_id=o.id ORDER BY h.id DESC LIMIT 1
+        ) last_event ON true WHERE last_event.id IS NULL OR
+        (o.match_status, o.match_method, o.property_id) IS DISTINCT FROM
+        (last_event.new_match_status, last_event.new_match_method, last_event.new_property_id))
+    """)
+    ):
+        errors.append("A sheriff parcel decision differs from its latest audit event")
+    return errors
 
 
 def run_database_command(
@@ -204,7 +232,7 @@ def run_database_command(
                 _print(asdict(revision_status(connection)))
             elif command == "validate":
                 require_schema(connection)
-                issues = integrity_issues(connection)
+                issues = integrity_issues(connection) + _assessment_issues(connection)
                 _print(
                     {"validation": "failed" if issues else "passed", "issues": issues}
                 )

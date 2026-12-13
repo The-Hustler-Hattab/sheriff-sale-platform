@@ -528,7 +528,7 @@ def action(context: Context, request: JobRequest, *, key: str) -> None:
     info = OPERATIONS[request.operation]
     st.markdown(info.details)
     st.caption(
-        f"County website · {'Reads' if info.network else 'No requests'} | "
+        f"Official sources · {'May read' if info.network else 'No requests'} | "
         f"PostgreSQL · {'Reads and writes' if info.writes_database else 'Read only' if info.database else 'No access'} | "
         f"Local storage · {'Archives or reports and job logs' if info.writes_files else 'Job logs'}"
     )

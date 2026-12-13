@@ -16,13 +16,30 @@ from sqlalchemy.schema import CreateSchema
 
 from sheriff_pipeline.settings import postgres_schema
 
-APP_TABLES = (
+SHERIFF_TABLES = (
     "source_documents",
     "sale_records",
     "sale_properties",
     "quarantine_records",
 )
 CURRENT_VIEW = "current_sale_records"
+ASSESSMENT_TABLES = (
+    "assessment_source_documents",
+    "properties",
+    "property_assessments",
+    "assessment_observations",
+    "sale_property_parcels",
+    "parcel_match_history",
+)
+APP_TABLES = (*SHERIFF_TABLES, *ASSESSMENT_TABLES)
+ASSESSMENT_VIEWS = (
+    "historical_enriched_sale_properties",
+    "current_property_assessments",
+    "current_enriched_sale_properties",
+    "upcoming_enriched_sale_properties",
+    "parcel_matches_requiring_review",
+)
+APP_VIEWS = (CURRENT_VIEW, *ASSESSMENT_VIEWS)
 VERSION_TABLE = "sheriff_alembic_version"
 ADVISORY_NAMESPACE = 615_699_329
 
@@ -188,11 +205,11 @@ def require_schema(connection: Connection) -> None:
             "PostgreSQL schema is out of date. Run sheriff-pipeline db upgrade before ingestion."
         )
     inspector = inspect(connection)
-    if not set(APP_TABLES) <= set(
-        inspector.get_table_names(schema=schema)
-    ) or CURRENT_VIEW not in inspector.get_view_names(schema=schema):
+    if not set(APP_TABLES) <= set(inspector.get_table_names(schema=schema)) or not set(
+        APP_VIEWS
+    ) <= set(inspector.get_view_names(schema=schema)):
         raise DatabaseError(
-            f"PostgreSQL schema {schema!r} is missing required application tables or the current_sale_records view."
+            f"PostgreSQL schema {schema!r} is missing required application tables or views."
         )
 
 
@@ -209,7 +226,7 @@ def legacy_schemas(connection: Connection) -> dict[str, list[str]]:
     """),
         {
             "schema": configured_schema(connection),
-            "names": [*APP_TABLES, CURRENT_VIEW, VERSION_TABLE],
+            "names": [*APP_TABLES, *APP_VIEWS, VERSION_TABLE],
         },
     )
     candidates: dict[str, list[str]] = {}

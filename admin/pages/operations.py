@@ -305,6 +305,70 @@ def database_page(context: Context) -> None:
         key="db-meta",
         filters="Connected database and configured schema only.",
     )
+    st.subheader("Assessment database overview")
+    counts = {str(row["relation"]): row["rows"] for row in relations}
+    if "properties" not in counts:
+        st.info("Assessment tables become available after the Phase 2.2 CLI upgrade.")
+    else:
+        if not counts["properties"]:
+            st.info(
+                "The assessment schema is ready. Phase 2.3 will populate county parcels and assessments."
+            )
+        overview = [
+            {"Measure": label, "Value": str(value), "Meaning": meaning}
+            for label, value, meaning in (
+                (
+                    "Canonical properties",
+                    counts["properties"],
+                    "Known county parcel identities, including inactive parcels.",
+                ),
+                (
+                    "Current assessments",
+                    counts["current_property_assessments"],
+                    "Active parcels present in the published county file.",
+                ),
+                (
+                    "Historical versions",
+                    counts["property_assessments"],
+                    "All stored change intervals, including open intervals.",
+                ),
+                (
+                    "Assessment sources",
+                    counts["assessment_source_documents"],
+                    "Distinct archived resource versions.",
+                ),
+                (
+                    "Approved matches",
+                    source.get("approved"),
+                    "Attached sheriff occurrences with an approved parcel.",
+                ),
+                (
+                    "Unmatched",
+                    source.get("unmatched"),
+                    "Identifier occurrences evaluated without a match.",
+                ),
+                (
+                    "Ambiguous",
+                    source.get("ambiguous"),
+                    "Occurrences with competing candidates.",
+                ),
+                (
+                    "Pending review",
+                    counts["parcel_matches_requiring_review"],
+                    "All occurrences included by the review queue.",
+                ),
+                (
+                    "Published source",
+                    source.get("publication") or "None published",
+                    "Filename selected for current county observations.",
+                ),
+            )
+        ]
+        st.dataframe(
+            overview,
+            hide_index=True,
+            alt="Assessment counts, publication and the meaning of each measure",
+        )
     st.subheader("Application objects")
     table(
         context,

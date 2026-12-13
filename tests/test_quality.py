@@ -5,11 +5,13 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.engine import Connection
+from sqlalchemy.orm import Session
 
+from sheriff_pipeline.assessments.models import ParcelMatchHistory, SalePropertyParcel
 from sheriff_pipeline.cli import main
-from sheriff_pipeline.database import Database, SourceDocument
+from sheriff_pipeline.database import Database, PropertyRow, SourceDocument
 from sheriff_pipeline.domain import (
     Candidate,
     DocumentMetadata,
@@ -228,3 +230,37 @@ def test_profile_cli_counts_current_and_historical_snapshots(
         == report.findings.open_nonblocking_findings
         == 1
     )
+
+
+@pytest.mark.postgres
+def test_corrected_sheriff_property_retains_parcel_audit(
+    postgres_database: Database,
+) -> None:
+    """Run the normal publisher twice around a sheriff property replacement."""
+    db = postgres_database
+    doc = _register(db, "d", 8)
+    prop = Property(property_address="6 MICHIGAN RD", parcel_ids=["230-K-12"])
+    db.save_attempt(doc.id, _attempt([_sale([prop])]), PATH, "1")
+    with Session(db.engine) as session, session.begin():
+        row = session.scalars(select(PropertyRow)).one()
+        occurrence = SalePropertyParcel(
+            sale_property_id=row.id,
+            original_sale_property_id=row.id,
+            sheriff_source_document_id=doc.id,
+            raw_parcel_id="230-K-12",
+            source_ordinal=0,
+        )
+        session.add(occurrence)
+        session.flush()
+        occurrence_id = occurrence.id
+    prop.city = "PITTSBURGH"
+    parsed = _attempt([_sale([prop])])
+    db.save_attempt(doc.id, parsed, PATH, "2", force=True)
+    assert not parsed.has_errors
+    with Session(db.engine) as session:
+        saved = session.get_one(SalePropertyParcel, occurrence_id)
+        assert saved.sale_property_id is None
+        assert session.scalars(select(PropertyRow)).one().city == "PITTSBURGH"
+        event = session.scalars(select(ParcelMatchHistory)).one()
+        assert event.sale_property_parcel_id == saved.id
+        assert isinstance(event.evidence["sheriff_origin"], dict)

@@ -10,7 +10,7 @@ ENV UV_LINK_MODE=copy \
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev --no-install-project \
+RUN uv sync --locked --no-default-groups --no-install-project \
     && apt-get update \
     && apt-get install -y --no-install-recommends libatomic1 tesseract-ocr tesseract-ocr-eng tini \
     && .venv/bin/playwright install --with-deps --only-shell chromium \
@@ -18,7 +18,7 @@ RUN uv sync --locked --no-dev --no-install-project \
 
 COPY src ./src
 COPY alembic.ini ./
-RUN uv sync --locked --no-dev --no-editable \
+RUN uv sync --locked --no-default-groups --no-editable \
     && useradd --uid 10001 --create-home pipeline \
     && mkdir -p /data \
     && chown pipeline:pipeline /data

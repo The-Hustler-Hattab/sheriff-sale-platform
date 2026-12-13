@@ -8,7 +8,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.schema import CreateSchema
 
-from sheriff_pipeline.database import Base
+from sheriff_pipeline.assessments import models
 from sheriff_pipeline.postgres import (
     VERSION_TABLE,
     DatabaseError,
@@ -37,7 +37,7 @@ def _run(connection: Connection) -> None:
     schema = configured_schema(connection)
     default_schema = connection.dialect.default_schema_name
     metadata = MetaData(schema=schema)
-    for table in Base.metadata.sorted_tables:
+    for table in models.PropertyAssessment.metadata.sorted_tables:
         table.to_metadata(metadata, schema=schema)
 
     def include_name(

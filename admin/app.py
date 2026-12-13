@@ -6,6 +6,7 @@ from functools import partial
 import streamlit as st
 
 from admin.jobs import JobError, JobStatus
+from admin.pages import assessments, enriched
 from admin.pages.analytics import overview_page, quality_page
 from admin.pages.explorers import documents, properties, quarantine, sales
 from admin.pages.guide import architecture_page, documentation_page, settings_page
@@ -81,6 +82,20 @@ def main() -> None:
             ("Data quality", "data-quality", quality_page),
             ("Database", "database", database_page),
         ],
+        "Property Assessments": [
+            ("Enriched Sheriff Properties", "enriched-properties", enriched.explorer),
+            ("Assessment operations", "assessment-operations", enriched.operations),
+            ("Assessment sources", "assessment-sources", assessments.sources),
+            ("Assessment data explorer", "assessment-explorer", assessments.explorer),
+            (
+                "Assessment data dictionary",
+                "assessment-dictionary",
+                assessments.dictionary,
+            ),
+            ("Assessment data quality", "assessment-quality", assessments.quality),
+            ("Parcel matching analysis", "assessment-matching", assessments.matching),
+            ("Assessment profiling report", "assessment-report", assessments.report),
+        ],
         "Learn": [
             ("Architecture & lineage", "architecture", architecture_page),
             ("Documentation", "documentation", documentation_page),
@@ -99,7 +114,8 @@ def main() -> None:
                 for title, path, page in pages
             ]
             for category, pages in groups.items()
-        }
+        },
+        expanded=True,
     )
     navigation.run()
 

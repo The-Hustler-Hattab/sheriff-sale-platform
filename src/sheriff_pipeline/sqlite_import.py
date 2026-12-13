@@ -32,8 +32,8 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from sheriff_pipeline.database import Base
 from sheriff_pipeline.postgres import (
-    APP_TABLES,
     CURRENT_VIEW,
+    SHERIFF_TABLES,
     DatabaseError,
     application_relation,
     database_error,
@@ -289,7 +289,7 @@ def _validate_source(source: sqlite3.Connection, report: MigrationReport) -> Non
         raise DatabaseError("SQLite failed its integrity check.")
     if source.execute("PRAGMA foreign_key_check").fetchone() is not None:
         raise DatabaseError("SQLite contains a foreign key violation.")
-    for name in APP_TABLES:
+    for name in SHERIFF_TABLES:
         table = Base.metadata.tables[name]
         available = {row[1] for row in source.execute(f"PRAGMA table_info({name})")}
         expected = {column.name for column in _legacy_columns(table)}
@@ -473,10 +473,10 @@ def _transfer(
     require_schema(connection)
     if not report.dry_run:
         relations = ", ".join(
-            application_relation(connection, name) for name in APP_TABLES
+            application_relation(connection, name) for name in SHERIFF_TABLES
         )
         connection.execute(text(f"LOCK TABLE {relations} IN SHARE ROW EXCLUSIVE MODE"))
-    for name in APP_TABLES:
+    for name in SHERIFF_TABLES:
         table = Base.metadata.tables[name]
         summary = TableMigration(
             source_table=name,
