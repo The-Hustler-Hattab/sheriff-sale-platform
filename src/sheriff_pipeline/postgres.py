@@ -31,7 +31,21 @@ ASSESSMENT_TABLES = (
     "sale_property_parcels",
     "parcel_match_history",
 )
-APP_TABLES = (*SHERIFF_TABLES, *ASSESSMENT_TABLES)
+TRANSACTION_TABLES = (
+    "transaction_sources",
+    "property_transactions",
+    "transaction_source_rows",
+    "transaction_parcels",
+    "transaction_classifications",
+)
+TRANSACTION_VIEWS = (
+    "current_property_transactions",
+    "market_transaction_candidates",
+    "property_transaction_history",
+    "transaction_review_queue",
+    "multiparcel_transactions",
+)
+APP_TABLES = (*SHERIFF_TABLES, *ASSESSMENT_TABLES, *TRANSACTION_TABLES)
 ASSESSMENT_VIEWS = (
     "historical_enriched_sale_properties",
     "current_property_assessments",
@@ -39,7 +53,7 @@ ASSESSMENT_VIEWS = (
     "upcoming_enriched_sale_properties",
     "parcel_matches_requiring_review",
 )
-APP_VIEWS = (CURRENT_VIEW, *ASSESSMENT_VIEWS)
+APP_VIEWS = (CURRENT_VIEW, *ASSESSMENT_VIEWS, *TRANSACTION_VIEWS)
 VERSION_TABLE = "sheriff_alembic_version"
 ADVISORY_NAMESPACE = 615_699_329
 

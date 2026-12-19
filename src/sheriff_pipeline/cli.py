@@ -33,9 +33,10 @@ from sheriff_pipeline.postgres import (
 from sheriff_pipeline.profile import publish_profile
 from sheriff_pipeline.reports import publish_report
 from sheriff_pipeline.settings import Settings, load_settings
+from sheriff_pipeline.transactions import commands as transactions
 
 
-class Arguments(AssessmentOptions):
+class Arguments(AssessmentOptions, transactions.Options):
     """Typed values assigned by the CLI argument parser."""
 
     data_dir: Path | None
@@ -96,6 +97,11 @@ def _argument_parser() -> argparse.ArgumentParser:
     commands.add_parser("validate", help="Audit published originals and quarantine")
     commands.add_parser(
         "profile", help="Report quality metrics for historical and published snapshots"
+    )
+    transactions.register(
+        commands.add_parser(
+            "transactions", help="Analyze historical market transfers locally"
+        )
     )
     register_assessments(
         commands.add_parser(
@@ -259,6 +265,16 @@ def main(argv: list[str] | None = None) -> int:
             return _parse_file(args.file, args.type, ocr=config.ocr)
         if args.command == "profile":
             publish_profile(settings, root)
+            return 0
+        if args.command == "transactions":
+            try:
+                print(transactions.execute(settings, root, args))
+            except ModuleNotFoundError as exc:
+                if exc.name != "duckdb":
+                    raise
+                raise ValueError(
+                    "Install analytics with uv sync --group assessments."
+                ) from None
             return 0
         if args.command == "assessments":
             try:

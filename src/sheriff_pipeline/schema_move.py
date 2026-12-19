@@ -14,6 +14,8 @@ from sheriff_pipeline.postgres import (
     APP_VIEWS,
     CURRENT_VIEW,
     SHERIFF_TABLES,
+    TRANSACTION_TABLES,
+    TRANSACTION_VIEWS,
     VERSION_TABLE,
     DatabaseError,
     configured_schema,
@@ -71,6 +73,8 @@ def _revision_relations(revisions: tuple[str, ...]) -> set[str]:
     if revisions in {(), ("0001_postgresql",), ("0002_quality_findings",)}:
         return {*SHERIFF_TABLES, VERSION_TABLE, CURRENT_VIEW}
     required = set(KINDS)
+    if revisions in {("0003_assessment_architecture",), ("0004_enrichment",)}:
+        required.difference_update((*TRANSACTION_TABLES, *TRANSACTION_VIEWS))
     if revisions == ("0003_assessment_architecture",):
         required.remove("historical_enriched_sale_properties")
     return required

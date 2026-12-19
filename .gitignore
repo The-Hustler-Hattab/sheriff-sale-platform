@@ -1,5 +1,6 @@
 .venv/
 .scratch/
+.tmp/
 data/
 __pycache__/
 .mypy_cache/

@@ -6,7 +6,7 @@ from functools import partial
 import streamlit as st
 
 from admin.jobs import JobError, JobStatus
-from admin.pages import assessments, enriched
+from admin.pages import assessments, enriched, transactions
 from admin.pages.analytics import overview_page, quality_page
 from admin.pages.explorers import documents, properties, quarantine, sales
 from admin.pages.guide import architecture_page, documentation_page, settings_page
@@ -73,6 +73,11 @@ def main() -> None:
             ("Pipeline", "pipeline", pipeline_page),
         ],
         "Explore": [
+            (
+                "Historical Transactions",
+                "historical-transactions",
+                transactions.explorer,
+            ),
             ("Documents", "documents", documents),
             ("Sales", "sales", sales),
             ("Properties", "properties", properties),

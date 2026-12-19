@@ -1,0 +1,117 @@
+[
+  {
+    "auction_month": "2025-12",
+    "eligible_events": 49,
+    "eligible_parcels": 48
+  },
+  {
+    "auction_month": "2025-08",
+    "eligible_events": 46,
+    "eligible_parcels": 44
+  },
+  {
+    "auction_month": "2025-10",
+    "eligible_events": 47,
+    "eligible_parcels": 42
+  },
+  {
+    "auction_month": "2025-04",
+    "eligible_events": 42,
+    "eligible_parcels": 40
+  },
+  {
+    "auction_month": "2025-06",
+    "eligible_events": 42,
+    "eligible_parcels": 40
+  },
+  {
+    "auction_month": "2025-03",
+    "eligible_events": 40,
+    "eligible_parcels": 37
+  },
+  {
+    "auction_month": "2025-05",
+    "eligible_events": 40,
+    "eligible_parcels": 36
+  },
+  {
+    "auction_month": "2025-07",
+    "eligible_events": 38,
+    "eligible_parcels": 35
+  },
+  {
+    "auction_month": "2026-02",
+    "eligible_events": 37,
+    "eligible_parcels": 35
+  },
+  {
+    "auction_month": "2026-05",
+    "eligible_events": 36,
+    "eligible_parcels": 34
+  },
+  {
+    "auction_month": "2025-09",
+    "eligible_events": 36,
+    "eligible_parcels": 33
+  },
+  {
+    "auction_month": "2026-04",
+    "eligible_events": 37,
+    "eligible_parcels": 33
+  },
+  {
+    "auction_month": "2026-03",
+    "eligible_events": 36,
+    "eligible_parcels": 30
+  },
+  {
+    "auction_month": "2025-02",
+    "eligible_events": 31,
+    "eligible_parcels": 29
+  },
+  {
+    "auction_month": "2025-11",
+    "eligible_events": 30,
+    "eligible_parcels": 29
+  },
+  {
+    "auction_month": "2026-07",
+    "eligible_events": 31,
+    "eligible_parcels": 29
+  },
+  {
+    "auction_month": "2026-11",
+    "eligible_events": 34,
+    "eligible_parcels": 29
+  },
+  {
+    "auction_month": "2026-06",
+    "eligible_events": 32,
+    "eligible_parcels": 28
+  },
+  {
+    "auction_month": "2025-01",
+    "eligible_events": 29,
+    "eligible_parcels": 27
+  },
+  {
+    "auction_month": "2026-09",
+    "eligible_events": 32,
+    "eligible_parcels": 26
+  },
+  {
+    "auction_month": "2026-12",
+    "eligible_events": 28,
+    "eligible_parcels": 24
+  },
+  {
+    "auction_month": "2026-08",
+    "eligible_events": 22,
+    "eligible_parcels": 18
+  },
+  {
+    "auction_month": "2026-10",
+    "eligible_events": 2,
+    "eligible_parcels": 1
+  }
+]

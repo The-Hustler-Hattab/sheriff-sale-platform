@@ -1,0 +1,649 @@
+{
+  "version": "d610-frozen-backfill-v1",
+  "created_at": "2026-12-15 01:37:51.149040+00:00",
+  "baseline": {
+    "prelisting": {
+      "events": 46,
+      "parcels": 43
+    },
+    "strict": {
+      "events": 0,
+      "parcels": 0
+    }
+  },
+  "listing_gains": {
+    "linked_parcels": 339,
+    "newly_documented_parcels": 254
+  },
+  "results_only_eligible": {
+    "events": 395,
+    "parcels": 357
+  },
+  "remaining_results_only_eligible": {
+    "events": 356,
+    "parcels": 323
+  },
+  "results_only_proxy": {
+    "definition": "Results-only auction dates are proxies, not documented listing dates; excluded from primary sample.",
+    "eligible": {
+      "events": 356,
+      "parcels": 323
+    },
+    "before_auction_proxy": {
+      "events": 283,
+      "parcels": 256
+    },
+    "on_auction_proxy": {
+      "events": 0,
+      "parcels": 0
+    },
+    "after_auction_proxy": {
+      "events": 73,
+      "parcels": 73
+    }
+  },
+  "comparisons": [
+    {
+      "scenario": "baseline",
+      "selection": "latest_eligible",
+      "maximum_age": "unrestricted",
+      "selected": {
+        "events": 43,
+        "parcels": 43
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 43,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "baseline",
+      "selection": "latest_usable",
+      "maximum_age": "unrestricted",
+      "selected": {
+        "events": 0,
+        "parcels": 0
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "baseline",
+      "selection": "latest_eligible",
+      "maximum_age": "1y",
+      "selected": {
+        "events": 43,
+        "parcels": 43
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 43,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "baseline",
+      "selection": "latest_usable",
+      "maximum_age": "1y",
+      "selected": {
+        "events": 0,
+        "parcels": 0
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "baseline",
+      "selection": "latest_eligible",
+      "maximum_age": "3y",
+      "selected": {
+        "events": 43,
+        "parcels": 43
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 43,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "baseline",
+      "selection": "latest_usable",
+      "maximum_age": "3y",
+      "selected": {
+        "events": 0,
+        "parcels": 0
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "baseline",
+      "selection": "latest_eligible",
+      "maximum_age": "5y",
+      "selected": {
+        "events": 43,
+        "parcels": 43
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 43,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "baseline",
+      "selection": "latest_usable",
+      "maximum_age": "5y",
+      "selected": {
+        "events": 0,
+        "parcels": 0
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "trial_2017",
+      "selection": "latest_eligible",
+      "maximum_age": "unrestricted",
+      "selected": {
+        "events": 43,
+        "parcels": 43
+      },
+      "accepted": {
+        "events": 29,
+        "parcels": 29
+      },
+      "lost_events": 14,
+      "median_assessment_age_days": 1691.0
+    },
+    {
+      "scenario": "trial_2017",
+      "selection": "latest_usable",
+      "maximum_age": "unrestricted",
+      "selected": {
+        "events": 29,
+        "parcels": 29
+      },
+      "accepted": {
+        "events": 29,
+        "parcels": 29
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": 1691.0
+    },
+    {
+      "scenario": "trial_2017",
+      "selection": "latest_eligible",
+      "maximum_age": "1y",
+      "selected": {
+        "events": 43,
+        "parcels": 43
+      },
+      "accepted": {
+        "events": 4,
+        "parcels": 4
+      },
+      "lost_events": 39,
+      "median_assessment_age_days": 213.0
+    },
+    {
+      "scenario": "trial_2017",
+      "selection": "latest_usable",
+      "maximum_age": "1y",
+      "selected": {
+        "events": 4,
+        "parcels": 4
+      },
+      "accepted": {
+        "events": 4,
+        "parcels": 4
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": 213.0
+    },
+    {
+      "scenario": "trial_2017",
+      "selection": "latest_eligible",
+      "maximum_age": "3y",
+      "selected": {
+        "events": 43,
+        "parcels": 43
+      },
+      "accepted": {
+        "events": 7,
+        "parcels": 7
+      },
+      "lost_events": 36,
+      "median_assessment_age_days": 334.0
+    },
+    {
+      "scenario": "trial_2017",
+      "selection": "latest_usable",
+      "maximum_age": "3y",
+      "selected": {
+        "events": 8,
+        "parcels": 8
+      },
+      "accepted": {
+        "events": 8,
+        "parcels": 8
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": 379.5
+    },
+    {
+      "scenario": "trial_2017",
+      "selection": "latest_eligible",
+      "maximum_age": "5y",
+      "selected": {
+        "events": 43,
+        "parcels": 43
+      },
+      "accepted": {
+        "events": 19,
+        "parcels": 19
+      },
+      "lost_events": 24,
+      "median_assessment_age_days": 1367.0
+    },
+    {
+      "scenario": "trial_2017",
+      "selection": "latest_usable",
+      "maximum_age": "5y",
+      "selected": {
+        "events": 20,
+        "parcels": 20
+      },
+      "accepted": {
+        "events": 20,
+        "parcels": 20
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": 1344.0
+    },
+    {
+      "scenario": "assessment_only",
+      "selection": "latest_eligible",
+      "maximum_age": "unrestricted",
+      "selected": {
+        "events": 43,
+        "parcels": 43
+      },
+      "accepted": {
+        "events": 31,
+        "parcels": 31
+      },
+      "lost_events": 12,
+      "median_assessment_age_days": 534.0
+    },
+    {
+      "scenario": "assessment_only",
+      "selection": "latest_usable",
+      "maximum_age": "unrestricted",
+      "selected": {
+        "events": 31,
+        "parcels": 31
+      },
+      "accepted": {
+        "events": 31,
+        "parcels": 31
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": 534.0
+    },
+    {
+      "scenario": "assessment_only",
+      "selection": "latest_eligible",
+      "maximum_age": "1y",
+      "selected": {
+        "events": 43,
+        "parcels": 43
+      },
+      "accepted": {
+        "events": 13,
+        "parcels": 13
+      },
+      "lost_events": 30,
+      "median_assessment_age_days": 120.0
+    },
+    {
+      "scenario": "assessment_only",
+      "selection": "latest_usable",
+      "maximum_age": "1y",
+      "selected": {
+        "events": 14,
+        "parcels": 14
+      },
+      "accepted": {
+        "events": 14,
+        "parcels": 14
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": 114.0
+    },
+    {
+      "scenario": "assessment_only",
+      "selection": "latest_eligible",
+      "maximum_age": "3y",
+      "selected": {
+        "events": 43,
+        "parcels": 43
+      },
+      "accepted": {
+        "events": 25,
+        "parcels": 25
+      },
+      "lost_events": 18,
+      "median_assessment_age_days": 334.0
+    },
+    {
+      "scenario": "assessment_only",
+      "selection": "latest_usable",
+      "maximum_age": "3y",
+      "selected": {
+        "events": 26,
+        "parcels": 26
+      },
+      "accepted": {
+        "events": 26,
+        "parcels": 26
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": 379.5
+    },
+    {
+      "scenario": "assessment_only",
+      "selection": "latest_eligible",
+      "maximum_age": "5y",
+      "selected": {
+        "events": 43,
+        "parcels": 43
+      },
+      "accepted": {
+        "events": 31,
+        "parcels": 31
+      },
+      "lost_events": 12,
+      "median_assessment_age_days": 534.0
+    },
+    {
+      "scenario": "assessment_only",
+      "selection": "latest_usable",
+      "maximum_age": "5y",
+      "selected": {
+        "events": 31,
+        "parcels": 31
+      },
+      "accepted": {
+        "events": 31,
+        "parcels": 31
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": 534.0
+    },
+    {
+      "scenario": "listing_only",
+      "selection": "latest_eligible",
+      "maximum_age": "unrestricted",
+      "selected": {
+        "events": 77,
+        "parcels": 77
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 77,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "listing_only",
+      "selection": "latest_usable",
+      "maximum_age": "unrestricted",
+      "selected": {
+        "events": 0,
+        "parcels": 0
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "listing_only",
+      "selection": "latest_eligible",
+      "maximum_age": "1y",
+      "selected": {
+        "events": 77,
+        "parcels": 77
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 77,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "listing_only",
+      "selection": "latest_usable",
+      "maximum_age": "1y",
+      "selected": {
+        "events": 0,
+        "parcels": 0
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "listing_only",
+      "selection": "latest_eligible",
+      "maximum_age": "3y",
+      "selected": {
+        "events": 77,
+        "parcels": 77
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 77,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "listing_only",
+      "selection": "latest_usable",
+      "maximum_age": "3y",
+      "selected": {
+        "events": 0,
+        "parcels": 0
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "listing_only",
+      "selection": "latest_eligible",
+      "maximum_age": "5y",
+      "selected": {
+        "events": 77,
+        "parcels": 77
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 77,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "listing_only",
+      "selection": "latest_usable",
+      "maximum_age": "5y",
+      "selected": {
+        "events": 0,
+        "parcels": 0
+      },
+      "accepted": {
+        "events": 0,
+        "parcels": 0
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": null
+    },
+    {
+      "scenario": "both",
+      "selection": "latest_eligible",
+      "maximum_age": "unrestricted",
+      "selected": {
+        "events": 77,
+        "parcels": 77
+      },
+      "accepted": {
+        "events": 61,
+        "parcels": 61
+      },
+      "lost_events": 16,
+      "median_assessment_age_days": 500.0
+    },
+    {
+      "scenario": "both",
+      "selection": "latest_usable",
+      "maximum_age": "unrestricted",
+      "selected": {
+        "events": 61,
+        "parcels": 61
+      },
+      "accepted": {
+        "events": 61,
+        "parcels": 61
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": 500.0
+    },
+    {
+      "scenario": "both",
+      "selection": "latest_eligible",
+      "maximum_age": "1y",
+      "selected": {
+        "events": 77,
+        "parcels": 77
+      },
+      "accepted": {
+        "events": 24,
+        "parcels": 24
+      },
+      "lost_events": 53,
+      "median_assessment_age_days": 106.5
+    },
+    {
+      "scenario": "both",
+      "selection": "latest_usable",
+      "maximum_age": "1y",
+      "selected": {
+        "events": 28,
+        "parcels": 28
+      },
+      "accepted": {
+        "events": 28,
+        "parcels": 28
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": 100.5
+    },
+    {
+      "scenario": "both",
+      "selection": "latest_eligible",
+      "maximum_age": "3y",
+      "selected": {
+        "events": 77,
+        "parcels": 77
+      },
+      "accepted": {
+        "events": 51,
+        "parcels": 51
+      },
+      "lost_events": 26,
+      "median_assessment_age_days": 387.0
+    },
+    {
+      "scenario": "both",
+      "selection": "latest_usable",
+      "maximum_age": "3y",
+      "selected": {
+        "events": 52,
+        "parcels": 52
+      },
+      "accepted": {
+        "events": 52,
+        "parcels": 52
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": 406.0
+    },
+    {
+      "scenario": "both",
+      "selection": "latest_eligible",
+      "maximum_age": "5y",
+      "selected": {
+        "events": 77,
+        "parcels": 77
+      },
+      "accepted": {
+        "events": 59,
+        "parcels": 59
+      },
+      "lost_events": 18,
+      "median_assessment_age_days": 499.0
+    },
+    {
+      "scenario": "both",
+      "selection": "latest_usable",
+      "maximum_age": "5y",
+      "selected": {
+        "events": 59,
+        "parcels": 59
+      },
+      "accepted": {
+        "events": 59,
+        "parcels": 59
+      },
+      "lost_events": 0,
+      "median_assessment_age_days": 499.0
+    }
+  ],
+  "elapsed_seconds": 6.914,
+  "limitations": "Retrospective association sample; observation dates are not proof of historical publication availability. Current approved geography is descriptive only. Pseudonymous rows retain dates and prices and are not anonymous; keep local. Latest-sale ties excluded rather than broken arbitrarily. Missing adjusted prices never filter sample membership. No regression or model training."
+}

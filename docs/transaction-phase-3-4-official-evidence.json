@@ -1,0 +1,26 @@
+[
+  {
+    "url": "https://data.wprdc.org/dataset/real-estate-sales",
+    "status": 200,
+    "response_sha256": "ad16fe88d4fdacc325fd2e2ecda51885cd13f02b6c03ab322e90a56bed2d24d1",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "url": "https://data.wprdc.org/dataset/real-estate-sales/resource/5bbe6c55-bce6-4edb-9d04-68edeb6bf7b1",
+    "status": 200,
+    "response_sha256": "6699e13b6bee29bb253643e1a523e7dc268b09c001b62179f939f3cbfd5b818d",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "url": "https://www.alleghenycounty.us/Services/Property-Assessments-and-Real-Estate/Recording-Documents/Deeds/Filing-a-Corrective-Deed",
+    "status": 200,
+    "response_sha256": "2e96e86d906c131629b19c56c0959e2b4d03487669d0a5171b40fb29eabbc026",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "url": "https://data.wprdc.org/dataset/real-estate-sales/resource/5144e253-2613-46eb-9379-3f6a65a360bc/download/sales-validation-codes-dictionary.csv",
+    "status": 404,
+    "response_sha256": "da71fb61d9788322583f57a1077f243e05900d63d6534c8ff00a464872cfb5af",
+    "checked_date": "2026-12-14"
+  }
+]

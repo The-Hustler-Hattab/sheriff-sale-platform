@@ -253,6 +253,18 @@ def _detail(c: Connection, row: Row) -> None:
                 )
                 st.write("Decision explanation", _display(reason))
     with st.expander("Assessment and sheriff history"):
+        parid = row.get("county_parid")
+        if isinstance(parid, str) and parid:
+            from sheriff_pipeline.transactions.explorer import property_history
+
+            st.caption(
+                "Recorded transaction history: up to 100 canonical events for this exact county PARID. Consideration is the whole deed amount; multiparcel prices are not allocated. Eligibility is provisional, and current assessments do not describe historical sale-time conditions."
+            )
+            st.dataframe(
+                property_history(c, parid),
+                hide_index=True,
+                alt="Recorded event history for the exact linked county parcel, with whole-deed prices and source provenance",
+            )
         if row.get("property_id") is not None:
             a = application_relation(c, "property_assessments")
             history = _fetch(

@@ -1,0 +1,19 @@
+{
+  "definition": "Results-only auction dates are proxies, not documented listing dates; excluded from primary sample.",
+  "eligible": {
+    "events": 356,
+    "parcels": 323
+  },
+  "before_auction_proxy": {
+    "events": 283,
+    "parcels": 256
+  },
+  "on_auction_proxy": {
+    "events": 0,
+    "parcels": 0
+  },
+  "after_auction_proxy": {
+    "events": 73,
+    "parcels": 73
+  }
+}

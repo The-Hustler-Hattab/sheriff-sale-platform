@@ -159,3 +159,59 @@ uv run sheriff-pipeline assessments enrichment-report
 
 [Phase 2.6 extended parcel investigation and quality report](docs/extended-parcel-investigation.md) includes the read-only preview commands, audited baseline and review workflow for extended IDs, shared addresses and vacant land.
 
+
+## Historical property transactions
+
+Use the Historical Transactions page in the local dashboard or run the commands below from the repository root. The default assessments dependency group supplies DuckDB. The dashboard additionally uses the admin group. The combined release drives the county profile. PostgreSQL comparisons stream from one read-only snapshot. The CLI returns the path to each result.
+
+```powershell
+uv run sheriff-pipeline transactions discover
+uv run sheriff-pipeline transactions download
+uv run sheriff-pipeline transactions inspect
+uv run sheriff-pipeline transactions profile --year 2025
+uv run sheriff-pipeline transactions analyze-validity
+uv run sheriff-pipeline transactions match-preview
+uv run sheriff-pipeline transactions analyze
+uv run sheriff-pipeline transactions report
+```
+
+Use `--file` for a local sales CSV and `--skip-db` for county-only analysis. Put global flags such as `--data-dir` before `transactions`. To refresh an existing archive, run `download`, then `analyze`. The analysis reuses downloaded bytes and checks their SHA-256. For a frozen database comparison, supply the evidence directory created by the measured run. The standalone 2017 assessment coverage trial runs when that county archive is present.
+
+```powershell
+uv run sheriff-pipeline --data-dir ".\data" transactions analyze --file "C:\Data\sales.csv" --skip-db
+uv run sheriff-pipeline assessments download --resource-id 2514a4e4-5842-4dca-aff6-099bcd68482c
+uv run sheriff-pipeline transactions analyze --evidence ".\data\derived\transactions\20261214T002205Z-77932f94\evidence"
+uv run --group admin streamlit run admin/app.py
+```
+
+The local raw and derived trees contain private row-level evidence. Versioned aggregate reports are under `SHERIFF_DATA_DIR/reports/transactions`. A later-area proxy cannot establish historical square footage. The measured strict sheriff sample was zero. [Phase 3.1 results and documentation](docs/transaction-phase-3-1-summary.md)
+
+
+## Permanent transaction architecture
+
+Revision `0005_transactions` adds source releases, source observations, canonical deed events, parcel relationships and classification history. Phase 3.3 adds streaming COPY ingestion and forward revision `0006_transaction_ingestion`; production upgrades and ingestion remain explicit operator actions. See [architecture](docs/transaction-database-architecture.md), [ingestion](docs/transaction-ingestion.md), [operations and exact commands](docs/transaction-ingestion-operations.md), and [measured Phase 3.3 results](docs/transaction-phase-3-3-summary.md).
+
+```powershell
+uv run sheriff-pipeline db upgrade
+uv run sheriff-pipeline transactions ingest --dry-run
+uv run sheriff-pipeline transactions ingest
+uv run sheriff-pipeline transactions status
+uv run sheriff-pipeline transactions validate
+uv run sheriff-pipeline transactions ingestion-report
+```
+
+Production ingestion needs neither DuckDB nor Streamlit. The existing dashboard exposes confirmed background ingestion jobs, reports, event filters and property transaction history. Local-file publication requires an independent `--expected-records` count. Annual overlap does not supersede the combined source, and shared deed prices are never allocated to individual parcels.
+
+Phase 3.4 adds `uv run sheriff-pipeline transactions market-preview`: a single-snapshot read-only audit and local eligibility proposal. It changes no production records or schema. Use `--evidence <completed-market-report-directory>` to replay hash-verified evidence offline. Historical Transactions includes a read-only report viewer with aggregate transitions and private exception samples. See [criteria, evidence and report definitions](docs/transaction-market-validation.md) and [measured production findings](docs/transaction-phase-3-4-summary.md).
+
+Phase 3.5 adds `uv run sheriff-pipeline transactions adjust-prices --evidence <completed-market-report-directory>` using archived official FHFA Pittsburgh and BLS Northeast/Middle Atlantic indexes. It preserves nominal prices and frozen eligibility, reports coverage gaps, and separately reapplies D610 listing cutoffs. Historical Transactions includes completed reports and explicit background runs. See [methods and exact fresh/offline commands](docs/transaction-price-adjustment.md) and [measured results](docs/transaction-phase-3-5-summary.md).
+
+Phase 3.1B adds `transactions capstone-backfill` for local assessment-only, listing-only and combined D610 comparisons using frozen Phase 3.5 prices. It verifies the baseline, preserves missing index values, compares latest-sale selection and assessment-age limits, and exports de-identified samples with source lineage. See [actual sample counts, source findings and replay commands](docs/transaction-phase-3-1b.md).
+
+The D610 research analysis uses `transactions research-analysis` for the preselected five-year nominal-price OLS, diagnostics and matched sensitivity analyses. See [method and offline command](docs/d610-research-analysis.md).
+
+Phase 4.3 builds a separate countywide residential event dataset, documented-listing valuation targets and parcel-disjoint sheriff holdout. Historical observation dates and provable source availability are reported separately. See [countywide construction, vintage limitations and replay commands](docs/countywide-residential-dataset.md).
+
+Phases 4.4–4.5 fit the prespecified retrospective area-only FHFA model and evaluate parcel-disjoint countywide and sheriff-linked holdouts. See [results, diagnostic limitations and replay](docs/countywide-regression.md). This is not a leakage-verified forecast or a deployed valuation model.
+
+Phase 4.6 separately fits the latest-sale-first sheriff sample and an exploratory clustered interaction with a geography/year/size-overlap county comparison. See [comparative results and limitations](docs/comparative-residential-regression.md).

@@ -6,6 +6,7 @@ import os
 import re
 import tempfile
 import time
+from collections.abc import Callable
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -191,10 +192,10 @@ def http_client(timeout: float) -> httpx.Client:
     )
 
 
-def discover(client: httpx.Client) -> Catalog:
+def discover(client: httpx.Client, package: str = "property-assessments") -> Catalog:
     """Retrieve official resources and optional catalog-reported resource counts."""
     try:
-        response = client.get(CATALOG, params={"id": "property-assessments"})
+        response = client.get(CATALOG, params={"id": package})
         response.raise_for_status()
         envelope = CatalogResponse.model_validate_json(response.content)
         if not envelope.success:
@@ -251,9 +252,11 @@ def compact_filename(url: str) -> str:
     return name or "assessment"
 
 
-def newest(root: Path, resource: Resource | None = None) -> tuple[Path, Archive] | None:
+def newest(
+    root: Path, resource: Resource | None = None, *, archive_folder: Path | None = None
+) -> tuple[Path, Archive] | None:
     """Resolve a constrained version pointer to a completed archive."""
-    folder = (
+    folder = archive_folder or (
         resource_root(root, resource)
         if resource
         else root / "raw" / "assessments" / "current"
@@ -352,9 +355,13 @@ def download(
     *,
     retries: int,
     force: bool = False,
+    archive_folder: Path | None = None,
+    validate_file: Callable[[Path], None] | None = None,
 ) -> tuple[Path, Archive]:
     """Stream, validate and finalize an official archive, reusing identical bytes."""
-    if resource.kind in (Kind.API, Kind.OTHER) or resource.format.upper() not in {
+    if (
+        archive_folder is None and resource.kind in (Kind.API, Kind.OTHER)
+    ) or resource.format.upper() not in {
         "CSV",
         "ZIP",
         "GZ",
@@ -369,9 +376,9 @@ def download(
         raise AssessmentError(
             "The file must be served by the official WPRDC HTTPS catalog."
         )
-    folder = resource_root(root, resource)
+    folder = archive_folder or resource_root(root, resource)
     folder.mkdir(parents=True, exist_ok=True)
-    previous = newest(root, resource)
+    previous = newest(root, resource, archive_folder=archive_folder)
     headers: dict[str, str] = {}
     if previous and not force:
         if previous[1].etag:
@@ -395,6 +402,8 @@ def download(
                     digest, size, suffix = _stream(
                         response, staging / "incoming", resource
                     )
+                    if validate_file:
+                        validate_file(staging / "incoming")
                     version = folder / digest
                     archive = Archive(
                         dataset_id=catalog.id,
@@ -404,7 +413,9 @@ def download(
                         sha256=digest,
                         bytes=size,
                         original_filename=compact_filename(str(response.url)),
-                        stored_filename=f"assessment{suffix}",
+                        stored_filename=f"transactions{suffix}"
+                        if archive_folder
+                        else f"assessment{suffix}",
                         etag=response.headers.get("etag"),
                         last_modified=response.headers.get("last-modified"),
                         duration_seconds=round(time.monotonic() - start, 3),
@@ -424,7 +435,7 @@ def download(
                 atomic_text(folder / f"{resource.id}.latest", digest)
                 if resource.kind == Kind.BULK:
                     atomic_text(folder / "latest", digest)
-                final = newest(root, resource)
+                final = newest(root, resource, archive_folder=archive_folder)
                 if final is None:
                     raise AssessmentError(
                         "The completed archive could not be reopened."

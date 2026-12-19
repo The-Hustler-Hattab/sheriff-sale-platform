@@ -22,7 +22,15 @@ dependencies = [
 sheriff-pipeline = "sheriff_pipeline.cli:main"
 
 [dependency-groups]
-dev = ["mypy>=1.15", "pytest>=8.3", "ruff>=0.11", "types-psutil>=7"]
+dev = [
+    "matplotlib>=3.11.2",
+    "mypy>=1.15",
+    "pytest>=8.3",
+    "ruff>=0.11",
+    "scipy>=1.18.1",
+    "statsmodels>=0.15.0",
+    "types-psutil>=7",
+]
 assessments = ["duckdb>=1.4,<2"]
 admin = [
     "streamlit>=1.50,<2",

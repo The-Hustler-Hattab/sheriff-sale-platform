@@ -1,0 +1,543 @@
+{
+  "snapshot": {
+    "id": "1453:1453:",
+    "at": "2026-12-14T19:31:28.991728-05:00",
+    "read_only": "on",
+    "events": 467576
+  },
+  "rule_version": "transaction-market-preview-v2",
+  "rule_implementation_sha256": "9fc65819e6ad2df08fdd5fc310619ed5b616ff2305a22d5dd964379ec9bd2fc4",
+  "source_rules": [
+    {
+      "source_id": 1,
+      "source_hash": "fd54fad552fb582e19b4c13f16d35877acea67193d56062064861a2d1340fbd9",
+      "old_rule": "transaction-preview-v1",
+      "events": 467576
+    }
+  ],
+  "totals": {
+    "events": 467576,
+    "canonical_ids": 467576,
+    "before_eligible": 101192,
+    "eligible": 99328,
+    "excluded": 120315,
+    "review": 247933,
+    "conflicting": 6327,
+    "uncertain": 3830
+  },
+  "identity": [
+    {
+      "before": "ELIGIBLE",
+      "resolution": "PROVISIONAL",
+      "events": 101192
+    },
+    {
+      "before": "EXCLUDED",
+      "resolution": "CONFLICTING",
+      "events": 3713
+    },
+    {
+      "before": "EXCLUDED",
+      "resolution": "PROVISIONAL",
+      "events": 199781
+    },
+    {
+      "before": "EXCLUDED",
+      "resolution": "UNRESOLVED",
+      "events": 3814
+    },
+    {
+      "before": "REVIEW",
+      "resolution": "PROVISIONAL",
+      "events": 159060
+    },
+    {
+      "before": "REVIEW",
+      "resolution": "UNRESOLVED",
+      "events": 16
+    }
+  ],
+  "overlap": [
+    {
+      "before": "ELIGIBLE",
+      "events": 101192,
+      "conflicting": 0,
+      "uncertain": 0,
+      "intersection": 0,
+      "distinct_union": 0
+    },
+    {
+      "before": "EXCLUDED",
+      "events": 207308,
+      "conflicting": 6327,
+      "uncertain": 3814,
+      "intersection": 2614,
+      "distinct_union": 7527
+    },
+    {
+      "before": "REVIEW",
+      "events": 159076,
+      "conflicting": 0,
+      "uncertain": 16,
+      "intersection": 0,
+      "distinct_union": 16
+    }
+  ],
+  "eligible_quality": [
+    {
+      "events": 101192,
+      "unresolved_parcel_events": 0,
+      "multi_parcel_events": 0,
+      "missing_reported_consideration": 0,
+      "missing_or_withheld_canonical_consideration": 0,
+      "conflicting_consideration": 0,
+      "malformed_dates": 0,
+      "unusable_dates": 0,
+      "code_instrument_discrepancies": 0,
+      "undocumented_codes_instruments": 1864
+    }
+  ],
+  "cohorts": [
+    {
+      "scope": "county",
+      "after": "ELIGIBLE",
+      "events": 99328,
+      "distinct_parcels": 85863,
+      "resolved_properties": 85863,
+      "deed_consideration_once": "26445911298.00",
+      "individual_parcel_prices": 99328,
+      "individual_parcel_consideration": "26445911298.00"
+    },
+    {
+      "scope": "county",
+      "after": "EXCLUDED",
+      "events": 120315,
+      "distinct_parcels": 101875,
+      "resolved_properties": 101875,
+      "deed_consideration_once": "5191451144.00",
+      "individual_parcel_prices": 0,
+      "individual_parcel_consideration": null
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "events": 247933,
+      "distinct_parcels": 216301,
+      "resolved_properties": 216267,
+      "deed_consideration_once": "49447051034.00",
+      "individual_parcel_prices": 0,
+      "individual_parcel_consideration": null
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "ELIGIBLE",
+      "events": 46,
+      "distinct_parcels": 43,
+      "resolved_properties": 43,
+      "deed_consideration_once": "7315905.00",
+      "individual_parcel_prices": 46,
+      "individual_parcel_consideration": "7315905.00"
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "EXCLUDED",
+      "events": 118,
+      "distinct_parcels": 101,
+      "resolved_properties": 101,
+      "deed_consideration_once": "2239753.00",
+      "individual_parcel_prices": 0,
+      "individual_parcel_consideration": null
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "REVIEW",
+      "events": 185,
+      "distinct_parcels": 157,
+      "resolved_properties": 157,
+      "deed_consideration_once": "16645004.00",
+      "individual_parcel_prices": 0,
+      "individual_parcel_consideration": null
+    }
+  ],
+  "transitions": [
+    {
+      "scope": "county",
+      "before": "ELIGIBLE",
+      "after": "ELIGIBLE",
+      "events": 99328,
+      "distinct_parcels": 85863,
+      "resolved_properties": 85863
+    },
+    {
+      "scope": "county",
+      "before": "ELIGIBLE",
+      "after": "REVIEW",
+      "events": 1864,
+      "distinct_parcels": 1862,
+      "resolved_properties": 1862
+    },
+    {
+      "scope": "county",
+      "before": "EXCLUDED",
+      "after": "EXCLUDED",
+      "events": 120315,
+      "distinct_parcels": 101875,
+      "resolved_properties": 101875
+    },
+    {
+      "scope": "county",
+      "before": "EXCLUDED",
+      "after": "REVIEW",
+      "events": 86993,
+      "distinct_parcels": 102795,
+      "resolved_properties": 102762
+    },
+    {
+      "scope": "county",
+      "before": "REVIEW",
+      "after": "REVIEW",
+      "events": 159076,
+      "distinct_parcels": 134757,
+      "resolved_properties": 134756
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "before": "ELIGIBLE",
+      "after": "ELIGIBLE",
+      "events": 46,
+      "distinct_parcels": 43,
+      "resolved_properties": 43
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "before": "ELIGIBLE",
+      "after": "REVIEW",
+      "events": 2,
+      "distinct_parcels": 2,
+      "resolved_properties": 2
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "before": "EXCLUDED",
+      "after": "EXCLUDED",
+      "events": 118,
+      "distinct_parcels": 101,
+      "resolved_properties": 101
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "before": "EXCLUDED",
+      "after": "REVIEW",
+      "events": 64,
+      "distinct_parcels": 76,
+      "resolved_properties": 76
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "before": "REVIEW",
+      "after": "REVIEW",
+      "events": 119,
+      "distinct_parcels": 95,
+      "resolved_properties": 95
+    }
+  ],
+  "reasons": [
+    {
+      "scope": "county",
+      "after": "ELIGIBLE",
+      "reason": "coherent single-parcel county-labeled market sale",
+      "events": 99328
+    },
+    {
+      "scope": "county",
+      "after": "EXCLUDED",
+      "reason": "documented corrective transfer",
+      "events": 17512
+    },
+    {
+      "scope": "county",
+      "after": "EXCLUDED",
+      "reason": "documented related-party transfer",
+      "events": 87276
+    },
+    {
+      "scope": "county",
+      "after": "EXCLUDED",
+      "reason": "documented sheriff transfer",
+      "events": 15527
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "reason": "conflicting identity",
+      "events": 6327
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "reason": "insufficient market evidence",
+      "events": 114
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "reason": "multi-parcel consideration",
+      "events": 23961
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "reason": "nonpositive or nominal consideration",
+      "events": 11
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "reason": "uncertain identity",
+      "events": 1216
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "reason": "undocumented code or instrument",
+      "events": 215659
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "reason": "unresolved parcel link",
+      "events": 15
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "reason": "unusable dates",
+      "events": 630
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "ELIGIBLE",
+      "reason": "coherent single-parcel county-labeled market sale",
+      "events": 46
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "EXCLUDED",
+      "reason": "documented corrective transfer",
+      "events": 17
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "EXCLUDED",
+      "reason": "documented related-party transfer",
+      "events": 72
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "EXCLUDED",
+      "reason": "documented sheriff transfer",
+      "events": 29
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "REVIEW",
+      "reason": "multi-parcel consideration",
+      "events": 17
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "REVIEW",
+      "reason": "uncertain identity",
+      "events": 2
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "REVIEW",
+      "reason": "undocumented code or instrument",
+      "events": 166
+    }
+  ],
+  "features": [
+    {
+      "scope": "county",
+      "after": "ELIGIBLE",
+      "dated_ready": false,
+      "public_before_sale": false,
+      "later_proxy": false,
+      "events": 1588,
+      "distinct_parcels": 1533
+    },
+    {
+      "scope": "county",
+      "after": "ELIGIBLE",
+      "dated_ready": false,
+      "public_before_sale": false,
+      "later_proxy": true,
+      "events": 97740,
+      "distinct_parcels": 84330
+    },
+    {
+      "scope": "county",
+      "after": "EXCLUDED",
+      "dated_ready": false,
+      "public_before_sale": false,
+      "later_proxy": false,
+      "events": 11928,
+      "distinct_parcels": 11979
+    },
+    {
+      "scope": "county",
+      "after": "EXCLUDED",
+      "dated_ready": false,
+      "public_before_sale": false,
+      "later_proxy": true,
+      "events": 108367,
+      "distinct_parcels": 90002
+    },
+    {
+      "scope": "county",
+      "after": "EXCLUDED",
+      "dated_ready": false,
+      "public_before_sale": true,
+      "later_proxy": false,
+      "events": 3,
+      "distinct_parcels": 3
+    },
+    {
+      "scope": "county",
+      "after": "EXCLUDED",
+      "dated_ready": true,
+      "public_before_sale": false,
+      "later_proxy": false,
+      "events": 8,
+      "distinct_parcels": 8
+    },
+    {
+      "scope": "county",
+      "after": "EXCLUDED",
+      "dated_ready": true,
+      "public_before_sale": true,
+      "later_proxy": false,
+      "events": 9,
+      "distinct_parcels": 9
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "dated_ready": false,
+      "public_before_sale": false,
+      "later_proxy": false,
+      "events": 51885,
+      "distinct_parcels": 68451
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "dated_ready": false,
+      "public_before_sale": false,
+      "later_proxy": true,
+      "events": 195934,
+      "distinct_parcels": 153378
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "dated_ready": false,
+      "public_before_sale": true,
+      "later_proxy": false,
+      "events": 5,
+      "distinct_parcels": 5
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "dated_ready": true,
+      "public_before_sale": false,
+      "later_proxy": false,
+      "events": 49,
+      "distinct_parcels": 49
+    },
+    {
+      "scope": "county",
+      "after": "REVIEW",
+      "dated_ready": true,
+      "public_before_sale": true,
+      "later_proxy": false,
+      "events": 60,
+      "distinct_parcels": 60
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "ELIGIBLE",
+      "dated_ready": false,
+      "public_before_sale": false,
+      "later_proxy": false,
+      "events": 2,
+      "distinct_parcels": 2
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "ELIGIBLE",
+      "dated_ready": false,
+      "public_before_sale": false,
+      "later_proxy": true,
+      "events": 44,
+      "distinct_parcels": 41
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "EXCLUDED",
+      "dated_ready": false,
+      "public_before_sale": false,
+      "later_proxy": false,
+      "events": 6,
+      "distinct_parcels": 9
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "EXCLUDED",
+      "dated_ready": false,
+      "public_before_sale": false,
+      "later_proxy": true,
+      "events": 112,
+      "distinct_parcels": 92
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "REVIEW",
+      "dated_ready": false,
+      "public_before_sale": false,
+      "later_proxy": false,
+      "events": 35,
+      "distinct_parcels": 47
+    },
+    {
+      "scope": "documented sheriff-listed",
+      "after": "REVIEW",
+      "dated_ready": false,
+      "public_before_sale": false,
+      "later_proxy": true,
+      "events": 150,
+      "distinct_parcels": 111
+    }
+  ],
+  "elapsed_seconds": 43.343,
+  "dictionary_status": "Full code crosswalk unavailable; exact official published descriptions used as source evidence. No dictionary_verified database values changed.",
+  "evidence_sha256": {
+    "events.jsonl": "6260c9adaaaf40d009307096b0811462fd9976b7c7cfcee99407c0debdf1bb5c",
+    "features.csv": "47cba17e65a04c9c89bfea6bfd244483956683817050447077da8ef86dbdceb8",
+    "listed.csv": "674953397d5c89b8d163d97e916d69eaf58dcf9a528b148b5c3967eb00e8215a",
+    "samples.json": "7a7b0b38c814542d0a380b540c84a1555d915d8c884c1ca7481477c89e98345a",
+    "snapshot.json": "84741c0f101cd378ae5b193dc3c74bad220ac149c862b7a90807107483291c08",
+    "sources.csv": "909635a3f9509c3fe03dcc2374a24a1708101409ce7e8e51efcc4cb3b8af9137"
+  },
+  "official_evidence_sha256": "7a9561e88efd8c43bbe020f774ccbe6a32b40926b2aad19d6a630d20cd1abf36",
+  "report_directory": "20261215T003527Z-132f144e",
+  "verification": {
+    "full_suite_passed": 119,
+    "full_suite_seconds": 144.53,
+    "live_streamlit": "passed; quality table and private samples; no jobs",
+    "raw_sample_checks": 10,
+    "apparently_clean_sample_checks": 5
+  }
+}

@@ -48,6 +48,12 @@ class Operation(StrEnum):
     LINK_UNRESOLVED = "Re-evaluate unresolved parcels"
     LINK_RECHECK = "Re-evaluate all parcel decisions"
     COVERAGE = "Generate enrichment coverage"
+    TRANSACTIONS = "Analyze historical transactions"
+    TX_PREVIEW = "Preview transaction ingestion"
+    TX_INGEST = "Ingest historical transactions"
+    TX_STATUS = "Transaction ingestion status"
+    TX_VALIDATE = "Validate historical transactions"
+    TX_ADJUST = "Adjust historical prices"
     ASSESSMENT_ANALYZE = "Run assessment analysis"
 
 
@@ -72,6 +78,40 @@ class OperationInfo(BaseModel):
 
 
 OPERATIONS = {
+    Operation.TX_ADJUST: OperationInfo(
+        command=("transactions", "adjust-prices"),
+        details="Adjust frozen eligible single-parcel prices using separate FHFA, Northeast CPI and Middle Atlantic CPI snapshots. Fresh runs download official indexes and read approved listing dates; archived inputs allow offline replay. Writes local reports only, preserving nominal prices and production classifications.",
+        network=True,
+        database=True,
+        writes_files=True,
+    ),
+    Operation.TX_PREVIEW: OperationInfo(
+        command=("transactions", "ingest", "--dry-run"),
+        details="Validate the complete selected source, COPY to temporary staging and compare identities in a read-only planning transaction. Saves a local report; persistent tables and sequences are unchanged.",
+        network=True,
+        database=True,
+        writes_files=True,
+    ),
+    Operation.TX_INGEST: OperationInfo(
+        command=("transactions", "ingest"),
+        details="Verify the complete archive, preserve observations and reconcile deed events under an advisory lock. Publishes atomically; retains earlier evidence. Requires the current database revision and explicit write confirmation.",
+        network=True,
+        database=True,
+        writes_database=True,
+        writes_files=True,
+    ),
+    Operation.TX_STATUS: OperationInfo(
+        command=("transactions", "status"),
+        details="Read source versions, event and parcel counts, provisional classifications and storage. Saves a timestamped JSON inventory.",
+        database=True,
+        writes_files=True,
+    ),
+    Operation.TX_VALIDATE: OperationInfo(
+        command=("transactions", "validate"),
+        details="Check observation counts, classification lineage, publication and parcel financial integrity. Expected uncertainty is separate from structural failures; no repairs are performed.",
+        database=True,
+        writes_files=True,
+    ),
     Operation.DISCOVER: OperationInfo(
         command=("discover",),
         details="Read the county sale page and optionally WordPress. Returns discovered URLs. Chromium is needed for forced rendering.",
@@ -249,6 +289,13 @@ OPERATIONS = {
         writes_database=False,
         writes_files=True,
     ),
+    Operation.TRANSACTIONS: OperationInfo(
+        command=("transactions", "analyze"),
+        details="Analyze cached county sales or archive missing releases, compare one read-only PostgreSQL snapshot, and write versioned local reports.",
+        network=True,
+        database=True,
+        writes_files=True,
+    ),
     Operation.ASSESSMENT_ANALYZE: OperationInfo(
         command=("assessments", "analyze"),
         details="Refresh the WPRDC archive, profile the snapshot, compare sheriff sale properties in a read-only transaction and save consolidated local results.",
@@ -285,7 +332,14 @@ class JobRequest(BaseModel):
     year: int | None = Field(default=None, ge=1900, lt=2200)
     document_id: int | None = Field(default=None, gt=0)
     pdf_path: Path | None = None
+    transaction_path: Path | None = None
+    expected_records: int | None = Field(default=None, gt=0)
     resource_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,80}$")
+    market_evidence: Path | None = None
+    index_archive: Path | None = None
+    listing_evidence: Path | None = None
+    reference_quarter: str | None = Field(default=None, pattern=r"^\d{4}Q[1-4]$")
+    price_skip_db: bool = False
 
     @model_validator(mode="after")
     def prerequisites(self) -> "JobRequest":
@@ -296,11 +350,34 @@ class JobRequest(BaseModel):
             raise ValueError("Enter the source document ID.")
         if self.operation == Operation.PARSE and self.pdf_path is None:
             raise ValueError("Select a PDF in the data directory.")
+        if self.operation == Operation.TX_ADJUST and self.market_evidence is None:
+            raise ValueError("Select a frozen Phase 3.4 market report.")
         return self
 
     def arguments(self) -> list[str]:
         """Build fixed-position CLI arguments without a command shell."""
         tail = list(OPERATIONS[self.operation].command)
+        if self.operation == Operation.TX_ADJUST:
+            for flag, path, marker in (
+                ("--evidence", self.market_evidence, "summary.json"),
+                ("--indexes", self.index_archive, "manifest.json"),
+                ("--listing-evidence", self.listing_evidence, "manifest.json"),
+            ):
+                if path is not None:
+                    tail.extend(
+                        (
+                            flag,
+                            str(
+                                contained_file(
+                                    self.data_dir, path / marker, ".json"
+                                ).parent
+                            ),
+                        )
+                    )
+            if self.reference_quarter:
+                tail.extend(("--reference-quarter", self.reference_quarter))
+            if self.price_skip_db:
+                tail.append("--skip-db")
         if self.operation == Operation.BACKFILL:
             tail.extend(("--year", str(self.year)))
         if self.operation == Operation.REPROCESS:
@@ -309,6 +386,21 @@ class JobRequest(BaseModel):
             tail.extend(("--file", str(contained_file(self.data_dir, self.pdf_path))))
         if self.operation == Operation.ASSESSMENT_DOWNLOAD and self.resource_id:
             tail.extend(("--resource-id", self.resource_id))
+        if self.operation in (Operation.TX_PREVIEW, Operation.TX_INGEST):
+            if self.transaction_path is not None:
+                suffix = self.transaction_path.suffix.lower()
+                if suffix not in (".csv", ".gz", ".zip"):
+                    raise JobError("Select a CSV, gzip or ZIP transaction archive.")
+                tail.extend(
+                    (
+                        "--file",
+                        str(
+                            contained_file(self.data_dir, self.transaction_path, suffix)
+                        ),
+                    )
+                )
+            if self.expected_records is not None:
+                tail.extend(("--expected-records", str(self.expected_records)))
         return [
             "--data-dir",
             str(self.data_dir.resolve()),

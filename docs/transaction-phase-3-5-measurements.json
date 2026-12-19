@@ -1,0 +1,892 @@
+{
+  "version": "historical-price-adjustment-v1",
+  "reference_quarter": "2026Q3",
+  "configuration": {
+    "cutoff": null,
+    "evaluation_date": "2026-12-14",
+    "decimal_precision": 50,
+    "price_rounding": "ROUND_HALF_UP to cents",
+    "cpi_quarter": "arithmetic mean of exactly three monthly values",
+    "default_reference": "latest complete FHFA/Northeast CPI common quarter"
+  },
+  "market_rule_version": "transaction-market-preview-v2",
+  "transaction_sources": [
+    {
+      "source_id": 1,
+      "source_hash": "fd54fad552fb582e19b4c13f16d35877acea67193d56062064861a2d1340fbd9",
+      "old_rule": "transaction-preview-v1"
+    }
+  ],
+  "market_manifest_sha256": "90ecae093c4009d3f7faa86809aa62b3d25d30cfd9d68def746d6874eaadb3ba",
+  "index_manifest_sha256": "b6e5ecfcba0285672b052e7cb92efad19bf64020d32a5e2c411f90064b6afefe",
+  "indexes": [
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "provider": "FHFA",
+      "geography": "Pittsburgh, PA MSA (CBSA 38300)",
+      "frequency": "Quarterly",
+      "seasonal_adjustment": "Not seasonally adjusted",
+      "units": "1995Q1=100",
+      "coverage": "Single-family Enterprise mortgage purchase and refinance/appraisal observations; regional, not individual appreciation",
+      "revision_policy": "Historical estimates revised with new repeat transactions and mortgage data",
+      "vintage": "Provider snapshot retrieved 2026-12-15T00:57:23.498196+00:00; no immutable release identifier supplied",
+      "available_by": "2026-12-15T00:57:23.498196Z",
+      "availability_evidence": "Observed provider bytes at retrieval; HTTP Last-Modified retained as a hint only, not historical vintage proof",
+      "files": [
+        {
+          "filename": "ATNHPIUS38300Q-0.csv",
+          "url": "https://www.fhfa.gov/hpi/download/quarterly_datasets/hpi_at_metro.csv",
+          "sha256": "2423ac15038f05a59621da26f2d66e42849a00e9df179771beb1478598f5a210",
+          "retrieved_at": "2026-12-15T00:57:23.498196Z",
+          "last_modified": null
+        }
+      ],
+      "observations": 207,
+      "period_start": "1975-01-01",
+      "period_end": "2026-07-01",
+      "first_complete_quarter": "1976Q2",
+      "last_complete_quarter": "2026Q3",
+      "complete_quarters": 202,
+      "unavailable_quarters": [
+        "1975Q1",
+        "1975Q2",
+        "1975Q3",
+        "1975Q4",
+        "1976Q1"
+      ],
+      "missing_months_in_incomplete_quarters": {}
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "provider": "BLS",
+      "geography": "Northeast urban",
+      "frequency": "Monthly; complete three-month quarter average",
+      "seasonal_adjustment": "Not seasonally adjusted",
+      "units": "1982-84=100",
+      "coverage": "All items, all urban consumers; consumer purchasing power, not house-price appreciation",
+      "revision_policy": "Not-seasonally-adjusted CPI generally final when published; corrections remain possible",
+      "vintage": "Provider snapshot retrieved 2026-12-15T00:57:23.918541+00:00; no immutable release identifier supplied",
+      "available_by": "2026-12-15T00:57:23.918541Z",
+      "availability_evidence": "Observed provider bytes at retrieval; HTTP Last-Modified retained as a hint only, not historical vintage proof",
+      "files": [
+        {
+          "filename": "CUUR0100SA0-0.json",
+          "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0100SA0?startyear=2012&endyear=2021",
+          "sha256": "2bd78b36721e1c1292424fa4624f535124b35a0b717b02689400cb0b72772089",
+          "retrieved_at": "2026-12-15T00:57:23.831401Z",
+          "last_modified": null
+        },
+        {
+          "filename": "CUUR0100SA0-1.json",
+          "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0100SA0?startyear=2022&endyear=2026",
+          "sha256": "d692861f2501208af592bd576632a003d7671ea471124d752a3da7492b89ef13",
+          "retrieved_at": "2026-12-15T00:57:23.918541Z",
+          "last_modified": null
+        }
+      ],
+      "observations": 179,
+      "period_start": "2012-01-01",
+      "period_end": "2026-11-01",
+      "first_complete_quarter": "2012Q1",
+      "last_complete_quarter": "2026Q3",
+      "complete_quarters": 58,
+      "unavailable_quarters": [
+        "2025Q4",
+        "2026Q4"
+      ],
+      "missing_months_in_incomplete_quarters": {
+        "2025Q4": [
+          "2025-10"
+        ],
+        "2026Q4": [
+          "2026-12"
+        ]
+      }
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "provider": "BLS",
+      "geography": "Middle Atlantic urban (NJ, NY, PA)",
+      "frequency": "Monthly; complete three-month quarter average",
+      "seasonal_adjustment": "Not seasonally adjusted",
+      "units": "December 2017=100",
+      "coverage": "All items, all urban consumers; consumer purchasing power, not house-price appreciation",
+      "revision_policy": "Not-seasonally-adjusted CPI generally final when published; corrections remain possible",
+      "vintage": "Provider snapshot retrieved 2026-12-15T00:57:24.073250+00:00; no immutable release identifier supplied",
+      "available_by": "2026-12-15T00:57:24.073250Z",
+      "availability_evidence": "Observed provider bytes at retrieval; HTTP Last-Modified retained as a hint only, not historical vintage proof",
+      "files": [
+        {
+          "filename": "CUUR0120SA0-0.json",
+          "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0120SA0?startyear=2017&endyear=2026",
+          "sha256": "8e39e5861ee450efc2de02d2448a929338961bb664100eae26db2d8e40870a1c",
+          "retrieved_at": "2026-12-15T00:57:24.073250Z",
+          "last_modified": null
+        }
+      ],
+      "observations": 108,
+      "period_start": "2017-12-01",
+      "period_end": "2026-11-01",
+      "first_complete_quarter": "2018Q1",
+      "last_complete_quarter": "2026Q3",
+      "complete_quarters": 34,
+      "unavailable_quarters": [
+        "2017Q4",
+        "2025Q4",
+        "2026Q4"
+      ],
+      "missing_months_in_incomplete_quarters": {
+        "2017Q4": [
+          "2017-10",
+          "2017-11"
+        ],
+        "2025Q4": [
+          "2025-10"
+        ],
+        "2026Q4": [
+          "2026-12"
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "events": 99328,
+    "unique_events": 99328,
+    "distinct_parcels": 85863
+  },
+  "coverage": [
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "events": 99328,
+      "adjusted": 98718,
+      "unavailable": 610,
+      "nominal_median_matched": "210000.00",
+      "adjusted_median_matched": "283564.94",
+      "median_denominator": 98718
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "events": 99328,
+      "adjusted": 96658,
+      "unavailable": 2670,
+      "nominal_median_matched": "209000.00",
+      "adjusted_median_matched": "249240.93",
+      "median_denominator": 96658
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "events": 99328,
+      "adjusted": 68730,
+      "unavailable": 30598,
+      "nominal_median_matched": "234000.00",
+      "adjusted_median_matched": "266793.15",
+      "median_denominator": 68730
+    }
+  ],
+  "gaps": [
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2026,
+      "sale_quarter": "2026Q4",
+      "reason": "missing or incomplete sale quarter",
+      "events": 610
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2025,
+      "sale_quarter": "2025Q4",
+      "reason": "missing or incomplete sale quarter",
+      "events": 2060
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2026,
+      "sale_quarter": "2026Q4",
+      "reason": "missing or incomplete sale quarter",
+      "events": 610
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2012,
+      "sale_quarter": "2012Q1",
+      "reason": "missing or incomplete sale quarter",
+      "events": 268
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2012,
+      "sale_quarter": "2012Q2",
+      "reason": "missing or incomplete sale quarter",
+      "events": 510
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2012,
+      "sale_quarter": "2012Q3",
+      "reason": "missing or incomplete sale quarter",
+      "events": 519
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2012,
+      "sale_quarter": "2012Q4",
+      "reason": "missing or incomplete sale quarter",
+      "events": 1010
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2013,
+      "sale_quarter": "2013Q1",
+      "reason": "missing or incomplete sale quarter",
+      "events": 1360
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2013,
+      "sale_quarter": "2013Q2",
+      "reason": "missing or incomplete sale quarter",
+      "events": 2124
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2013,
+      "sale_quarter": "2013Q3",
+      "reason": "missing or incomplete sale quarter",
+      "events": 2289
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2013,
+      "sale_quarter": "2013Q4",
+      "reason": "missing or incomplete sale quarter",
+      "events": 1478
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2014,
+      "sale_quarter": "2014Q1",
+      "reason": "missing or incomplete sale quarter",
+      "events": 585
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2014,
+      "sale_quarter": "2014Q2",
+      "reason": "missing or incomplete sale quarter",
+      "events": 1026
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2014,
+      "sale_quarter": "2014Q3",
+      "reason": "missing or incomplete sale quarter",
+      "events": 1289
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2014,
+      "sale_quarter": "2014Q4",
+      "reason": "missing or incomplete sale quarter",
+      "events": 354
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2015,
+      "sale_quarter": "2015Q1",
+      "reason": "missing or incomplete sale quarter",
+      "events": 692
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2015,
+      "sale_quarter": "2015Q2",
+      "reason": "missing or incomplete sale quarter",
+      "events": 1162
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2015,
+      "sale_quarter": "2015Q3",
+      "reason": "missing or incomplete sale quarter",
+      "events": 1134
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2015,
+      "sale_quarter": "2015Q4",
+      "reason": "missing or incomplete sale quarter",
+      "events": 734
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2016,
+      "sale_quarter": "2016Q1",
+      "reason": "missing or incomplete sale quarter",
+      "events": 789
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2016,
+      "sale_quarter": "2016Q2",
+      "reason": "missing or incomplete sale quarter",
+      "events": 1937
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2016,
+      "sale_quarter": "2016Q3",
+      "reason": "missing or incomplete sale quarter",
+      "events": 1838
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2016,
+      "sale_quarter": "2016Q4",
+      "reason": "missing or incomplete sale quarter",
+      "events": 1055
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2017,
+      "sale_quarter": "2017Q1",
+      "reason": "missing or incomplete sale quarter",
+      "events": 1124
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2017,
+      "sale_quarter": "2017Q2",
+      "reason": "missing or incomplete sale quarter",
+      "events": 2110
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2017,
+      "sale_quarter": "2017Q3",
+      "reason": "missing or incomplete sale quarter",
+      "events": 1522
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2017,
+      "sale_quarter": "2017Q4",
+      "reason": "missing or incomplete sale quarter",
+      "events": 1019
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2025,
+      "sale_quarter": "2025Q4",
+      "reason": "missing or incomplete sale quarter",
+      "events": 2060
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2026,
+      "sale_quarter": "2026Q4",
+      "reason": "missing or incomplete sale quarter",
+      "events": 610
+    }
+  ],
+  "year_comparisons": [
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2012,
+      "eligible_events": 2307,
+      "matched_events": 2307,
+      "nominal_median_matched": "138000.00",
+      "adjusted_median_matched": "278984.35"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2013,
+      "eligible_events": 7251,
+      "matched_events": 7251,
+      "nominal_median_matched": "139000.00",
+      "adjusted_median_matched": "275270.25"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2014,
+      "eligible_events": 3254,
+      "matched_events": 3254,
+      "nominal_median_matched": "157000.00",
+      "adjusted_median_matched": "304256.22"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2015,
+      "eligible_events": 3722,
+      "matched_events": 3722,
+      "nominal_median_matched": "168000.00",
+      "adjusted_median_matched": "311706.65"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2016,
+      "eligible_events": 5619,
+      "matched_events": 5619,
+      "nominal_median_matched": "155900.00",
+      "adjusted_median_matched": "279336.80"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2017,
+      "eligible_events": 5775,
+      "matched_events": 5775,
+      "nominal_median_matched": "162000.00",
+      "adjusted_median_matched": "281147.30"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2018,
+      "eligible_events": 4786,
+      "matched_events": 4786,
+      "nominal_median_matched": "167000.00",
+      "adjusted_median_matched": "276961.27"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2019,
+      "eligible_events": 2947,
+      "matched_events": 2947,
+      "nominal_median_matched": "169900.00",
+      "adjusted_median_matched": "267674.60"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2020,
+      "eligible_events": 8072,
+      "matched_events": 8072,
+      "nominal_median_matched": "199000.00",
+      "adjusted_median_matched": "296049.46"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2021,
+      "eligible_events": 8640,
+      "matched_events": 8640,
+      "nominal_median_matched": "213825.00",
+      "adjusted_median_matched": "283508.41"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2022,
+      "eligible_events": 10727,
+      "matched_events": 10727,
+      "nominal_median_matched": "229900.00",
+      "adjusted_median_matched": "277836.16"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2023,
+      "eligible_events": 9702,
+      "matched_events": 9702,
+      "nominal_median_matched": "242500.00",
+      "adjusted_median_matched": "281527.55"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2024,
+      "eligible_events": 9348,
+      "matched_events": 9348,
+      "nominal_median_matched": "259200.00",
+      "adjusted_median_matched": "283420.17"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2025,
+      "eligible_events": 9288,
+      "matched_events": 9288,
+      "nominal_median_matched": "270000.00",
+      "adjusted_median_matched": "282784.89"
+    },
+    {
+      "series_id": "ATNHPIUS38300Q",
+      "geography": "Pittsburgh, PA MSA",
+      "sale_year": 2026,
+      "eligible_events": 7890,
+      "matched_events": 7280,
+      "nominal_median_matched": "286951.00",
+      "adjusted_median_matched": "288973.70"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2012,
+      "eligible_events": 2307,
+      "matched_events": 2307,
+      "nominal_median_matched": "138000.00",
+      "adjusted_median_matched": "196725.01"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2013,
+      "eligible_events": 7251,
+      "matched_events": 7251,
+      "nominal_median_matched": "139000.00",
+      "adjusted_median_matched": "195458.53"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2014,
+      "eligible_events": 3254,
+      "matched_events": 3254,
+      "nominal_median_matched": "157000.00",
+      "adjusted_median_matched": "217678.06"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2015,
+      "eligible_events": 3722,
+      "matched_events": 3722,
+      "nominal_median_matched": "168000.00",
+      "adjusted_median_matched": "233268.46"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2016,
+      "eligible_events": 5619,
+      "matched_events": 5619,
+      "nominal_median_matched": "155900.00",
+      "adjusted_median_matched": "214368.33"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2017,
+      "eligible_events": 5775,
+      "matched_events": 5775,
+      "nominal_median_matched": "162000.00",
+      "adjusted_median_matched": "218378.32"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2018,
+      "eligible_events": 4786,
+      "matched_events": 4786,
+      "nominal_median_matched": "167000.00",
+      "adjusted_median_matched": "220227.63"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2019,
+      "eligible_events": 2947,
+      "matched_events": 2947,
+      "nominal_median_matched": "169900.00",
+      "adjusted_median_matched": "220154.79"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2020,
+      "eligible_events": 8072,
+      "matched_events": 8072,
+      "nominal_median_matched": "199000.00",
+      "adjusted_median_matched": "254682.01"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2021,
+      "eligible_events": 8640,
+      "matched_events": 8640,
+      "nominal_median_matched": "213825.00",
+      "adjusted_median_matched": "261639.63"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2022,
+      "eligible_events": 10727,
+      "matched_events": 10727,
+      "nominal_median_matched": "229900.00",
+      "adjusted_median_matched": "262748.24"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2023,
+      "eligible_events": 9702,
+      "matched_events": 9702,
+      "nominal_median_matched": "242500.00",
+      "adjusted_median_matched": "270624.99"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2024,
+      "eligible_events": 9348,
+      "matched_events": 9348,
+      "nominal_median_matched": "259200.00",
+      "adjusted_median_matched": "279093.03"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2025,
+      "eligible_events": 9288,
+      "matched_events": 7228,
+      "nominal_median_matched": "270000.00",
+      "adjusted_median_matched": "283560.68"
+    },
+    {
+      "series_id": "CUUR0100SA0",
+      "geography": "Northeast urban",
+      "sale_year": 2026,
+      "eligible_events": 7890,
+      "matched_events": 7280,
+      "nominal_median_matched": "286951.00",
+      "adjusted_median_matched": "289656.58"
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2012,
+      "eligible_events": 2307,
+      "matched_events": 0,
+      "nominal_median_matched": null,
+      "adjusted_median_matched": null
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2013,
+      "eligible_events": 7251,
+      "matched_events": 0,
+      "nominal_median_matched": null,
+      "adjusted_median_matched": null
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2014,
+      "eligible_events": 3254,
+      "matched_events": 0,
+      "nominal_median_matched": null,
+      "adjusted_median_matched": null
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2015,
+      "eligible_events": 3722,
+      "matched_events": 0,
+      "nominal_median_matched": null,
+      "adjusted_median_matched": null
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2016,
+      "eligible_events": 5619,
+      "matched_events": 0,
+      "nominal_median_matched": null,
+      "adjusted_median_matched": null
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2017,
+      "eligible_events": 5775,
+      "matched_events": 0,
+      "nominal_median_matched": null,
+      "adjusted_median_matched": null
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2018,
+      "eligible_events": 4786,
+      "matched_events": 4786,
+      "nominal_median_matched": "167000.00",
+      "adjusted_median_matched": "221285.99"
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2019,
+      "eligible_events": 2947,
+      "matched_events": 2947,
+      "nominal_median_matched": "169900.00",
+      "adjusted_median_matched": "221369.92"
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2020,
+      "eligible_events": 8072,
+      "matched_events": 8072,
+      "nominal_median_matched": "199000.00",
+      "adjusted_median_matched": "255458.94"
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2021,
+      "eligible_events": 8640,
+      "matched_events": 8640,
+      "nominal_median_matched": "213825.00",
+      "adjusted_median_matched": "262438.88"
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2022,
+      "eligible_events": 10727,
+      "matched_events": 10727,
+      "nominal_median_matched": "229900.00",
+      "adjusted_median_matched": "263337.18"
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2023,
+      "eligible_events": 9702,
+      "matched_events": 9702,
+      "nominal_median_matched": "242500.00",
+      "adjusted_median_matched": "270923.14"
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2024,
+      "eligible_events": 9348,
+      "matched_events": 9348,
+      "nominal_median_matched": "259200.00",
+      "adjusted_median_matched": "279097.09"
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2025,
+      "eligible_events": 9288,
+      "matched_events": 7228,
+      "nominal_median_matched": "270000.00",
+      "adjusted_median_matched": "283811.52"
+    },
+    {
+      "series_id": "CUUR0120SA0",
+      "geography": "Middle Atlantic urban",
+      "sale_year": 2026,
+      "eligible_events": 7890,
+      "matched_events": 7280,
+      "nominal_median_matched": "286951.00",
+      "adjusted_median_matched": "289295.18"
+    }
+  ],
+  "factor_ranges": {
+    "ATNHPIUS38300Q": {
+      "min": "1",
+      "max": "2.0492769473812127840563859521205492769473812127841"
+    },
+    "CUUR0100SA0": {
+      "min": "1",
+      "max": "1.4359489734291265744260467251664949566443580276941"
+    },
+    "CUUR0120SA0": {
+      "min": "1",
+      "max": "1.3380411665282982671425216565839653626960999957001"
+    }
+  },
+  "cpi_sensitivity": {
+    "matched_events": 68730,
+    "matched_parcels": 62763,
+    "nominal_median": "234000.00",
+    "northeast_median": "266297.94",
+    "middle_atlantic_median": "266793.15",
+    "median_paired_difference": "553.91",
+    "minimum_paired_difference": "-8725.90",
+    "maximum_paired_difference": "66327.75"
+  },
+  "d610": {
+    "status": "available",
+    "definition": "Phase 3.4 documented LISTINGS membership intersected with separately frozen approved listing dates; strictly sale date < earliest publication/auction cutoff. Historical area and later proxies counted independently.",
+    "membership": {
+      "eligible_events": 46,
+      "distinct_parcels": 43,
+      "missing_cutoff": 0,
+      "on_cutoff": 0,
+      "after_cutoff": 0
+    },
+    "pre_listing": {
+      "eligible_events": 46,
+      "distinct_parcels": 43,
+      "historical_area_events": 0,
+      "historical_area_parcels": 0,
+      "later_proxy_events": 44,
+      "later_proxy_parcels": 41,
+      "missing_or_unusable_area_events": 2,
+      "missing_or_unusable_area_parcels": 2,
+      "area_overlap_events": 0,
+      "housing_adjusted_events": 46,
+      "cpi_adjusted_events": 46
+    },
+    "cutoff_basis": [
+      {
+        "cutoff_basis": "document publication",
+        "events": 46
+      }
+    ]
+  },
+  "elapsed_seconds": 17.982,
+  "output_sha256": {
+    "adjusted-sales.csv": "7c6cdf1b6a6376f79bb4cbdda1dacd9e215cd5574ebef9aacd0d7afce865bb06",
+    "d610-events.csv": "4b046fe85e422e1a164ee6d76ab2798d3e0f3a3e2406ea5c28348fa156c5accd"
+  },
+  "limitations": "Regional housing-index adjustment is exploratory, not individual-property appreciation or a valuation. The eligible cohort does not establish single-family property or Enterprise mortgage coverage; the Pittsburgh MSA extends beyond Allegheny County. CPI measures consumer purchasing power separately. No extrapolation, price allocation, comparables, backfill, model training or hypothesis testing. Dated area readiness is independent; later observations are proxies only. Retrospective current-vintage results are not historical forecasts.",
+  "report_path": "data/reports/transactions/price-adjustments/20261215T010622Z-31469eb3/summary.json",
+  "offline_replay_sale_hash_matches_fresh": true
+}

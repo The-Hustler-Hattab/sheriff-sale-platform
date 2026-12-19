@@ -1,0 +1,452 @@
+[
+  {
+    "scenario": "baseline",
+    "stage": "frozen_eligible",
+    "events": 99328,
+    "parcels": 85863
+  },
+  {
+    "scenario": "baseline",
+    "stage": "approved_sheriff_link",
+    "events": 441,
+    "parcels": 400
+  },
+  {
+    "scenario": "baseline",
+    "stage": "documented_membership",
+    "events": 46,
+    "parcels": 43
+  },
+  {
+    "scenario": "baseline",
+    "stage": "auction_date_proxy_only",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "baseline",
+    "stage": "on_listing_date",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "baseline",
+    "stage": "after_listing_date",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "baseline",
+    "stage": "eligible_prelisting",
+    "events": 46,
+    "parcels": 43
+  },
+  {
+    "scenario": "baseline",
+    "stage": "latest_date_ties",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "baseline",
+    "stage": "latest_eligible_per_parcel",
+    "events": 43,
+    "parcels": 43
+  },
+  {
+    "scenario": "baseline",
+    "stage": "historical_area_all_events",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "baseline",
+    "stage": "later_only_all_events",
+    "events": 44,
+    "parcels": 41
+  },
+  {
+    "scenario": "baseline",
+    "stage": "historical_area_all_events_unrestricted",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "baseline",
+    "stage": "historical_area_all_events_1y",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "baseline",
+    "stage": "historical_area_all_events_3y",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "baseline",
+    "stage": "historical_area_all_events_5y",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "frozen_eligible",
+    "events": 99328,
+    "parcels": 85863
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "approved_sheriff_link",
+    "events": 441,
+    "parcels": 400
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "documented_membership",
+    "events": 46,
+    "parcels": 43
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "auction_date_proxy_only",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "on_listing_date",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "after_listing_date",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "eligible_prelisting",
+    "events": 46,
+    "parcels": 43
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "latest_date_ties",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "latest_eligible_per_parcel",
+    "events": 43,
+    "parcels": 43
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "historical_area_all_events",
+    "events": 31,
+    "parcels": 29
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "later_only_all_events",
+    "events": 13,
+    "parcels": 13
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "historical_area_all_events_unrestricted",
+    "events": 31,
+    "parcels": 29
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "historical_area_all_events_1y",
+    "events": 4,
+    "parcels": 4
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "historical_area_all_events_3y",
+    "events": 8,
+    "parcels": 8
+  },
+  {
+    "scenario": "trial_2017",
+    "stage": "historical_area_all_events_5y",
+    "events": 21,
+    "parcels": 20
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "frozen_eligible",
+    "events": 99328,
+    "parcels": 85863
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "approved_sheriff_link",
+    "events": 441,
+    "parcels": 400
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "documented_membership",
+    "events": 46,
+    "parcels": 43
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "auction_date_proxy_only",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "on_listing_date",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "after_listing_date",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "eligible_prelisting",
+    "events": 46,
+    "parcels": 43
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "latest_date_ties",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "latest_eligible_per_parcel",
+    "events": 43,
+    "parcels": 43
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "historical_area_all_events",
+    "events": 33,
+    "parcels": 31
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "later_only_all_events",
+    "events": 11,
+    "parcels": 11
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "historical_area_all_events_unrestricted",
+    "events": 33,
+    "parcels": 31
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "historical_area_all_events_1y",
+    "events": 14,
+    "parcels": 14
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "historical_area_all_events_3y",
+    "events": 27,
+    "parcels": 26
+  },
+  {
+    "scenario": "assessment_only",
+    "stage": "historical_area_all_events_5y",
+    "events": 33,
+    "parcels": 31
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "frozen_eligible",
+    "events": 99328,
+    "parcels": 85863
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "approved_sheriff_link",
+    "events": 441,
+    "parcels": 400
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "documented_membership",
+    "events": 85,
+    "parcels": 77
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "auction_date_proxy_only",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "on_listing_date",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "after_listing_date",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "eligible_prelisting",
+    "events": 85,
+    "parcels": 77
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "latest_date_ties",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "latest_eligible_per_parcel",
+    "events": 77,
+    "parcels": 77
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "historical_area_all_events",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "later_only_all_events",
+    "events": 82,
+    "parcels": 74
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "historical_area_all_events_unrestricted",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "historical_area_all_events_1y",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "historical_area_all_events_3y",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "listing_only",
+    "stage": "historical_area_all_events_5y",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "both",
+    "stage": "frozen_eligible",
+    "events": 99328,
+    "parcels": 85863
+  },
+  {
+    "scenario": "both",
+    "stage": "approved_sheriff_link",
+    "events": 441,
+    "parcels": 400
+  },
+  {
+    "scenario": "both",
+    "stage": "documented_membership",
+    "events": 85,
+    "parcels": 77
+  },
+  {
+    "scenario": "both",
+    "stage": "auction_date_proxy_only",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "both",
+    "stage": "on_listing_date",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "both",
+    "stage": "after_listing_date",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "both",
+    "stage": "eligible_prelisting",
+    "events": 85,
+    "parcels": 77
+  },
+  {
+    "scenario": "both",
+    "stage": "latest_date_ties",
+    "events": 0,
+    "parcels": 0
+  },
+  {
+    "scenario": "both",
+    "stage": "latest_eligible_per_parcel",
+    "events": 77,
+    "parcels": 77
+  },
+  {
+    "scenario": "both",
+    "stage": "historical_area_all_events",
+    "events": 67,
+    "parcels": 61
+  },
+  {
+    "scenario": "both",
+    "stage": "later_only_all_events",
+    "events": 15,
+    "parcels": 15
+  },
+  {
+    "scenario": "both",
+    "stage": "historical_area_all_events_unrestricted",
+    "events": 67,
+    "parcels": 61
+  },
+  {
+    "scenario": "both",
+    "stage": "historical_area_all_events_1y",
+    "events": 29,
+    "parcels": 28
+  },
+  {
+    "scenario": "both",
+    "stage": "historical_area_all_events_3y",
+    "events": 57,
+    "parcels": 52
+  },
+  {
+    "scenario": "both",
+    "stage": "historical_area_all_events_5y",
+    "events": 65,
+    "parcels": 59
+  }
+]

@@ -13,6 +13,7 @@ from sheriff_pipeline.postgres import (
     APP_TABLES,
     APP_VIEWS,
     ASSESSMENT_TABLES,
+    TRANSACTION_TABLES,
     VERSION_TABLE,
     DatabaseError,
     application_relation,
@@ -101,7 +102,7 @@ def _database_check(connection: Connection) -> bool:
         if not access[1]:
             import_missing.append(f"{name} ownership for transactional identity reset")
     if identity["schema_usage"]:
-        for name in (*ASSESSMENT_TABLES, *APP_VIEWS):
+        for name in (*ASSESSMENT_TABLES, *TRANSACTION_TABLES, *APP_VIEWS):
             if name in tables or name in views:
                 if not connection.scalar(
                     text("SELECT has_table_privilege(:name, 'SELECT')"),

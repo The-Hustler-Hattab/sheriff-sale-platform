@@ -20,6 +20,7 @@ from sheriff_pipeline.postgres import (
     prepare_upgrade,
 )
 from sheriff_pipeline.settings import ConfigurationError, load_settings
+from sheriff_pipeline.transactions import models as transaction_models
 
 
 def _upgrade_requested() -> bool:
@@ -34,6 +35,10 @@ def _upgrade_requested() -> bool:
 
 
 def _run(connection: Connection) -> None:
+    assert (
+        transaction_models.PropertyTransaction.metadata
+        is models.PropertyAssessment.metadata
+    )
     schema = configured_schema(connection)
     default_schema = connection.dialect.default_schema_name
     metadata = MetaData(schema=schema)

@@ -149,3 +149,19 @@ The [assessment architecture dictionary](assessment-database-architecture.md) de
 Revision `0004_enrichment` adds `historical_enriched_sale_properties` at sheriff-property / parcel-occurrence grain. The published and upcoming views reuse that projection and preserve unmatched sheriff properties. County characteristics require an approved, unflagged link supported by the currently published assessment source. A manual approval can retain its audited county identity while flagged for a human recheck. [Matching operations and rules](production-parcel-matching.md)
 
 Phase 2.5 records normalized address components, terminal annotations, county class and use, shared PARIDs, raw identifier suffixes and conflict codes in the existing parcel decision evidence. Single-occurrence manual reviews store the reviewed county identity and publication hash. An explicit unresolved hold uses `REVIEW_REQUIRED` with `evidence.manual_hold`. The database trigger appends the actor, reason and before/after disposition to `parcel_match_history`. Local comparison exports can enumerate proposed changes before the operator applies them. [Review and recovery](parcel-rule-comparison.md)
+
+
+## Permanent transaction architecture
+
+Revision `0005_transactions` adds source releases, source observations, canonical deed events, parcel relationships and classification history. See [architecture](transaction-database-architecture.md) and [migration instructions](transaction-migration-guide.md).
+
+Revision `0006_transaction_ingestion` adds source `priority` (local 0, annual 1,
+combined 2), timezone-aware processing start/finish timestamps, and the indexed
+source-row `event_signature`. The current-event view selects classification history
+from the event's selected source, preventing a later annual import from changing a
+combined-source decision. The market-candidate view excludes multiple retained
+parcel relationships. No Phase 3.2 migration is edited retroactively.
+
+[Ingestion publication and failure recovery](transaction-ingestion.md) |
+[Identity rules and view grains](transaction-reconciliation.md) |
+[Bulk loading and resource accounting](transaction-bulk-loading.md)

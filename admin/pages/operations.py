@@ -286,6 +286,9 @@ def database_page(context: Context) -> None:
         "The PostgreSQL catalog reports schema ownership, privileges, indexes and foreign keys. Counts are exact at query time. Table sizes include indexes and auxiliary storage. Views have no standalone storage size. Alembic controls structure through the CLI.",
     )
     source, relations, structure = inventory(context)
+    from admin.pages.transaction_database import overview as transaction_overview
+
+    transaction_overview(context)
     st.success("PostgreSQL connected")
     keys = (
         "database",
