@@ -463,7 +463,7 @@ def write_workbook(
     }
     for key, spec in PROVIDERS.items():
         definitions[key + "_link_type"] = (
-            "Resolution class: direct property, coordinates, address search, provider homepage, official document or unavailable."
+            "Resolution class: direct property, coordinates, address search, parcel search, provider homepage, official document or unavailable."
         )
         definitions[key + "_url"] = (
             f"Outbound {spec.label} destination. See its link type to identify generic search portals."

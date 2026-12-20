@@ -9,7 +9,13 @@ from sqlalchemy.engine import Engine
 
 from sheriff_pipeline import research_links as jobs
 from sheriff_pipeline.postgres import configured_schema
-from sheriff_public.research import Kind, Site, full_address, resolve, verified_id
+from sheriff_public.research import (
+    Kind,
+    Site,
+    full_address,
+    resolve,
+    verified_id,
+)
 
 
 def example(**changes: object) -> Site:
@@ -71,7 +77,27 @@ def test_navigation_and_flags(monkeypatch: pytest.MonkeyPatch) -> None:
     assert parse_qs(urlsplit(links["address_search"].url or "").query)["q"] == [
         nav.full_address
     ]
-    assert links["homes"].link_type == Kind.HOME and not links["homes"].verified
+    for key, domain in {
+        "homes": "homes.com",
+        "zillow": "zillow.com",
+        "redfin": "redfin.com",
+        "realtor": "realtor.com",
+    }.items():
+        link = links[key]
+        assert link.link_type == Kind.ADDRESS and not link.verified
+        dest = urlsplit(link.url or "")
+        assert dest.netloc == "www.google.com" and dest.path == "/search"
+        assert parse_qs(dest.query)["q"] == [f"{domain} {nav.full_address}"]
+    parcel = resolve(example(address=None)).links[0]
+    assert parcel.link_type == Kind.PARCEL and not parcel.verified
+    assert '"0230K00012000000"' in parse_qs(urlsplit(parcel.url or "").query)["q"][0]
+    absent = resolve(example(address=None, property_id=None)).links[0]
+    assert absent.url is None and absent.link_type == Kind.UNAVAILABLE
+    invalid = resolve(example(verified_urls={"zillow": "https://www.zillow.com/"}))
+    assert (
+        next(link for link in invalid.links if link.provider == "zillow").link_type
+        == Kind.ADDRESS
+    )
     for coords in [(None, None), (-79.9, 40.4), (41, -79.9), (float("nan"), -79.9)]:
         by_provider = {
             link.provider: link

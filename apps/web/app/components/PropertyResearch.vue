@@ -12,7 +12,13 @@ import {
 import type { Detail } from "~~/shared/types";
 const props = defineProps<{ item: Detail; compact?: boolean }>();
 const groups = computed(() =>
-  Array.from(new Set(props.item.research_links?.map((x) => x.category))),
+  Array.from(
+    new Set(
+      props.item.research_links
+        ?.filter((link) => !props.compact || link.available)
+        .map((link) => link.category),
+    ),
+  ),
 );
 const icons: Record<string, typeof House> = {
   "Real estate websites": House,
@@ -28,6 +34,7 @@ const kindNames: Record<string, string> = {
   provider_homepage: "Homepage search",
   coordinate: "Parcel centroid",
   address_search: "Address search",
+  parcel_search: "Parcel search",
   source_document: "Official PDF",
 };
 function pageUrl() {
@@ -135,7 +142,14 @@ async function share() {
           >
             <span
               >{{ link.label
-              }}<small>{{ kindNames[link.link_type] }}</small></span
+              }}<small
+                >{{ kindNames[link.link_type]
+                }}{{
+                  group === "Real estate websites" && !link.verified
+                    ? " via Google"
+                    : ""
+                }}</small
+              ></span
             ><ExternalLink :size="15" aria-hidden="true" />
           </a>
           <div v-else-if="!compact" class="research-unavailable">

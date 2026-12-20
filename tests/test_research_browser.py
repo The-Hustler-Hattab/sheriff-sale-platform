@@ -106,7 +106,10 @@ def test_real_research_workflow(tmp_path: Path) -> None:
             record.research_parcel_id
         )
         assert lines[1]["Street View URL"] == ""
-        assert lines[0]["Zillow link type"] == "provider_homepage"
+        for name in ("Zillow", "Redfin", "Realtor.com", "Homes.com"):
+            assert lines[0][name + " link type"] == "direct_property"
+            assert lines[1][name + " link type"] == "address_search"
+            assert lines[1][name + " URL"].startswith("https://www.google.com/search?")
         book = load_workbook(samples["xlsx"])
         sheet = book["Properties"]
         headers = [c.value for c in sheet[1]]
@@ -123,4 +126,6 @@ def test_real_research_workflow(tmp_path: Path) -> None:
                 and cell.data_type == "s"
             )
         assert sheet.cell(3, headers.index("Street View URL") + 1).value is None
+        lookup = sheet.cell(3, headers.index("Zillow URL") + 1)
+        assert lookup.hyperlink and lookup.hyperlink.target == lines[1]["Zillow URL"]
         book.close()

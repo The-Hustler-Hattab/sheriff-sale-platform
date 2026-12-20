@@ -45,7 +45,7 @@ def page(context: Context) -> None:
                 audit_result = coverage(c, month or None)
             st.write("Coverage by provider")
             st.caption(
-                "Latest advertised month, all historical occurrences and distinct verified properties use different denominators. Direct, coordinate and address searches are location-specific."
+                "Latest advertised month, all historical occurrences and distinct verified properties use different denominators. Address and parcel searches count lookup links. Only direct links identify a verified provider page."
             )
             st.dataframe(
                 [
@@ -56,6 +56,7 @@ def page(context: Context) -> None:
                         "Direct": counts["direct_property"],
                         "Coordinate": counts["coordinate"],
                         "Address search": counts["address_search"],
+                        "Parcel search": counts["parcel_search"],
                         "Homepage": counts["provider_homepage"],
                         "Official PDF": counts["source_document"],
                         "Unavailable": counts["unavailable"],

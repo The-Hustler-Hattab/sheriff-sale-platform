@@ -19,6 +19,7 @@ class Kind(StrEnum):
     DIRECT = "direct_property"
     COORDINATE = "coordinate"
     ADDRESS = "address_search"
+    PARCEL = "parcel_search"
     HOME = "provider_homepage"
     DOCUMENT = "source_document"
     UNAVAILABLE = "unavailable"
@@ -301,17 +302,20 @@ def resolve(s: Site) -> Research:
                     "View Property on " + label,
                     "Operator-verified property record.",
                 )
+            elif addr or pin:
+                domain = urlsplit(spec.home).netloc.removeprefix("www.")
+                search_terms = addr or f'"{pin}" Allegheny County PA'
+                url = (
+                    PROVIDERS["address_search"].home
+                    + "?"
+                    + urlencode({"q": f"{domain} {search_terms}"})
+                )
+                kind = Kind.ADDRESS if addr else Kind.PARCEL
+                label = f"Find {spec.label} matches"
+                note = "Google searches for the provider domain and the property address or parcel. Check any result against the county record."
             else:
-                url, kind, label, note = (
-                    spec.home,
-                    Kind.HOME,
-                    "Search " + label,
-                    "Provider search homepage. "
-                    + (
-                        "Copy the address to search."
-                        if addr
-                        else "Enter a location manually."
-                    ),
+                note = (
+                    "A usable address or verified county parcel ID is needed to search."
                 )
         elif key == "county_records":
             url, kind, note = (
