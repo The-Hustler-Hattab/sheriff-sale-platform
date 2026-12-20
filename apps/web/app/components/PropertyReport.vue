@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { benchmarkMoney, reason } from "~~/shared/format";
 import type {
   Detail,
   Deed,
@@ -188,8 +189,7 @@ const entries = computed(() =>
           <ol class="timeline">
             <li v-for="a in entries" :key="a.listing_id">
               <div>
-                <strong>{{ prettyDate(a.auction_date) }}</strong
-                ><span
+                <strong>{{ prettyDate(a.auction_date) }}</strong><span
                   >{{
                     a.document_type === "LISTINGS" ? "Advertisement" : "Results"
                   }}
@@ -271,15 +271,44 @@ const entries = computed(() =>
       </div>
       <aside>
         <section class="value-box">
-          <p class="overline">Valuation</p>
+          <p class="overline">
+            {{
+              item.estimate_channel === "experimental"
+                ? "Experimental market price estimate"
+                : "Valuation"
+            }}
+          </p>
           <h2>
             {{
-              item.estimate
-                ? money(item.estimate)
+              item.estimate != null
+                ? item.estimate_channel === "experimental"
+                  ? benchmarkMoney(item.estimate)
+                  : money(item.estimate)
                 : "Market value estimate unavailable"
             }}
           </h2>
-          <template v-if="item.estimate"
+          <template v-if="item.estimate_channel === 'experimental'">
+            <p>
+              {{ item.price_basis }} dollars · retrospective ordinary
+              residential market sale
+            </p>
+            <p v-if="item.lower_bound != null">
+              Historical error range {{ money(item.lower_bound) }} –
+              {{ money(item.upper_bound) }}
+            </p>
+            <p v-else>{{ reason(item.range_reason) }}</p>
+            <p>
+              {{ number(item.living_area) }} finished sq ft · assessment
+              {{ prettyDate(item.assessed_on) }} · calculated
+              {{ prettyDate(item.valued_at) }} · {{ item.model_version }}
+            </p>
+            <p v-if="item.model_version === 'countywide_ols_fhfa_2026q3_v1'">
+              On 286 sheriff-linked sales the mean overestimate was $82,343 and
+              mean absolute error was $122,201. The range uses errors on other
+              sheriff-linked parcels. Location, condition, renovations and
+              occupancy are absent from the equation.
+            </p> </template
+          ><template v-else-if="item.estimate != null"
             ><p>
               Prediction interval {{ money(item.lower_bound) }} –
               {{ money(item.upper_bound) }} · {{ Number(item.coverage) * 100 }}%
@@ -292,7 +321,7 @@ const entries = computed(() =>
             <p>{{ item.quality }} · {{ item.data_quality }}</p></template
           >
           <p v-else>
-            A validated valuation has yet to be published for this parcel.
+            {{ reason(item.estimate_reason) }}
           </p>
           <NuxtLink to="/valuation-methodology"
             >Valuation methodology →</NuxtLink

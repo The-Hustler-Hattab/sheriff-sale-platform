@@ -54,15 +54,23 @@ export const guides: Record<
   "valuation-methodology": {
     title: "Valuation methodology",
     summary:
-      "Market estimates require a validated model and a documented prediction interval.",
+      "Read the model version, price basis and evidence behind each published value.",
     sections: [
       [
         "Publication requirements",
-        "A model publication must supply the estimate, lower and upper prediction bounds, nominal coverage, valuation date, model version, quality indicators and methodology. A separate pipeline must validate predictions on held-out properties.",
+        "Validated publication requires the estimate, lower and upper prediction bounds, nominal coverage, valuation date, model version, quality indicators and methodology. A separate pipeline must validate predictions on held-out properties.",
       ],
       [
         "What is available today",
-        "The existing research examined relationships between historical sale prices and living area. Public records display an unavailable estimate until a validated model supplies a property-specific prediction.",
+        "An optional experimental channel publishes countywide_ols_fhfa_2026q3_v1, a frozen countywide size-only equation for ordinary residential sales in Pittsburgh FHFA 2026 Q3 dollars. Approved estimates take precedence. The property page reports the finished area, observation date and generation date. Older auction pages show a retrospective calculation; original historical data vintages were unverified.",
+      ],
+      [
+        "Observed errors",
+        "The countywide test covered 37,491 events (MAE $105,560, R² 0.5997). On 286 sheriff-linked events from 264 parcels, MAE was $122,201, R² -0.1044 and mean overestimation $82,343. The 65 pre-listing events are a subset (MAE $133,392, R² -2.0912). Training median price per square foot performed better on sheriff-linked MAE and RMSE. The model omits location, condition, occupancy and renovations.",
+      ],
+      [
+        "Historical error range",
+        "The 10th and 90th percentiles of signed log observed-to-predicted ratios scale the unrounded point. Each reference parcel receives equal total weight and the subject parcel is excluded. The inspected sheriff-linked sample had 80.07% retrospective event coverage. This range cannot guarantee future coverage.",
       ],
       [
         "Reading other values",

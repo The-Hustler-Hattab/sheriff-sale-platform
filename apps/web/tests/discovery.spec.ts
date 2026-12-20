@@ -77,3 +77,14 @@ test("advanced numeric filters, generic service failure and recovery", async ({
   await page.getByRole("button", { name: "Clear all" }).click();
   await expect(page.locator(".property-card")).toHaveCount(2);
 });
+
+test("a replacement version can display a point without bounds", async ({
+  page,
+}) => {
+  await page.goto("/listing/901");
+  const card = page.locator(".value-box");
+  await expect(card).toContainText("$200,000");
+  await expect(card).toContainText("fixture-two basis");
+  await expect(card).toContainText("Too few eligible reference parcels");
+  await expect(card).not.toContainText("286 sheriff-linked");
+});

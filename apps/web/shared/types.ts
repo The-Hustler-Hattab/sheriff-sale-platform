@@ -1,3 +1,14 @@
+export interface BenchmarkMetadata {
+  estimate_channel?: "validated" | "experimental" | null;
+  price_basis?: string | null;
+  estimate_reason?: string | null;
+  range_reason?: string | null;
+  range_method?: string | null;
+  historical_coverage?: string | null;
+  model_version?: string | null;
+  lower_bound?: number | null;
+  upper_bound?: number | null;
+}
 // Response contracts from the public OpenAPI schema.
 
 export interface Assessment {
@@ -13,7 +24,7 @@ export interface Auction {
   advertised: boolean;
 }
 
-export interface Card {
+export interface Card extends BenchmarkMetadata {
   listing_id: number;
   property_id: number | null;
   address: string | null;
@@ -26,9 +37,9 @@ export interface Card {
   bathrooms: string | null;
   living_area: string | null;
   assessed_value: string | null;
-  estimate: string | null;
-  lower_bound: string | null;
-  upper_bound: string | null;
+  estimate: number | null;
+  lower_bound: number | null;
+  upper_bound: number | null;
   property_use: string | null;
   property_type: string | null;
   latitude: number | null;
@@ -53,7 +64,7 @@ export interface Deed {
   rule_version: string | null;
 }
 
-export interface Detail {
+export interface Detail extends BenchmarkMetadata {
   listing_id: number;
   property_id: number | null;
   address: string | null;
@@ -66,9 +77,9 @@ export interface Detail {
   bathrooms: string | null;
   living_area: string | null;
   assessed_value: string | null;
-  estimate: string | null;
-  lower_bound: string | null;
-  upper_bound: string | null;
+  estimate: number | null;
+  lower_bound: number | null;
+  upper_bound: number | null;
   property_use: string | null;
   property_type: string | null;
   latitude: number | null;
@@ -116,13 +127,13 @@ export interface MapPage {
   truncated: boolean;
 }
 
-export interface Marker {
+export interface Marker extends BenchmarkMetadata {
   listing_id: number;
   property_id: number | null;
   address: string | null;
   longitude: number;
   latitude: number;
-  estimate: string | null;
+  estimate: number | null;
 }
 
 export interface Page {
@@ -137,10 +148,10 @@ export interface Place {
   count: number;
 }
 
-export interface Valuation {
-  estimate: string | null;
-  lower_bound: string | null;
-  upper_bound: string | null;
+export interface Valuation extends BenchmarkMetadata {
+  estimate: number | null;
+  lower_bound: number | null;
+  upper_bound: number | null;
   valued_at: string | null;
   model_version: string | null;
   coverage: string | null;

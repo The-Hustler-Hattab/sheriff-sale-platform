@@ -6,7 +6,14 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    computed_field,
+    model_validator,
+)
 
 
 class Sort(StrEnum):
@@ -16,6 +23,7 @@ class Sort(StrEnum):
     ADDRESS = "address"
     ASSESSMENT = "assessment"
     AREA = "area"
+    ESTIMATE = "estimate"
 
 
 RANGES = {
@@ -79,6 +87,7 @@ class Search(BaseModel):
     stories: Number | None = None
     garage: bool | None = None
     valued: bool | None = None
+    ranged: bool | None = None
     previousFrom: CalendarDate | None = None
     previousTo: CalendarDate | None = None
     bbox: Annotated[str, Field(max_length=100)] | None = None
@@ -115,7 +124,46 @@ class Auction(BaseModel):
     advertised: bool
 
 
-class Card(BaseModel):
+type Dollars = Annotated[
+    Decimal, PlainSerializer(float, return_type=float, when_used="json")
+]
+
+
+class BenchmarkFields(BaseModel):
+    """Resolution metadata shared by cards, map points, detail and valuation endpoints."""
+
+    estimate: Dollars | None
+    lower_bound: Dollars | None
+
+    @computed_field
+    def currency(self) -> Literal["USD"] | None:
+        """Currency of the resolved public point."""
+        return "USD" if self.estimate is not None else None
+
+    @computed_field
+    def estimate_status(self) -> Literal["available", "unavailable"]:
+        """Availability of the resolved point."""
+        return "available" if self.estimate is not None else "unavailable"
+
+    @computed_field
+    def range_status(self) -> Literal["available", "unavailable"]:
+        """Availability of bounds from the same release as the point."""
+        return "available" if self.lower_bound is not None else "unavailable"
+
+    estimate_channel: Literal["validated", "experimental"] | None = None
+    price_basis: str | None = None
+    range_method: str | None = None
+    artifact_digest: str | None = None
+    range_digest: str | None = None
+    historical_coverage: Decimal | None = None
+    range_reason: str | None = None
+    estimate_reason: str | None = None
+    assessed_on: date | None = None
+    valued_at: datetime | None = None
+    model_version: str | None = None
+
+
+class Card(BenchmarkFields):
     """Allowlisted discovery record."""
 
     listing_id: int
@@ -130,9 +178,9 @@ class Card(BaseModel):
     bathrooms: Decimal | None
     living_area: Decimal | None
     assessed_value: Decimal | None
-    estimate: Decimal | None
-    lower_bound: Decimal | None
-    upper_bound: Decimal | None
+    estimate: Dollars | None
+    lower_bound: Dollars | None
+    upper_bound: Dollars | None
     property_use: str | None
     property_type: str | None
     latitude: float | None
@@ -189,7 +237,7 @@ class Page(BaseModel):
     limit: int
 
 
-class Marker(BaseModel):
+class Marker(BenchmarkFields):
     """Minimal clickable map point."""
 
     listing_id: int
@@ -197,7 +245,10 @@ class Marker(BaseModel):
     address: str | None
     longitude: float
     latitude: float
-    estimate: Decimal | None
+    estimate: Dollars | None
+
+    lower_bound: Dollars | None = None
+    upper_bound: Dollars | None = None
 
 
 class MapPage(BaseModel):
@@ -238,12 +289,12 @@ class Comparable(BaseModel):
     price: Decimal
 
 
-class Valuation(BaseModel):
+class Valuation(BenchmarkFields):
     """Validated external prediction, or an explicitly unavailable estimate."""
 
-    estimate: Decimal | None
-    lower_bound: Decimal | None
-    upper_bound: Decimal | None
+    estimate: Dollars | None
+    lower_bound: Dollars | None
+    upper_bound: Dollars | None
     valued_at: datetime | None
     model_version: str | None
     coverage: Decimal | None

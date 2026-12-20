@@ -3,6 +3,7 @@
 import json
 from datetime import UTC, datetime
 from pathlib import Path
+from uuid import UUID
 
 import streamlit as st
 
@@ -81,7 +82,8 @@ def pipeline_page(context: Context) -> None:
     with controls:
         selected = st.selectbox(
             "Operation",
-            list(Operation)[:8],
+            list(Operation)[:8]
+            + [op for op in Operation if OPERATIONS[op].command[0] == "valuations"],
             help="Select an existing pipeline operation to see its effects and required options.",
         )
         _controls(context, selected)
@@ -90,6 +92,33 @@ def pipeline_page(context: Context) -> None:
 
 
 def _controls(context: Context, operation: Operation) -> None:
+    if OPERATIONS[operation].command[0] == "valuations":
+        st.caption(
+            "Reads the separately configured development publication. The execution monitor shows the command output, completion time and failures."
+        )
+        identity = None
+        if operation in {
+            Operation.VAL_VALIDATE,
+            Operation.VAL_PUBLISH,
+            Operation.VAL_ROLLBACK,
+        }:
+            raw = st.text_input(
+                "Valuation run ID",
+                help="Copy the UUID from View valuation version history. Activation requires a technically checked full-scope run.",
+            )
+            try:
+                identity = UUID(raw)
+            except ValueError:
+                st.info("Enter a complete valuation run UUID.")
+                return
+        action(
+            context,
+            JobRequest(
+                operation=operation, data_dir=context.data_dir, valuation_run=identity
+            ),
+            key=f"benchmark-{operation.name}",
+        )
+        return
     browser = context.settings.browser
     ocr = context.settings.ocr
     archive = context.settings.include_archive

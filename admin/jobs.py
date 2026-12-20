@@ -53,6 +53,15 @@ class Operation(StrEnum):
     TX_INGEST = "Ingest historical transactions"
     TX_STATUS = "Transaction ingestion status"
     TX_VALIDATE = "Validate historical transactions"
+    VAL_AUDIT = "Audit valuation coverage"
+    VAL_REGISTER = "Register frozen estimator"
+    VAL_BUILD_RANGES = "Check historical errors"
+    VAL_PREDICT = "Score shadow benchmarks"
+    VAL_VALIDATE = "Check valuation run"
+    VAL_PUBLISH = "Activate experimental benchmarks"
+    VAL_HISTORY = "View valuation version history"
+    VAL_ROLLBACK = "Roll back experimental benchmarks"
+    VAL_REFRESH = "Refresh active benchmarks"
     TX_ADJUST = "Adjust historical prices"
     ASSESSMENT_ANALYZE = "Run assessment analysis"
 
@@ -78,6 +87,51 @@ class OperationInfo(BaseModel):
 
 
 OPERATIONS = {
+    Operation.VAL_AUDIT: OperationInfo(
+        command=("valuations", "audit"),
+        details="Count currently resolved estimates, reasons and stale listings by month using the public development projection.",
+        writes_database=False,
+    ),
+    Operation.VAL_REGISTER: OperationInfo(
+        command=("valuations", "register"),
+        details="Verify the local research archive and record the immutable version, observed support and digest.",
+        writes_database=True,
+    ),
+    Operation.VAL_BUILD_RANGES: OperationInfo(
+        command=("valuations", "build-ranges"),
+        details="Backcheck parcel-held-out ranges from the archived sheriff-linked sales. Coverage describes the inspected historical sample.",
+        writes_database=False,
+    ),
+    Operation.VAL_PREDICT: OperationInfo(
+        command=("valuations", "predict"),
+        details="Score current sheriff-linked parcels in bounded batches. Results stay in a shadow run until explicitly switched.",
+        writes_database=True,
+    ),
+    Operation.VAL_VALIDATE: OperationInfo(
+        command=("valuations", "validate"),
+        details="Check stored membership and numeric constraints. This technical check applies only to the experimental channel.",
+        writes_database=True,
+    ),
+    Operation.VAL_PUBLISH: OperationInfo(
+        command=("valuations", "publish"),
+        details="Switch all experimental reads to the selected checked full-scope run in one transaction.",
+        writes_database=True,
+    ),
+    Operation.VAL_HISTORY: OperationInfo(
+        command=("valuations", "history"),
+        details="List shadow and active runs with timestamps and technical check status from development.",
+        writes_database=False,
+    ),
+    Operation.VAL_ROLLBACK: OperationInfo(
+        command=("valuations", "rollback"),
+        details="Reactivate a previously published run by ID. Old predictions and dated inputs are preserved.",
+        writes_database=True,
+    ),
+    Operation.VAL_REFRESH: OperationInfo(
+        command=("valuations", "refresh"),
+        details="Refresh current published inputs and score changed or expired observations for the already active version.",
+        writes_database=True,
+    ),
     Operation.TX_ADJUST: OperationInfo(
         command=("transactions", "adjust-prices"),
         details="Adjust frozen eligible single-parcel prices using separate FHFA, Northeast CPI and Middle Atlantic CPI snapshots. Fresh runs download official indexes and read approved listing dates; archived inputs allow offline replay. Writes local reports only, preserving nominal prices and production classifications.",
@@ -339,6 +393,7 @@ class JobRequest(BaseModel):
     index_archive: Path | None = None
     listing_evidence: Path | None = None
     reference_quarter: str | None = Field(default=None, pattern=r"^\d{4}Q[1-4]$")
+    valuation_run: UUID | None = None
     price_skip_db: bool = False
 
     @model_validator(mode="after")
@@ -357,6 +412,12 @@ class JobRequest(BaseModel):
     def arguments(self) -> list[str]:
         """Build fixed-position CLI arguments without a command shell."""
         tail = list(OPERATIONS[self.operation].command)
+        if tail[0] == "valuations":
+            if tail[1] in {"rollback", "publish", "validate"}:
+                if self.valuation_run is None:
+                    raise JobError("Choose a run ID from version history.")
+                tail.extend(("--run-id", str(self.valuation_run)))
+            return tail
         if self.operation == Operation.TX_ADJUST:
             for flag, path, marker in (
                 ("--evidence", self.market_evidence, "summary.json"),
@@ -455,6 +516,18 @@ def redact(message: str, settings: Settings) -> str:
         ):
             message = message.replace(secret, "[redacted]")
     return message
+
+
+def valuation_target() -> str:
+    """Identify the operator's separate publication connection without credentials."""
+    from sqlalchemy.engine import make_url
+    from sqlalchemy.exc import ArgumentError
+
+    try:
+        url = make_url(os.environ.get("VALUATION_DATABASE_URL", ""))
+    except ArgumentError:
+        return "unconfigured development valuation database"
+    return f"{url.host}:{url.port or 5432}/{url.database}"
 
 
 def database_target(settings: Settings) -> str:
@@ -559,6 +632,8 @@ class JobManager:
                 "Confirm the target database before starting this operation."
             )
         target = database_target(settings) if info.database else "Local pipeline"
+        if info.command[0] == "valuations":
+            target = valuation_target()
         self.root.mkdir(parents=True, exist_ok=True)
         with FileLock(self.root / "launch.lock", timeout=3):
             if any(

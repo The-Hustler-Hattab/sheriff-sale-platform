@@ -1,0 +1,11 @@
+{
+  "version": "countywide_ols_fhfa_2026q3_v1",
+  "feature": "finished_living_area_sqft",
+  "units": "sqft",
+  "currency": "USD",
+  "basis": "Pittsburgh FHFA 2026 Q3",
+  "slope_per_sqft": "264.48585725320385",
+  "intercept": "-107728.06044543136",
+  "archive_digest": "fe5de854f65caac53acf1c805b5eb02727bcf747293075c66f2ca050c31545bb",
+  "method": "parcel_weighted_log_errors_v1"
+}

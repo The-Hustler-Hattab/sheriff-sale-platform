@@ -1,0 +1,608 @@
+"""Server-side filtered occurrence exports, with typed cells and bounded spooling."""
+
+import csv
+import io
+import os
+import re
+from collections import Counter, defaultdict
+from collections.abc import Iterator
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from statistics import mean, median
+from tempfile import SpooledTemporaryFile
+from threading import Lock
+from time import monotonic
+from typing import Literal
+from urllib.parse import urlsplit
+
+from fastapi import HTTPException
+from fastapi.responses import StreamingResponse
+from openpyxl import Workbook
+from openpyxl.cell import WriteOnlyCell
+from openpyxl.styles import Font, PatternFill
+from openpyxl.utils import get_column_letter
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import text
+from sqlalchemy.engine import Connection
+from starlette.background import BackgroundTask
+
+from .models import Detail, Search
+from .queries import ASSESSMENTS, CALENDAR, DEEDS, LISTINGS, ORDER, filters
+
+
+class ExportRequest(BaseModel):
+    """Server validates all filters, page coordinates and selected occurrence IDs."""
+
+    model_config = ConfigDict(extra="forbid")
+    format: Literal["xlsx", "csv"] = "xlsx"
+    scope: Literal["all", "selected", "page"] = "all"
+    search: Search = Field(default_factory=Search)
+    selected: list[int] = Field(default_factory=list, max_length=10000)
+
+    @model_validator(mode="after")
+    def check_selection(self) -> "ExportRequest":
+        if self.scope == "selected" and not self.selected:
+            raise ValueError("Select at least one occurrence")
+        if any(i < 1 for i in self.selected):
+            raise ValueError("Invalid listing ID")
+        return self
+
+
+class ExportRow(Detail):
+    """Additional allowed observations at the publication and auction dates."""
+
+    land: Decimal | None
+    building: Decimal | None
+    qualified_count: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class PropertySummary:
+    """Compact observations required for exact distinct-property statistics."""
+
+    estimate: Decimal | None
+    estimate_channel: str | None
+    price_basis: str | None
+    model_version: str | None
+    assessed_value: Decimal | None
+    living_area: Decimal | None
+
+
+type Value = str | int | float | Decimal | date | None
+
+# Each entry identifies a public source field, a reader-facing label and a unit/type.
+FIELDS = [
+    ("listing_id", "Listing ID", "id"),
+    ("property_id", "County property ID", "id"),
+    ("county_parid", "Verified county PARID", "id"),
+    ("parcels", "Reported parcel identifiers", "text"),
+    ("parcel_count", "Associated parcels", "count"),
+    ("full_address", "Full address", "text"),
+    ("address", "Street address", "text"),
+    ("municipality", "Municipality", "text"),
+    ("zip_code", "ZIP code", "id"),
+    ("school_district", "School district", "text"),
+    ("auction_date", "Auction date", "date"),
+    ("auction_month", "Auction month", "text"),
+    ("published_at", "Source publication date", "timestamp"),
+    ("document_type", "Source type", "text"),
+    ("status", "Reported auction status", "text"),
+    ("case_number", "Case number", "id"),
+    ("sale_number", "Sale number", "id"),
+    ("cost_and_tax_bid", "Case cost and tax bid (whole case)", "USD"),
+    ("result_price", "Reported auction result (whole case)", "USD"),
+    ("property_type", "Property class", "text"),
+    ("property_use", "Property use", "text"),
+    ("bedrooms", "Bedrooms", "count"),
+    ("full_bathrooms", "Full baths", "count"),
+    ("half_bathrooms", "Half baths", "count"),
+    ("bathrooms", "Total baths", "count"),
+    ("living_area", "Finished living area", "sq ft"),
+    ("lot_area", "Lot area", "sq ft"),
+    ("year_built", "Year built", "year"),
+    ("stories", "Stories", "count"),
+    ("condition", "Condition", "text"),
+    ("style", "Building style", "text"),
+    ("exterior_finish", "Exterior finish", "text"),
+    ("basement_type", "Basement", "text"),
+    ("garage_spaces", "Basement garage spaces", "count"),
+    ("hvac", "Reported heating and cooling", "text"),
+    ("validated_point", "Validated market estimate", "USD"),
+    ("validated_lo", "Validated lower bound", "USD"),
+    ("validated_hi", "Validated upper bound", "USD"),
+    ("experimental_point", "Experimental market benchmark", "USD"),
+    ("experimental_lo", "Experimental historical error lower bound", "USD"),
+    ("experimental_hi", "Experimental historical error upper bound", "USD"),
+    ("per_foot", "Displayed estimate per finished sq ft", "USD/sq ft"),
+    ("estimate_channel", "Estimate channel", "text"),
+    ("experimental", "Experimental flag", "text"),
+    ("price_basis", "Price reference basis", "text"),
+    ("currency", "Currency", "text"),
+    ("model_version", "Model version", "text"),
+    ("artifact_digest", "Model artifact SHA-256", "text"),
+    ("range_method", "Range method version", "text"),
+    ("range_digest", "Range evidence digest", "text"),
+    ("historical_coverage", "Observed historical coverage", "fraction"),
+    ("valued_at", "Calculated at (UTC)", "timestamp"),
+    ("estimate_status", "Estimate status", "text"),
+    ("estimate_reason", "Estimate unavailable reason", "text"),
+    ("range_status", "Range status", "text"),
+    ("range_reason", "Range unavailable reason", "text"),
+    ("limitations", "Estimate limitations", "text"),
+    ("method_url", "Methodology URL", "url"),
+    ("land", "County assessed land", "USD"),
+    ("building", "County assessed building", "USD"),
+    ("assessed_value", "Total assessed value", "USD"),
+    ("assessed_on", "Assessment observation date", "date"),
+    ("previous_date", "Previous eligible market sale date", "date"),
+    ("previous_price", "Previous eligible market sale price", "USD"),
+    ("qualified_count", "Eligible prior priced single-parcel sales", "count"),
+    ("latitude", "Latitude", "degrees"),
+    ("longitude", "Longitude", "degrees"),
+    ("accuracy", "Coordinate accuracy", "text"),
+    ("property_url", "Property page URL", "url"),
+    ("ad_url", "Official advertisement URL", "url"),
+    ("result_url", "Official results URL", "url"),
+    ("updated_at", "Sheriff record updated (UTC)", "timestamp"),
+    ("generated", "Export generated (UTC)", "timestamp"),
+    ("state", "State", "text"),
+    ("ad_published", "Advertisement publication date", "date"),
+]
+
+
+def safe_text(s: str) -> str:
+    """Escape formula prefixes even after leading whitespace in CSV."""
+    return (
+        "'" + s
+        if s.lstrip().startswith(("=", "+", "-", "@"))
+        or s.startswith(("\t", "\r", "\n"))
+        else s
+    )
+
+
+def export_values(r: ExportRow, stamp: datetime, origin: str) -> list[Value]:
+    """Map one occurrence to approved values with explicit financial semantics."""
+    exp = r.estimate_channel == "experimental"
+    path = (
+        "/property/"
+        + (re.sub("[^a-z0-9]+", "-", (r.address or "").lower()).strip("-") or "parcel")
+        + f"-{r.property_id}"
+        if r.property_id
+        else f"/listing/{r.listing_id}"
+    )
+    extras: dict[str, Value] = {
+        "state": "PA",
+        "ad_published": r.published_at.date()
+        if r.document_type == "LISTINGS" and r.published_at
+        else None,
+        "full_address": ", ".join(
+            x for x in [r.address, r.municipality, "PA", r.zip_code] if x
+        ),
+        "parcels": " | ".join(r.parcel_ids),
+        "parcel_count": len(r.parcel_ids),
+        "auction_month": r.auction_date.strftime("%Y-%m"),
+        "per_foot": round(r.estimate / r.living_area, 2)
+        if r.estimate is not None and r.living_area
+        else None,
+        "experimental": "Yes" if exp else "No",
+        "currency": "USD" if r.estimate is not None else None,
+        "estimate_status": "available" if r.estimate is not None else "unavailable",
+        "range_status": "available" if r.lower_bound is not None else "unavailable",
+        "limitations": f"Retrospective market benchmark in {r.price_basis} dollars. See model-specific methodology before interpreting the point or historical error range."
+        if exp
+        else None,
+        "generated": stamp,
+        "method_url": origin + "/valuation-methodology",
+        "property_url": origin + path,
+        "ad_url": r.source_url if r.document_type == "LISTINGS" else None,
+        "result_url": r.outcome_url
+        or (r.source_url if r.document_type == "RESULTS" else None),
+    }
+    for channel in ("validated", "experimental"):
+        for suffix, value in (
+            ("point", r.estimate),
+            ("lo", r.lower_bound),
+            ("hi", r.upper_bound),
+        ):
+            extras[channel + "_" + suffix] = (
+                value if r.estimate_channel == channel else None
+            )
+    result: list[Value] = []
+    for key, _, unit in FIELDS:
+        v: Value = extras[key] if key in extras else getattr(r, key)
+        if unit == "id" and v is not None:
+            v = str(v)
+        result.append(v)
+    return result
+
+
+class Limit:
+    """One process-wide configurable concurrency and sliding-minute request budget."""
+
+    def __init__(self) -> None:
+        self.lock = Lock()
+        self.active = 0
+        self.starts: list[float] = []
+
+    def acquire(self) -> None:
+        with self.lock:
+            now = monotonic()
+            self.starts = [i for i in self.starts if now - i < 60]
+            if self.active >= int(os.getenv("PUBLIC_EXPORT_CONCURRENCY", "2")) or len(
+                self.starts
+            ) >= int(os.getenv("PUBLIC_EXPORTS_PER_MINUTE", "20")):
+                raise HTTPException(
+                    429,
+                    "Export capacity reached. Retry in a minute.",
+                    headers={"Retry-After": "60"},
+                )
+            self.starts.append(now)
+            self.active += 1
+
+    def release(self) -> None:
+        with self.lock:
+            self.active -= 1
+
+
+LIMIT = Limit()
+
+
+def export_response(db: Connection, req: ExportRequest) -> StreamingResponse:
+    """Prepare using a repeatable-read cursor, then stream the completed bounded file."""
+    LIMIT.acquire()
+    file = SpooledTemporaryFile(max_size=1024 * 1024, mode="w+b")
+    try:
+        stamp = datetime.now(UTC)
+        origin = os.getenv("PUBLIC_SITE_ORIGIN", "http://localhost:3000").rstrip("/")
+        if urlsplit(origin).scheme not in {"http", "https"}:
+            raise HTTPException(503, "Export origin is invalid")
+        where, args = filters(req.search)
+        matching_where = where
+        if req.scope == "selected":
+            where += " AND listing_id=ANY(:selected)"
+        parameters: dict[str, object] = dict(args)
+        parameters["selected"] = req.selected
+        page_sql = ""
+        if req.scope == "page":
+            page_sql = " LIMIT :limit OFFSET :offset"
+            parameters.update(
+                limit=req.search.limit, offset=(req.search.page - 1) * req.search.limit
+            )
+        subset = f"SELECT * FROM {LISTINGS} WHERE {where} ORDER BY {ORDER[req.search.sort]},listing_id{page_sql}"
+        db.exec_driver_sql("SET LOCAL statement_timeout='30s'")
+        count = db.execute(
+            text(f"SELECT count(*) FROM ({subset}) selected"), parameters
+        ).scalar_one()
+        if count > int(os.getenv("PUBLIC_EXPORT_MAX_ROWS", "25000")):
+            raise HTTPException(
+                413, "Too many results. Narrow the month, filters or selection."
+            )
+        month = req.search.month or (
+            str(
+                db.exec_driver_sql(
+                    f"SELECT max(auction_date) FROM {CALENDAR} WHERE advertised"
+                ).scalar_one()
+            )[:7]
+            if not req.search.year and not req.search.date
+            else str(req.search.date or req.search.year)
+        )
+        query = f"""SELECT s.*,a.land,a.building,CASE WHEN s.property_id IS NOT NULL THEN
+          (SELECT count(*) FROM {DEEDS} t WHERE t.property_id=s.property_id AND t.eligibility='ELIGIBLE' AND t.price>0 AND t.sale_date<s.auction_date) END qualified_count
+          FROM ({subset}) s LEFT JOIN LATERAL (SELECT land,building FROM {ASSESSMENTS} a WHERE a.property_id=s.property_id AND a.observed_on=s.assessed_on LIMIT 1) a ON true
+          ORDER BY {ORDER[req.search.sort]},listing_id"""
+        records = (
+            ExportRow.model_validate(row)
+            for row in db.execute(
+                text(query).execution_options(yield_per=200), parameters
+            ).mappings()
+        )
+        if req.format == "csv":
+            stream = io.TextIOWrapper(
+                file, encoding="utf-8-sig", newline="", write_through=True
+            )
+            try:
+                writer = csv.writer(stream)
+                writer.writerow([h for _, h, _ in FIELDS])
+                for row in records:
+                    writer.writerow(
+                        [
+                            safe_text(v)
+                            if isinstance(v, str)
+                            else v.astimezone(UTC).isoformat()
+                            if isinstance(v, datetime)
+                            else v.isoformat()
+                            if isinstance(v, date)
+                            else v
+                            for v in export_values(row, stamp, origin)
+                        ]
+                    )
+                stream.flush()
+            finally:
+                stream.detach()
+        else:
+            matching_count = (
+                count
+                if req.scope == "all"
+                else db.execute(
+                    text(f"SELECT count(*) FROM {LISTINGS} WHERE {matching_where}"),
+                    args,
+                ).scalar_one()
+            )
+            write_workbook(
+                file, records, stamp, origin, req, month, count, matching_count
+            )
+        file.seek(0)
+    except BaseException:
+        file.close()
+        raise
+    finally:
+        LIMIT.release()
+
+    def chunks() -> Iterator[bytes]:
+        try:
+            while chunk := file.read(65536):
+                yield chunk
+        finally:
+            file.close()
+
+    name = (
+        f"allegheny-sheriff-sales-{month}"
+        + (
+            "-filtered"
+            if req.search.model_fields_set - {"month", "limit", "page"}
+            else ""
+        )
+        + "."
+        + req.format
+    )
+    return StreamingResponse(
+        chunks(),
+        media_type="text/csv; charset=utf-8"
+        if req.format == "csv"
+        else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": f'attachment; filename="{name}"',
+            "Cache-Control": "no-store",
+        },
+        background=BackgroundTask(file.close),
+    )
+
+
+def write_workbook(
+    file: SpooledTemporaryFile[bytes],
+    records: Iterator[ExportRow],
+    stamp: datetime,
+    origin: str,
+    req: ExportRequest,
+    month: str,
+    count: int,
+    matching_count: int,
+) -> None:
+    """Stream typed worksheets, collecting only bounded per-property summaries."""
+    book = Workbook(write_only=True)
+    props = book.create_sheet("Properties")
+    summary = book.create_sheet("Summary")
+    dictionary = book.create_sheet("Data Dictionary")
+    method = book.create_sheet("Methodology")
+    for sheet in (props, summary, dictionary, method):
+        sheet.freeze_panes = "A2"
+
+    def heading(sheet_name: str, labels: list[str]) -> None:
+        sheet = book[sheet_name]
+        cells = []
+        widths = {
+            "Summary": [32, 55, 65],
+            "Methodology": [30, 100],
+            "Data Dictionary": [52, 72, 18, 18, 52, 52],
+        }
+        for i, label in enumerate(labels, 1):
+            sheet.column_dimensions[get_column_letter(i)].width = min(
+                80, max(16, len(label) + 5)
+            )
+            if sheet_name in widths:
+                sheet.column_dimensions[get_column_letter(i)].width = widths[
+                    sheet_name
+                ][i - 1]
+            cell = WriteOnlyCell(sheet, value=label)
+            cell.font = Font(bold=True, color="FFFFFF")
+            cell.fill = PatternFill("solid", fgColor="24496B")
+            cells.append(cell)
+        sheet.append(cells)
+
+    heading("Properties", [h for _, h, _ in FIELDS])
+    props.auto_filter.ref = f"A1:{get_column_letter(len(FIELDS))}{count + 1}"
+    heading("Summary", ["Metric or group", "Value", "Population / definition"])
+    heading(
+        "Data Dictionary",
+        ["Column", "Description", "Data type", "Unit", "Source", "Missing value"],
+    )
+    heading("Methodology", ["Subject", "Interpretation"])
+    definitions = {
+        "listing_id": "One public identifier for each advertised occurrence.",
+        "property_id": "County property identity behind an approved single-parcel match.",
+        "parcel_count": "Number of identifiers printed on the sheriff record.",
+        "experimental_point": "Retrospective market-sale benchmark for the recorded model version and price basis.",
+        "experimental_lo": "Lower historical error bound from the same version and calculation as the experimental point.",
+        "experimental_hi": "Upper historical error bound from the same version and calculation as the experimental point.",
+        "per_foot": "Displayed point divided by the dated finished living area.",
+        "historical_coverage": "Share of inspected historical sales within parcel-held-out error bounds.",
+        "result_price": "Reported case-level outcome, which can cover multiple properties.",
+        "assessed_on": "Date of the county observation used to select property features.",
+        "previous_price": "Most recent eligible priced single-parcel sale before this auction.",
+    }
+    for key, label, unit in FIELDS:
+        source = (
+            "Valuation publication"
+            if key in {k for k, _, _ in FIELDS[35:58]}
+            else "Public occurrence projection and linked county records"
+        )
+        dictionary.append(
+            [
+                label,
+                definitions.get(key, f"{label} as published for this occurrence."),
+                "Text"
+                if unit in {"id", "url", "text"}
+                else "Date"
+                if unit in {"date", "timestamp"}
+                else "Number",
+                unit,
+                source,
+                "Unreported, unverified or inapplicable",
+            ]
+        )
+    unique: dict[int, PropertySummary] = {}
+    towns: Counter[str] = Counter()
+    statuses: Counter[str] = Counter()
+    parcels = None
+    for r in records:
+        cells = []
+        for (_, _, unit), v in zip(
+            FIELDS, export_values(r, stamp, origin), strict=True
+        ):
+            if isinstance(v, datetime):
+                v = v.astimezone(UTC).replace(tzinfo=None)
+            cell = WriteOnlyCell(
+                props,
+                value=float(v)
+                if isinstance(v, Decimal)
+                else datetime.combine(v, datetime.min.time())
+                if isinstance(v, date) and not isinstance(v, datetime)
+                else v,
+            )
+            if isinstance(v, str):
+                cell.data_type = "s"
+                if unit == "url" and (
+                    v.startswith(origin + "/")
+                    or urlsplit(v).hostname
+                    in {"sheriffalleghenycounty.com", "www.sheriffalleghenycounty.com"}
+                    and urlsplit(v).scheme == "https"
+                ):
+                    cell.hyperlink = v
+            if unit.startswith("USD"):
+                cell.number_format = '"$"#,##0.00'
+            if unit == "date":
+                cell.number_format = "yyyy-mm-dd"
+            if unit == "fraction":
+                cell.number_format = "0.0%"
+            cells.append(cell)
+        props.append(cells)
+        if r.property_id:
+            unique[r.property_id] = PropertySummary(
+                r.estimate,
+                r.estimate_channel,
+                r.price_basis,
+                r.model_version,
+                r.assessed_value,
+                r.living_area,
+            )
+        towns[r.municipality or "Unknown"] += 1
+        statuses[r.status or "Unknown"] += 1
+        if len(r.parcel_ids) > 1:
+            if parcels is None:
+                parcels = book.create_sheet("Associated Parcels")
+                heading("Associated Parcels", ["Listing ID", "Reported parcel ID"])
+            for pin in r.parcel_ids:
+                cell = WriteOnlyCell(parcels, value=pin)
+                cell.data_type = "s"
+                parcels.append([str(r.listing_id), cell])
+    valued = [r for r in unique.values() if r.estimate is not None]
+    for label, value, meaning in [
+        ("Generated UTC", stamp.isoformat(), "Export snapshot"),
+        ("Auction period", month, "Selected search period"),
+        ("Scope", req.scope, "Exported population"),
+        (
+            "Filters",
+            req.search.model_dump_json(exclude_none=True),
+            "Includes ordering and pagination",
+        ),
+        (
+            "All matching listings",
+            matching_count,
+            "Public search before the page or selection constraint",
+        ),
+        ("Listings", count, "Occurrences in this file"),
+        ("Unique properties", len(unique), "Distinct verified property IDs"),
+        ("With estimate", len(valued), "Distinct verified properties"),
+        ("Without estimate", len(unique) - len(valued), "Distinct verified properties"),
+        (
+            "Coverage",
+            len(valued) / len(unique) if unique else None,
+            "With estimate / unique verified properties",
+        ),
+    ]:
+        if label == "Coverage":
+            pct = WriteOnlyCell(
+                summary, value=len(valued) / len(unique) if unique else None
+            )
+            pct.number_format = "0.0%"
+            summary.append([label, pct, meaning])
+        else:
+            summary.append([label, value, meaning])
+    groups: dict[tuple[str | None, str | None, str | None], list[Decimal]] = (
+        defaultdict(list)
+    )
+    for record in valued:
+        if record.estimate is not None:
+            groups[
+                (record.estimate_channel, record.price_basis, record.model_version)
+            ].append(record.estimate)
+    for group, prices in groups.items():
+        for label, metric in [
+            ("Mean estimate", mean(prices)),
+            ("Median estimate", median(prices)),
+        ]:
+            summary.append(
+                [
+                    label,
+                    metric,
+                    "Distinct properties · "
+                    + " / ".join(v or "unspecified" for v in group),
+                ]
+            )
+    for attr, label in [
+        ("living_area", "Median finished sq ft"),
+        ("assessed_value", "Median assessed USD"),
+    ]:
+        vals = [
+            getattr(r, attr) for r in unique.values() if getattr(r, attr) is not None
+        ]
+        summary.append(
+            [
+                label,
+                median(vals) if vals else None,
+                "Distinct properties with observations",
+            ]
+        )
+    for label, counts in [("Municipality", towns), ("Auction status", statuses)]:
+        for name, n in sorted(counts.items()):
+            summary.append([label + ": " + name, n, "Listing occurrences"])
+    for name, v in [
+        (
+            "Sources",
+            "Published sheriff advertisements/results, county assessments and classified deed observations.",
+        ),
+        (
+            "Auction status",
+            "The printed status describes the reported case. Verify current terms with the official source.",
+        ),
+        (
+            "Experimental benchmark",
+            "Consult each row for its price basis, model version, feature date and generation time. Compare estimates only within the same model and basis.",
+        ),
+        (
+            "Historical range",
+            "For parcel_weighted_log_errors_v1: signed 10th/90th percentile historical errors, equal weights per eligible sheriff-linked parcel, excluding the subject. Future coverage is uncertain.",
+        ),
+        (
+            "Limitations",
+            "For the countywide size model, overestimation was observed on sheriff-linked properties. Location, renovations, condition and occupancy are omitted.",
+        ),
+        (
+            "Independent research",
+            "Check original sources before making financial decisions. Case amounts may cover multiple parcels.",
+        ),
+        ("Methodology", origin + "/valuation-methodology"),
+    ]:
+        method.append([name, v])
+    book.save(file)

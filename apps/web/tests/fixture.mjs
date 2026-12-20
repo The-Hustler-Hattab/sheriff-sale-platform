@@ -29,6 +29,23 @@ const records = [make(1, "2027-01"), make(2, "2027-01"), make(3, "2026-12")];
 createServer((req, res) => {
   const { pathname, searchParams: q } = new URL(req.url, "http://localhost");
   const path = pathname.replace("/api/v1", "");
+  if (path === "/listings/901") {
+    res.setHeader("Content-Type", "application/json");
+    res.end(
+      JSON.stringify({
+        ...make(901, "2026-12"),
+        estimate: 200000,
+        estimate_channel: "experimental",
+        model_version: "fixture-two",
+        price_basis: "fixture-two basis",
+        range_reason: "insufficient_reference_parcels",
+        assessed_on: "2026-11-30",
+        valued_at: "2026-12-19T12:00:00Z",
+        living_area: "1500",
+      }),
+    );
+    return;
+  }
   if (q.get("q") === "fixture-service-error") {
     res.writeHead(503, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ detail: "Synthetic outage" }));

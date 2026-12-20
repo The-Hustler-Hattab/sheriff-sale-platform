@@ -110,6 +110,12 @@ const ranges: Record<string, string> = {
               <option value="false">Unavailable</option>
             </select></label
           ><label
+            >Historical range<select v-model="form.ranged">
+              <option value="">Any</option>
+              <option value="true">Available</option>
+              <option value="false">Unavailable</option>
+            </select></label
+          ><label
             >Previous eligible sale from<input
               v-model="form.previousFrom"
               type="date" /></label

@@ -9,11 +9,12 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import SQLAlchemyError
 
+from .exports import ExportRequest, export_response
 from .models import (
     FACETS,
     Assessment,
@@ -96,12 +97,14 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         pool: Engine | None = request.app.state.engine
         if pool is None:
             raise HTTPException(503, "Publication is not configured")
-        response.headers["Cache-Control"] = "public, max-age=30, s-maxage=120"
+        response.headers["Cache-Control"] = "no-store"
         with pool.connect() as db:
+            if os.getenv("PUBLIC_EXPERIMENTAL_ESTIMATES") == "1":
+                db.exec_driver_sql("SET LOCAL sheriff.experimental='on'")
             yield db
 
     router = APIRouter(prefix="/api/v1")
-    DB = Annotated[Connection, Depends(connection)]
+    DB = Annotated[Connection, Depends(connection, scope="function")]
     Filters = Annotated[Search, Query()]
 
     @router.get("/health")
@@ -187,6 +190,11 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         if not result:
             raise HTTPException(404, "Property record unavailable")
         return result[0]
+
+    @router.post("/listings/export")
+    def download(request: ExportRequest, db: DB) -> StreamingResponse:
+        """Download the intersection of current search, selected scope and public fields."""
+        return export_response(db, request)
 
     @router.get("/listings/{listing_id}")
     def listing(listing_id: int, db: DB) -> Detail:

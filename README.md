@@ -2,6 +2,12 @@
 
 The pipeline discovers county PDFs, archives the original bytes by SHA-256, and publishes validated sale snapshots to PostgreSQL. The [Sheriff’s Sales page](https://sheriffalleghenycounty.com/sheriffs-sales/) is the primary source. Historical backfill also uses the county’s [public WordPress media endpoint](https://sheriffalleghenycounty.com/wp-json/wp/v2/media?mime_type=application%2Fpdf) and selects the year from the auction date printed in each PDF.
 
+## Investor benchmarks and downloads
+
+The investor dashboard can display a versioned experimental residential market benchmark and historical error range beside published county records. Visitors can download all matches, the current page or a selection in Excel or CSV. This release populated the local development publication. The private Pipeline operations page manages experimental scoring and release.
+
+[Development coverage and examples](docs/valuation/valuation-audit.md) · [Methodology and historical errors](docs/valuation/methodology.md) · [Download guide](docs/valuation/exports.md) · [Operator runbook and model replacement](docs/valuation/operations.md)
+
 ## PostgreSQL setup and SQLite migration
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run `uv sync` from the project root. Set `POSTGRES_URL` to the existing PostgreSQL database and add `POSTGRES_SCHEMA=sheriff_sale_platform` to `.env`. Both settings are required for database operations. Environment variables take precedence over `.env`. Percent-encode reserved characters in the URL username and password.

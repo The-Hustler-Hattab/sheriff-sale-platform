@@ -169,7 +169,9 @@ onBeforeRouteLeave(() => {
     ),
   };
 });
+const interactive = ref(false);
 onMounted(() => {
+  interactive.value = true;
   if (list.value) list.value.scrollTop = scrolls.value[route.fullPath] || 0;
 });
 watch(query, () => {
@@ -225,6 +227,21 @@ const labels: Record<string, string> = {
   month: "Month",
   sort: "Sort",
 };
+const checked = ref<number[]>([]);
+function selectOne(id: number) {
+  checked.value = checked.value.includes(id)
+    ? checked.value.filter((i) => i !== id)
+    : [...checked.value, id];
+}
+watch(
+  () =>
+    JSON.stringify(
+      Object.entries(query.value).filter(([k]) => k !== "page" && k !== "sort"),
+    ),
+  () => {
+    checked.value = [];
+  },
+);
 const chips = computed(() =>
   Object.entries(state.value).filter(
     ([key]) => key !== "page" && key !== "sort",
@@ -258,6 +275,7 @@ const pages = computed(() =>
       <label class="filter period"
         ><CalendarDays :size="16" /><select
           aria-label="Auction month"
+          :disabled="!interactive"
           :value="selectedMonth"
           @change="selectMonth(value($event))"
         >
@@ -348,6 +366,13 @@ const pages = computed(() =>
           /></NuxtLink>
         </div>
         <div class="result-meta">
+          <DownloadResults
+            :search="query"
+            :period="period"
+            :total="data?.total || 0"
+            :page-count="data?.items.length || 0"
+            :selected="checked"
+          />
           <span aria-live="polite"
             ><strong>{{ data?.total?.toLocaleString("en-US") ?? "—" }}</strong>
             property records</span
@@ -362,6 +387,7 @@ const pages = computed(() =>
               <option value="address">Address</option>
               <option value="assessment">Assessed value</option>
               <option value="area">Living area</option>
+              <option value="estimate">Displayed estimate</option>
             </select></label
           >
         </div>
@@ -404,14 +430,44 @@ const pages = computed(() =>
               "
               :item="selected"
               active />
-            <PropertyCard
+            <div class="selection-tools">
+              <button
+                @click="
+                  checked = [
+                    ...new Set([
+                      ...checked,
+                      ...data.items.map((p) => p.listing_id),
+                    ]),
+                  ]
+                "
+              >
+                Select current page</button
+              ><span>{{ checked.length }} selected</span
+              ><button v-if="checked.length" @click="checked = []">
+                Clear selection
+              </button>
+            </div>
+            <div
               v-for="p in data.items"
               :key="p.listing_id"
-              :item="p"
-              :active="highlight === p.listing_id"
-              @mouseenter="highlight = p.listing_id"
-              @mouseleave="highlight = null"
-              @focusin="highlight = p.listing_id" />
+              class="selectable-card"
+            >
+              <label
+                ><input
+                  type="checkbox"
+                  :checked="checked.includes(p.listing_id)"
+                  @change="selectOne(p.listing_id)"
+                  :aria-label="'Select ' + (p.address || p.listing_id)"
+                />
+                Select</label
+              ><PropertyCard
+                :item="p"
+                :active="highlight === p.listing_id"
+                @mouseenter="highlight = p.listing_id"
+                @mouseleave="highlight = null"
+                @focusin="highlight = p.listing_id"
+              />
+            </div>
             <nav
               v-if="pages > 1"
               class="pagination"

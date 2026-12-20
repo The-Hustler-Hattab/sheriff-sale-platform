@@ -8,7 +8,7 @@ import maplibregl, {
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Crosshair, MapPin, X, LocateFixed, Layers } from "lucide-vue-next";
 import type { Marker } from "~~/shared/types";
-import { propertyPath, money, readable } from "~~/shared/format";
+import { propertyPath, money, readable, reason } from "~~/shared/format";
 const props = defineProps<{
   points: Marker[];
   highlight?: number | null;
@@ -143,7 +143,12 @@ function data(): GeoJSON.FeatureCollection<GeoJSON.Point> {
       geometry: { type: "Point", coordinates: [p.longitude, p.latitude] },
       properties: {
         id: p.listing_id,
-        value: p.estimate ? money(p.estimate) : "",
+        value:
+          p.estimate != null
+            ? (p.estimate_channel === "experimental"
+                ? "Exp. " + p.price_basis + " · "
+                : "") + money(p.estimate)
+            : "",
       },
     })),
   };
@@ -379,6 +384,21 @@ onBeforeUnmount(() => {
       ><NuxtLink :to="propertyPath(picked)"
         >{{ readable(picked.address) || "View property" }} →</NuxtLink
       >
+      <p v-if="picked.estimate != null">
+        {{
+          picked.estimate_channel === "experimental"
+            ? "Experimental · " + picked.price_basis
+            : "Validated"
+        }}
+        · {{ money(picked.estimate) }}
+      </p>
+      <small v-if="picked.lower_bound != null"
+        >Range {{ money(picked.lower_bound) }} –
+        {{ money(picked.upper_bound) }}</small
+      >
+      <small v-if="picked.estimate_reason || picked.range_reason">{{
+        reason(picked.estimate_reason || picked.range_reason)
+      }}</small>
     </aside>
   </div>
 </template>

@@ -1,10 +1,13 @@
 """Publication boundary tests with synthetic records and isolated PostgreSQL schemas."""
 
+import csv
 from collections.abc import Callable
+from io import BytesIO, StringIO
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from openpyxl import load_workbook
 from pydantic import ValidationError
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
@@ -12,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sheriff_pipeline.database import Database
 from sheriff_pipeline.postgres import configured_schema
 from sheriff_pipeline.sqlite_import import migrate_sqlite
-from sheriff_public import api, queries
+from sheriff_public import api, exports, queries
 from sheriff_public.models import Card, Detail, Search
 
 
@@ -59,8 +62,11 @@ def test_public_projection(
         configured_schema(schema_engines())
     )
     script = (
-        Path("deploy/public-platform/001-publication.sql")
-        .read_text()
+        (
+            Path("deploy/public-platform/001-publication.sql").read_text()
+            + Path("deploy/public-platform/002-experimental-benchmarks.sql").read_text()
+            + Path("deploy/public-platform/003-benchmark-evidence.sql").read_text()
+        )
         .replace("sheriff_sale_platform", source)
         .replace("sheriff_sale_public", public)
     )
@@ -80,9 +86,15 @@ def test_public_projection(
         c.commit()
         c.exec_driver_sql(script, execution_options={"no_parameters": True})
         c.commit()
-    for module in [api, queries]:
+    for module in [api, queries, exports]:
         for name in ["LISTINGS", "CALENDAR", "ASSESSMENTS", "DEEDS"]:
-            monkeypatch.setattr(module, name, public + "." + name.lower())
+            monkeypatch.setattr(
+                module,
+                name,
+                public
+                + "."
+                + ("resolved_listings" if name == "LISTINGS" else name.lower()),
+            )
     with TestClient(api.create_app(postgres_engine)) as client:
         base = "/api/v1"
         assert client.get(base + "/health").status_code == 200
@@ -94,10 +106,60 @@ def test_public_projection(
         second = client.get(base + "/listings?page=2&limit=1").json()
         assert first["total"] == 2
         assert first["items"][0]["listing_id"] != second["items"][0]["listing_id"]
-        assert set(first["items"][0]) == set(Card.model_fields)
+        assert set(first["items"][0]) == (
+            set(Card.model_fields) | set(Card.model_computed_fields)
+        )
+        endpoint = base + "/listings/export"
+        for scope, search, selection, ids in [
+            (
+                "all",
+                {"limit": 1},
+                [],
+                [first["items"][0]["listing_id"], second["items"][0]["listing_id"]],
+            ),
+            ("page", {"page": 2, "limit": 1}, [], [second["items"][0]["listing_id"]]),
+            ("selected", {"month": "2025-01"}, [201], []),
+            ("selected", {}, [201], [201]),
+        ]:
+            download = client.post(
+                endpoint,
+                json={
+                    "format": "csv",
+                    "scope": scope,
+                    "search": search,
+                    "selected": selection,
+                },
+            )
+            assert download.status_code == 200 and download.content.startswith(
+                b"\xef\xbb\xbf"
+            )
+            lines = list(csv.DictReader(StringIO(download.content.decode("utf-8-sig"))))
+            assert [int(row["Listing ID"]) for row in lines] == ids
+            assert all(row["Experimental market benchmark"] == "" for row in lines)
+            assert "private fixture sentinel" not in download.text
+        workbook = client.post(
+            endpoint, json={"format": "xlsx", "scope": "selected", "selected": [201]}
+        )
+        assert workbook.status_code == 200
+        book = load_workbook(BytesIO(workbook.content))
+        assert book.sheetnames == [
+            "Properties",
+            "Summary",
+            "Data Dictionary",
+            "Methodology",
+            "Associated Parcels",
+        ]
+        assert book["Properties"]["A2"].value == "201"
+        assert book["Associated Parcels"].max_row == 3
+        assert book["Properties"].freeze_panes == "A2"
+        book.close()
+        assert exports.safe_text("  =1+2") == "'  =1+2"
+        assert exports.safe_text("0230K") == "0230K"
         result = client.get(base + "/listings/201")
         detail = result.json()
-        assert set(detail) == set(Detail.model_fields)
+        assert set(detail) == (
+            set(Detail.model_fields) | set(Detail.model_computed_fields)
+        )
         assert len(detail["parcel_ids"]) == 2 and detail["property_id"] is None
         assert detail["assessed_value"] is None and detail["estimate"] is None
         assert detail["status"] == "STAYED" and detail["source_status"] == "COMPLETED"

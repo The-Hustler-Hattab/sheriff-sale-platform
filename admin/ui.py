@@ -525,11 +525,14 @@ def pdf_preview(
 
 def action(context: Context, request: JobRequest, *, key: str) -> None:
     """Explain and launch an allowlisted action only after an explicit click."""
+    from admin.jobs import valuation_target
+
     info = OPERATIONS[request.operation]
+    valuation = info.command[0] == "valuations"
     st.markdown(info.details)
     st.caption(
         f"Official sources · {'May read' if info.network else 'No requests'} | "
-        f"PostgreSQL · {'Reads and writes' if info.writes_database else 'Read only' if info.database else 'No access'} | "
+        f"PostgreSQL · {'Reads and writes' if info.writes_database else 'Read only' if info.database or valuation else 'No access'} | "
         f"Local storage · {'Archives or reports and job logs' if info.writes_files else 'Job logs'}"
     )
     st.caption(
@@ -545,7 +548,8 @@ def action(context: Context, request: JobRequest, *, key: str) -> None:
     confirmed = True
     if info.writes_database:
         confirmed = st.checkbox(
-            f"Confirm database changes in {context.target()}", key=f"{key}-confirm"
+            f"Confirm database changes in {valuation_target() if valuation else context.target()}",
+            key=f"{key}-confirm",
         )
     if st.button(
         request.operation.value,

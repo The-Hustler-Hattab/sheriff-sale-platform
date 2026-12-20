@@ -11,11 +11,12 @@ from .models import FACETS, RANGES, Search, Sort
 
 type Param = str | int | float | Decimal | bool | date
 type Params = dict[str, Param]
-LISTINGS = "sheriff_sale_public.listings"
+LISTINGS = "sheriff_sale_public.resolved_listings"
 CALENDAR = "sheriff_sale_public.calendar"
 DEEDS = "sheriff_sale_public.deeds"
 ASSESSMENTS = "sheriff_sale_public.assessments"
 ORDER = {
+    Sort.ESTIMATE: "estimate DESC NULLS LAST",
     Sort.RECENT: "auction_date DESC",
     Sort.ADDRESS: "lower(address) ASC NULLS LAST",
     Sort.ASSESSMENT: "assessed_value DESC NULLS LAST",
@@ -74,6 +75,10 @@ def filters(search: Search) -> tuple[str, Params]:
             if value is not None:
                 clauses.append(f"{column}{operator}:{key}")
                 args[key] = value
+    if search.ranged is not None:
+        clauses.append(
+            "lower_bound IS NOT NULL" if search.ranged else "lower_bound IS NULL"
+        )
     if search.valued is not None:
         clauses.append("estimate IS NOT NULL" if search.valued else "estimate IS NULL")
     if search.garage is not None:

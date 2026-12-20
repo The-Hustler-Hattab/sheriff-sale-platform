@@ -240,6 +240,20 @@ def _run_pipeline(
 
 def main(argv: list[str] | None = None) -> int:
     """Run the requested sheriff sale command and return its exit code."""
+    arguments = sys.argv[1:] if argv is None else argv
+    if arguments[:1] == ["valuations"]:
+        from sheriff_pipeline.valuations import commands as valuation_commands
+
+        try:
+            return valuation_commands.main(arguments[1:])
+        except (ValueError, OSError, SQLAlchemyError) as exc:
+            print(
+                str(exc)
+                if not isinstance(exc, SQLAlchemyError)
+                else "Valuation database operation failed",
+                file=sys.stderr,
+            )
+            return 1
     args = Arguments()
     _argument_parser().parse_args(argv, namespace=args)
     try:
@@ -286,7 +300,17 @@ def main(argv: list[str] | None = None) -> int:
                     "Install the assessment dependency group with uv sync --group assessments."
                 ) from None
             print(json.dumps(report, indent=2, default=str))
-            return int(bool(report.get("failures")))
+            failed = bool(report.get("failures"))
+            if (
+                not failed
+                and args.assessment_command in {"ingest", "match"}
+                and not getattr(args, "dry_run", False)
+                and os.getenv("VALUATION_AUTO_REFRESH") == "1"
+            ):
+                from sheriff_pipeline.valuations.commands import after_ingest
+
+                after_ingest(settings.database_url())
+            return int(failed)
         with httpx.Client(
             timeout=httpx.Timeout(45, connect=15),
             headers={"User-Agent": "AlleghenySheriffSalePipeline/0.1"},
@@ -312,7 +336,16 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 )
                 return int(not found.candidates)
-            return _run_pipeline(args, settings, config, client)
+            status = _run_pipeline(args, settings, config, client)
+            if (
+                not status
+                and args.command in {"ingest", "backfill", "reprocess"}
+                and os.getenv("VALUATION_AUTO_REFRESH") == "1"
+            ):
+                from sheriff_pipeline.valuations.commands import after_ingest
+
+                after_ingest(settings.database_url())
+            return status
     except (OSError, DatabaseError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 1

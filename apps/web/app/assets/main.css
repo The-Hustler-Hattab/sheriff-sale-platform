@@ -1155,3 +1155,31 @@ footer nav a {
     width: 13px;
   }
 }
+.selection-tools {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  margin: 0.4rem 0 0.7rem;
+  font-size: 0.8rem;
+}
+.selection-tools button,
+.result-meta .text-btn {
+  color: var(--blue);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.selectable-card {
+  position: relative;
+}
+.selectable-card > label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  margin: 0 0 4px;
+}
+.result-meta {
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}

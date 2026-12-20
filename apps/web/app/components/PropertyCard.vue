@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   MapPin,
 } from "lucide-vue-next";
+import { benchmarkMoney, reason } from "~~/shared/format";
 import type { Card } from "~~/shared/types";
 import {
   propertyPath,
@@ -70,18 +71,40 @@ const { toggle, contains } = useFavorites();
     <div class="card-value">
       <div>
         <small>{{
-          item.estimate ? "Estimated market value" : "County assessed value"
-        }}</small
-        ><strong>{{ money(item.estimate ?? item.assessed_value) }}</strong>
+          item.estimate_channel === "experimental"
+            ? "Experimental benchmark · " + item.price_basis + " dollars"
+            : item.estimate != null
+              ? "Estimated market value"
+              : "County assessed value"
+        }}</small><strong>{{
+          item.estimate_channel === "experimental"
+            ? benchmarkMoney(item.estimate)
+            : money(item.estimate ?? item.assessed_value)
+        }}</strong>
       </div>
       <span>{{
         readable(item.property_use) ||
         (item.property_id ? "County parcel" : "Parcel match unverified")
       }}</span>
     </div>
-    <small v-if="item.estimate" class="muted"
-      >Estimate range {{ money(item.lower_bound) }} –
-      {{ money(item.upper_bound) }}</small
+    <small v-if="item.lower_bound != null" class="muted"
+      >{{
+        item.estimate_channel === "experimental"
+          ? "Historical error range"
+          : "Estimate range"
+      }}
+      {{ money(item.lower_bound) }} – {{ money(item.upper_bound) }}</small
+    >
+    <small v-if="item.estimate_reason || item.range_reason" class="muted">{{
+      reason(item.estimate_reason || item.range_reason)
+    }}</small><small
+      v-if="item.estimate_channel === 'experimental'"
+      class="muted"
+    >
+      ·
+      <NuxtLink to="/valuation-methodology"
+        >How to interpret this estimate</NuxtLink
+      ></small
     >
   </article>
 </template>
