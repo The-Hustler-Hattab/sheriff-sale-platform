@@ -15,6 +15,8 @@ from pydantic import (
     model_validator,
 )
 
+from .research import Link, Research, Site, resolve
+
 
 class Sort(StrEnum):
     """Stable public sort keys."""
@@ -226,6 +228,26 @@ class Detail(Card):
     coverage: Decimal | None
     previous_price: Decimal | None
     previous_date: date | None
+
+
+class ResearchRow(Detail):
+    """Internal projection of safe situs facts and active direct URLs."""
+
+    postal_city: str | None = None
+    situs_state: str | None = None
+    verified_urls: dict[str, str] = Field(default_factory=dict)
+
+    def navigation(self) -> Research:
+        """Resolve the same actions for HTTP and downloads."""
+        return resolve(Site.model_validate(self, from_attributes=True))
+
+
+class ResearchDetail(Detail):
+    """Property detail with safe outbound links and copyable identifiers."""
+
+    research_links: list[Link]
+    research_address: str | None
+    research_parcel_id: str | None
 
 
 class Page(BaseModel):

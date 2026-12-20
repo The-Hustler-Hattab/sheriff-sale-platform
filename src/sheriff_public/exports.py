@@ -27,8 +27,17 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from starlette.background import BackgroundTask
 
-from .models import Detail, Search
-from .queries import ASSESSMENTS, CALENDAR, DEEDS, LISTINGS, ORDER, filters
+from .models import ResearchRow, Search
+from .queries import (
+    ASSESSMENTS,
+    CALENDAR,
+    DEEDS,
+    LISTINGS,
+    ORDER,
+    RESEARCH_LISTINGS,
+    filters,
+)
+from .research import PROVIDERS
 
 
 class ExportRequest(BaseModel):
@@ -49,7 +58,7 @@ class ExportRequest(BaseModel):
         return self
 
 
-class ExportRow(Detail):
+class ExportRow(ResearchRow):
     """Additional allowed observations at the publication and auction dates."""
 
     land: Decimal | None
@@ -151,6 +160,18 @@ FIELDS = [
 ]
 
 
+# Existing official document columns retain their original headers.
+RESEARCH_KEYS = {
+    key: spec for key, spec in PROVIDERS.items() if not key.startswith("sheriff_")
+}
+for provider_key, provider_spec in PROVIDERS.items():
+    if provider_key in RESEARCH_KEYS:
+        FIELDS.append((provider_key + "_url", provider_spec.label + " URL", "url"))
+    FIELDS.append(
+        (provider_key + "_link_type", provider_spec.label + " link type", "text")
+    )
+
+
 def safe_text(s: str) -> str:
     """Escape formula prefixes even after leading whitespace in CSV."""
     return (
@@ -199,6 +220,12 @@ def export_values(r: ExportRow, stamp: datetime, origin: str) -> list[Value]:
         "result_url": r.outcome_url
         or (r.source_url if r.document_type == "RESULTS" else None),
     }
+    for link in r.navigation().links:
+        key = {"sheriff_ad": "ad_url", "sheriff_result": "result_url"}.get(
+            link.provider, link.provider + "_url"
+        )
+        extras[key] = link.url
+        extras[link.provider + "_link_type"] = link.link_type.value
     for channel in ("validated", "experimental"):
         for suffix, value in (
             ("point", r.estimate),
@@ -269,7 +296,7 @@ def export_response(db: Connection, req: ExportRequest) -> StreamingResponse:
             parameters.update(
                 limit=req.search.limit, offset=(req.search.page - 1) * req.search.limit
             )
-        subset = f"SELECT * FROM {LISTINGS} WHERE {where} ORDER BY {ORDER[req.search.sort]},listing_id{page_sql}"
+        subset = f"SELECT * FROM {RESEARCH_LISTINGS} WHERE {where} ORDER BY {ORDER[req.search.sort]},listing_id{page_sql}"
         db.exec_driver_sql("SET LOCAL statement_timeout='30s'")
         count = db.execute(
             text(f"SELECT count(*) FROM ({subset}) selected"), parameters
@@ -411,7 +438,10 @@ def write_workbook(
         sheet.append(cells)
 
     heading("Properties", [h for _, h, _ in FIELDS])
-    props.auto_filter.ref = f"A1:{get_column_letter(len(FIELDS))}{count + 1}"
+    # Bound native hyperlinks per worksheet, including future added URL columns.
+    sheet_rows = 65000 // sum(unit == "url" for _, _, unit in FIELDS)
+    last_col = get_column_letter(len(FIELDS))
+    props.auto_filter.ref = f"A1:{last_col}{min(count, sheet_rows) + 1}"
     heading("Summary", ["Metric or group", "Value", "Population / definition"])
     heading(
         "Data Dictionary",
@@ -431,6 +461,13 @@ def write_workbook(
         "assessed_on": "Date of the county observation used to select property features.",
         "previous_price": "Most recent eligible priced single-parcel sale before this auction.",
     }
+    for key, spec in PROVIDERS.items():
+        definitions[key + "_link_type"] = (
+            "Resolution class: direct property, coordinates, address search, provider homepage, official document or unavailable."
+        )
+        definitions[key + "_url"] = (
+            f"Outbound {spec.label} destination. See its link type to identify generic search portals."
+        )
     for key, label, unit in FIELDS:
         source = (
             "Valuation publication"
@@ -455,9 +492,17 @@ def write_workbook(
     towns: Counter[str] = Counter()
     statuses: Counter[str] = Counter()
     parcels = None
-    for r in records:
+    for position, r in enumerate(records):
+        if position and position % sheet_rows == 0:
+            props.close()
+            props = book.create_sheet(f"Properties {position // sheet_rows + 1}")
+            props.freeze_panes = "A2"
+            heading(props.title, [h for _, h, _ in FIELDS])
+            props.auto_filter.ref = (
+                f"A1:{last_col}{min(count - position, sheet_rows) + 1}"
+            )
         cells = []
-        for (_, _, unit), v in zip(
+        for (field, _, unit), v in zip(
             FIELDS, export_values(r, stamp, origin), strict=True
         ):
             if isinstance(v, datetime):
@@ -472,7 +517,16 @@ def write_workbook(
             )
             if isinstance(v, str):
                 cell.data_type = "s"
-                if unit == "url" and (
+                provider = (
+                    RESEARCH_KEYS.get(field.removesuffix("_url"))
+                    if field.endswith("_url")
+                    else None
+                )
+                if provider is not None:
+                    cell.hyperlink = v
+                    cell.value = provider.label
+                    cell.style = "Hyperlink"
+                elif unit == "url" and (
                     v.startswith(origin + "/")
                     or urlsplit(v).hostname
                     in {"sheriffalleghenycounty.com", "www.sheriffalleghenycounty.com"}
@@ -521,7 +575,11 @@ def write_workbook(
             matching_count,
             "Public search before the page or selection constraint",
         ),
-        ("Listings", count, "Occurrences in this file"),
+        (
+            "Listings",
+            count,
+            "Occurrences across the numbered Properties sheets in search order",
+        ),
         ("Unique properties", len(unique), "Distinct verified property IDs"),
         ("With estimate", len(valued), "Distinct verified properties"),
         ("Without estimate", len(unique) - len(valued), "Distinct verified properties"),

@@ -40,6 +40,12 @@ test("map selection and accessible responsive search", async ({ page }) => {
     await canvas.click();
     await expect(page.locator(".map-preview")).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15000 });
+  const popup = page.locator(".map-preview");
+  await popup.getByRole("button", { name: "Research tools" }).click();
+  await expect(
+    popup.getByRole("link", { name: "View on Google Maps" }),
+  ).toHaveAttribute("target", "_blank");
+  await popup.getByRole("button", { name: "Research tools" }).click();
   for (const width of [375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 850 });
     expect(
@@ -87,4 +93,20 @@ test("a replacement version can display a point without bounds", async ({
   await expect(card).toContainText("fixture-two basis");
   await expect(card).toContainText("Too few eligible reference parcels");
   await expect(card).not.toContainText("286 sheriff-linked");
+});
+
+test("clipboard fallback leaves the exact property link selectable", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: undefined,
+      configurable: true,
+    }),
+  );
+  await page.goto("/property/synthetic-1-lane-101");
+  const panel = page.getByRole("region", { name: "Property research" });
+  await panel.getByRole("button", { name: "Copy property link" }).click();
+  await expect(panel.getByLabel("Text to copy")).toBeFocused();
+  await expect(panel.getByLabel("Text to copy")).toHaveValue(page.url());
 });

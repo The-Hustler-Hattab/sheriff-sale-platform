@@ -12,6 +12,7 @@ from .models import FACETS, RANGES, Search, Sort
 type Param = str | int | float | Decimal | bool | date
 type Params = dict[str, Param]
 LISTINGS = "sheriff_sale_public.resolved_listings"
+RESEARCH_LISTINGS = "sheriff_sale_public.research_listings"
 CALENDAR = "sheriff_sale_public.calendar"
 DEEDS = "sheriff_sale_public.deeds"
 ASSESSMENTS = "sheriff_sale_public.assessments"

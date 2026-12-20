@@ -7,6 +7,7 @@ RUN uv sync --locked --only-group public-api --no-install-project
 FROM python:3.12-slim-bookworm
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
+COPY src/sheriff_pipeline/assessments/location.py /app/sheriff_pipeline/assessments/location.py
 COPY src/sheriff_public /app/sheriff_public
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 USER 10001:10001

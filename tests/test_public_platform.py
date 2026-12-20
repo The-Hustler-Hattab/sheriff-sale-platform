@@ -16,7 +16,7 @@ from sheriff_pipeline.database import Database
 from sheriff_pipeline.postgres import configured_schema
 from sheriff_pipeline.sqlite_import import migrate_sqlite
 from sheriff_public import api, exports, queries
-from sheriff_public.models import Card, Detail, Search
+from sheriff_public.models import Card, ResearchDetail, Search
 
 
 @pytest.mark.parametrize(
@@ -66,6 +66,7 @@ def test_public_projection(
             Path("deploy/public-platform/001-publication.sql").read_text()
             + Path("deploy/public-platform/002-experimental-benchmarks.sql").read_text()
             + Path("deploy/public-platform/003-benchmark-evidence.sql").read_text()
+            + Path("deploy/public-platform/004-property-research.sql").read_text()
         )
         .replace("sheriff_sale_platform", source)
         .replace("sheriff_sale_public", public)
@@ -87,7 +88,13 @@ def test_public_projection(
         c.exec_driver_sql(script, execution_options={"no_parameters": True})
         c.commit()
     for module in [api, queries, exports]:
-        for name in ["LISTINGS", "CALENDAR", "ASSESSMENTS", "DEEDS"]:
+        for name in [
+            "LISTINGS",
+            "CALENDAR",
+            "ASSESSMENTS",
+            "DEEDS",
+            "RESEARCH_LISTINGS",
+        ]:
             monkeypatch.setattr(
                 module,
                 name,
@@ -158,7 +165,7 @@ def test_public_projection(
         result = client.get(base + "/listings/201")
         detail = result.json()
         assert set(detail) == (
-            set(Detail.model_fields) | set(Detail.model_computed_fields)
+            set(ResearchDetail.model_fields) | set(ResearchDetail.model_computed_fields)
         )
         assert len(detail["parcel_ids"]) == 2 and detail["property_id"] is None
         assert detail["assessed_value"] is None and detail["estimate"] is None

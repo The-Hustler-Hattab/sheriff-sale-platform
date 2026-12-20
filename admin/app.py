@@ -67,10 +67,13 @@ def main() -> None:
             st.cache_data.clear()
         _job_indicator(context)
 
+    from admin.pages.research import page as research_page
+
     groups: dict[str, list[tuple[str, str, Callable[[Context], None]]]] = {
         "Operate": [
             ("Overview", "", overview_page),
             ("Pipeline", "pipeline", pipeline_page),
+            ("External property links", "external-property-links", research_page),
         ],
         "Explore": [
             (

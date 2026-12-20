@@ -106,5 +106,6 @@ const { toggle, contains } = useFavorites();
         >How to interpret this estimate</NuxtLink
       ></small
     >
+    <ResearchMenu :listing-id="item.listing_id" />
   </article>
 </template>

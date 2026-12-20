@@ -5,6 +5,20 @@ services:
       dockerfile: deploy/public-platform/Dockerfile.api
     environment:
       PUBLIC_DATABASE_URL: ${PUBLIC_DATABASE_URL:?Dedicated reader URL required}
+      RESEARCH_LINKS_ENABLED: "${RESEARCH_LINKS_ENABLED:-true}"
+      COUNTY_RECORDS_ENABLED: "${COUNTY_RECORDS_ENABLED:-true}"
+      COUNTY_GIS_ENABLED: "${COUNTY_GIS_ENABLED:-true}"
+      GOOGLE_MAPS_ENABLED: "${GOOGLE_MAPS_ENABLED:-true}"
+      GOOGLE_STREET_VIEW_ENABLED: "${GOOGLE_STREET_VIEW_ENABLED:-true}"
+      GOOGLE_SATELLITE_ENABLED: "${GOOGLE_SATELLITE_ENABLED:-true}"
+      FEMA_ENABLED: "${FEMA_ENABLED:-true}"
+      ADDRESS_SEARCH_ENABLED: "${ADDRESS_SEARCH_ENABLED:-true}"
+      ZILLOW_ENABLED: "${ZILLOW_ENABLED:-true}"
+      REDFIN_ENABLED: "${REDFIN_ENABLED:-true}"
+      REALTOR_ENABLED: "${REALTOR_ENABLED:-true}"
+      HOMES_ENABLED: "${HOMES_ENABLED:-true}"
+      SHERIFF_AD_ENABLED: "${SHERIFF_AD_ENABLED:-true}"
+      SHERIFF_RESULT_ENABLED: "${SHERIFF_RESULT_ENABLED:-true}"
   web:
     build: ../../apps/web
     environment:

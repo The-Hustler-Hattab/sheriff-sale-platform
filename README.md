@@ -2,6 +2,10 @@
 
 The pipeline discovers county PDFs, archives the original bytes by SHA-256, and publishes validated sale snapshots to PostgreSQL. The [Sheriff’s Sales page](https://sheriffalleghenycounty.com/sheriffs-sales/) is the primary source. Historical backfill also uses the county’s [public WordPress media endpoint](https://sheriffalleghenycounty.com/wp-json/wp/v2/media?mime_type=application%2Fpdf) and selects the year from the auction date printed in each PDF.
 
+## Property research
+
+Open **Property research** on a listing or **Research tools** on a result or map popup for county records, GIS, directions, Street View, flood maps and real estate providers. Downloads include the same destinations and link types. The [operations guide](docs/property-research-links.md) covers development migration, authorized mappings and provider settings. The [coverage report](docs/property-research/coverage.md) includes measured availability, screenshots and sample exports.
+
 ## Investor benchmarks and downloads
 
 The investor dashboard can display a versioned experimental residential market benchmark and historical error range beside published county records. Visitors can download all matches, the current page or a selection in Excel or CSV. This release populated the local development publication. The private Pipeline operations page manages experimental scoring and release.

@@ -12,6 +12,8 @@ $env:VALUATION_ENVIRONMENT = 'development'
 psql $env:PUBLISHER_DSN -v ON_ERROR_STOP=1 -f deploy/public-platform/001-publication.sql
 psql $env:PUBLISHER_DSN -v ON_ERROR_STOP=1 -f deploy/public-platform/002-experimental-benchmarks.sql
 psql $env:PUBLISHER_DSN -v ON_ERROR_STOP=1 -f deploy/public-platform/003-benchmark-evidence.sql
+# On the current application revision also install the research integration.
+psql $env:PUBLISHER_DSN -v ON_ERROR_STOP=1 -f deploy/public-platform/004-property-research.sql
 # New reader group only. For an existing group apply the resolved_listings grant alone.
 psql $env:PUBLISHER_DSN -v ON_ERROR_STOP=1 -f deploy/public-platform/reader.sql
 ```

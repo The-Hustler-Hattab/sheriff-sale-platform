@@ -27,6 +27,8 @@ from .models import (
     Marker,
     Page,
     Place,
+    ResearchDetail,
+    ResearchRow,
     Search,
     SitemapRecord,
     Valuation,
@@ -37,6 +39,7 @@ from .queries import (
     DEEDS,
     LISTINGS,
     ORDER,
+    RESEARCH_LISTINGS,
     columns,
     filters,
     rows,
@@ -196,15 +199,35 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         """Download the intersection of current search, selected scope and public fields."""
         return export_response(db, request)
 
+    def research_detail(
+        db: Connection, key: Literal["listing_id", "property_id"], identity: int
+    ) -> ResearchDetail:
+        records = rows(
+            db,
+            ResearchRow,
+            f"SELECT {columns(ResearchRow)} FROM {RESEARCH_LISTINGS} WHERE {key}=:id ORDER BY auction_date DESC, listing_id LIMIT 1",
+            {"id": identity},
+        )
+        if not records:
+            raise HTTPException(404, "Property record unavailable")
+        row = records[0]
+        navigation = row.navigation()
+        return ResearchDetail(
+            **row.model_dump(),
+            research_links=navigation.links,
+            research_address=navigation.full_address,
+            research_parcel_id=navigation.parcel_id,
+        )
+
     @router.get("/listings/{listing_id}")
-    def listing(listing_id: int, db: DB) -> Detail:
+    def listing(listing_id: int, db: DB) -> ResearchDetail:
         """Original occurrence, current evidence and separately reported outcome."""
-        return detail(db, "listing_id", listing_id)
+        return research_detail(db, "listing_id", listing_id)
 
     @router.get("/properties/{property_id}")
-    def property_detail(property_id: int, db: DB) -> Detail:
+    def property_detail(property_id: int, db: DB) -> ResearchDetail:
         """Most recent appearance for a verified county property."""
-        return detail(db, "property_id", property_id)
+        return research_detail(db, "property_id", property_id)
 
     @router.get("/properties/{property_id}/valuation")
     def valuation(property_id: int, db: DB) -> Valuation:

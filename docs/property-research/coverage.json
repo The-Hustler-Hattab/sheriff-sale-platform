@@ -1,0 +1,864 @@
+{
+  "as_of": "2026-12-19",
+  "latest_advertisement": "2027-01-04",
+  "totals": {
+    "occurrences": 9398,
+    "usable_addresses": 8014,
+    "incomplete_addresses": 1384,
+    "verified_parcels": 7953,
+    "unresolved_identity": 1445,
+    "multiparcel": 2,
+    "coordinates": 7952,
+    "distinct_usable_address": 2698,
+    "distinct_verified_parcel": 2911,
+    "distinct_coordinates": 2910,
+    "distinct_properties": 2911,
+    "distinct_printed_parcels": 3490
+  },
+  "providers": {
+    "zillow": true,
+    "redfin": true,
+    "realtor": true,
+    "homes": true,
+    "google_maps": true,
+    "google_street_view": true,
+    "google_satellite": true,
+    "county_gis": true,
+    "county_records": true,
+    "fema": true,
+    "sheriff_ad": true,
+    "sheriff_result": true,
+    "address_search": true
+  },
+  "scopes": {
+    "all_occurrences": {
+      "zillow": {
+        "provider_homepage": 9398
+      },
+      "redfin": {
+        "provider_homepage": 9398
+      },
+      "realtor": {
+        "provider_homepage": 9398
+      },
+      "homes": {
+        "provider_homepage": 9398
+      },
+      "google_maps": {
+        "coordinate": 7952,
+        "address_search": 614,
+        "unavailable": 832
+      },
+      "google_street_view": {
+        "coordinate": 7952,
+        "unavailable": 1446
+      },
+      "google_satellite": {
+        "coordinate": 7952,
+        "unavailable": 1446
+      },
+      "county_gis": {
+        "coordinate": 7952,
+        "provider_homepage": 1446
+      },
+      "county_records": {
+        "direct_property": 7953,
+        "provider_homepage": 1445
+      },
+      "fema": {
+        "address_search": 8014,
+        "coordinate": 552,
+        "provider_homepage": 832
+      },
+      "sheriff_ad": {
+        "source_document": 419,
+        "unavailable": 8979
+      },
+      "sheriff_result": {
+        "unavailable": 419,
+        "source_document": 8979
+      },
+      "address_search": {
+        "address_search": 8014,
+        "unavailable": 1384
+      }
+    },
+    "latest_advertisements": {
+      "zillow": {
+        "provider_homepage": 419
+      },
+      "redfin": {
+        "provider_homepage": 419
+      },
+      "realtor": {
+        "provider_homepage": 419
+      },
+      "homes": {
+        "provider_homepage": 419
+      },
+      "google_maps": {
+        "coordinate": 349,
+        "address_search": 31,
+        "unavailable": 39
+      },
+      "google_street_view": {
+        "coordinate": 349,
+        "unavailable": 70
+      },
+      "google_satellite": {
+        "coordinate": 349,
+        "unavailable": 70
+      },
+      "county_gis": {
+        "coordinate": 349,
+        "provider_homepage": 70
+      },
+      "county_records": {
+        "direct_property": 350,
+        "provider_homepage": 69
+      },
+      "fema": {
+        "address_search": 342,
+        "coordinate": 38,
+        "provider_homepage": 39
+      },
+      "sheriff_ad": {
+        "source_document": 419
+      },
+      "sheriff_result": {
+        "unavailable": 419
+      },
+      "address_search": {
+        "address_search": 342,
+        "unavailable": 77
+      }
+    },
+    "upcoming_advertisements": {
+      "zillow": {
+        "provider_homepage": 419
+      },
+      "redfin": {
+        "provider_homepage": 419
+      },
+      "realtor": {
+        "provider_homepage": 419
+      },
+      "homes": {
+        "provider_homepage": 419
+      },
+      "google_maps": {
+        "coordinate": 349,
+        "address_search": 31,
+        "unavailable": 39
+      },
+      "google_street_view": {
+        "coordinate": 349,
+        "unavailable": 70
+      },
+      "google_satellite": {
+        "coordinate": 349,
+        "unavailable": 70
+      },
+      "county_gis": {
+        "coordinate": 349,
+        "provider_homepage": 70
+      },
+      "county_records": {
+        "direct_property": 350,
+        "provider_homepage": 69
+      },
+      "fema": {
+        "address_search": 342,
+        "coordinate": 38,
+        "provider_homepage": 39
+      },
+      "sheriff_ad": {
+        "source_document": 419
+      },
+      "sheriff_result": {
+        "unavailable": 419
+      },
+      "address_search": {
+        "address_search": 342,
+        "unavailable": 77
+      }
+    },
+    "distinct_properties": {
+      "zillow": {
+        "provider_homepage": 2911
+      },
+      "redfin": {
+        "provider_homepage": 2911
+      },
+      "realtor": {
+        "provider_homepage": 2911
+      },
+      "homes": {
+        "provider_homepage": 2911
+      },
+      "google_maps": {
+        "coordinate": 2910,
+        "address_search": 1
+      },
+      "google_street_view": {
+        "coordinate": 2910,
+        "unavailable": 1
+      },
+      "google_satellite": {
+        "coordinate": 2910,
+        "unavailable": 1
+      },
+      "county_gis": {
+        "coordinate": 2910,
+        "provider_homepage": 1
+      },
+      "county_records": {
+        "direct_property": 2911
+      },
+      "fema": {
+        "address_search": 2698,
+        "coordinate": 213
+      },
+      "sheriff_ad": {
+        "source_document": 349,
+        "unavailable": 2562
+      },
+      "sheriff_result": {
+        "unavailable": 349,
+        "source_document": 2562
+      },
+      "address_search": {
+        "address_search": 2698,
+        "unavailable": 213
+      }
+    },
+    "historical_occurrences": {
+      "zillow": {
+        "provider_homepage": 8979
+      },
+      "redfin": {
+        "provider_homepage": 8979
+      },
+      "realtor": {
+        "provider_homepage": 8979
+      },
+      "homes": {
+        "provider_homepage": 8979
+      },
+      "google_maps": {
+        "coordinate": 7603,
+        "unavailable": 793,
+        "address_search": 583
+      },
+      "google_street_view": {
+        "coordinate": 7603,
+        "unavailable": 1376
+      },
+      "google_satellite": {
+        "coordinate": 7603,
+        "unavailable": 1376
+      },
+      "county_gis": {
+        "coordinate": 7603,
+        "provider_homepage": 1376
+      },
+      "county_records": {
+        "direct_property": 7603,
+        "provider_homepage": 1376
+      },
+      "fema": {
+        "address_search": 7672,
+        "provider_homepage": 793,
+        "coordinate": 514
+      },
+      "sheriff_ad": {
+        "unavailable": 8979
+      },
+      "sheriff_result": {
+        "source_document": 8979
+      },
+      "address_search": {
+        "address_search": 7672,
+        "unavailable": 1307
+      }
+    }
+  },
+  "months": {
+    "2027-01": {
+      "zillow/provider_homepage": 419,
+      "redfin/provider_homepage": 419,
+      "realtor/provider_homepage": 419,
+      "homes/provider_homepage": 419,
+      "google_maps/coordinate": 349,
+      "google_street_view/coordinate": 349,
+      "google_satellite/coordinate": 349,
+      "county_gis/coordinate": 349,
+      "county_records/direct_property": 350,
+      "fema/address_search": 342,
+      "sheriff_ad/source_document": 419,
+      "sheriff_result/unavailable": 419,
+      "address_search/address_search": 342,
+      "google_maps/address_search": 31,
+      "google_street_view/unavailable": 70,
+      "google_satellite/unavailable": 70,
+      "county_gis/provider_homepage": 70,
+      "county_records/provider_homepage": 69,
+      "fema/coordinate": 38,
+      "address_search/unavailable": 77,
+      "google_maps/unavailable": 39,
+      "fema/provider_homepage": 39
+    },
+    "2026-12": {
+      "zillow/provider_homepage": 433,
+      "redfin/provider_homepage": 433,
+      "realtor/provider_homepage": 433,
+      "homes/provider_homepage": 433,
+      "google_maps/coordinate": 382,
+      "google_street_view/coordinate": 382,
+      "google_satellite/coordinate": 382,
+      "county_gis/coordinate": 382,
+      "county_records/direct_property": 382,
+      "fema/address_search": 379,
+      "sheriff_ad/unavailable": 433,
+      "sheriff_result/source_document": 433,
+      "address_search/address_search": 379,
+      "google_maps/unavailable": 28,
+      "google_street_view/unavailable": 51,
+      "google_satellite/unavailable": 51,
+      "county_gis/provider_homepage": 51,
+      "county_records/provider_homepage": 51,
+      "fema/provider_homepage": 28,
+      "address_search/unavailable": 54,
+      "fema/coordinate": 26,
+      "google_maps/address_search": 23
+    },
+    "2026-11": {
+      "zillow/provider_homepage": 473,
+      "redfin/provider_homepage": 473,
+      "realtor/provider_homepage": 473,
+      "homes/provider_homepage": 473,
+      "google_maps/unavailable": 33,
+      "google_street_view/unavailable": 50,
+      "google_satellite/unavailable": 50,
+      "county_gis/provider_homepage": 50,
+      "county_records/provider_homepage": 50,
+      "fema/provider_homepage": 33,
+      "sheriff_ad/unavailable": 473,
+      "sheriff_result/source_document": 473,
+      "address_search/unavailable": 68,
+      "google_maps/coordinate": 423,
+      "google_street_view/coordinate": 423,
+      "google_satellite/coordinate": 423,
+      "county_gis/coordinate": 423,
+      "county_records/direct_property": 423,
+      "fema/address_search": 405,
+      "address_search/address_search": 405,
+      "fema/coordinate": 35,
+      "google_maps/address_search": 17
+    },
+    "2026-10": {
+      "zillow/provider_homepage": 393,
+      "redfin/provider_homepage": 393,
+      "realtor/provider_homepage": 393,
+      "homes/provider_homepage": 393,
+      "google_maps/coordinate": 345,
+      "google_street_view/coordinate": 345,
+      "google_satellite/coordinate": 345,
+      "county_gis/coordinate": 345,
+      "county_records/direct_property": 345,
+      "fema/address_search": 337,
+      "sheriff_ad/unavailable": 393,
+      "sheriff_result/source_document": 393,
+      "address_search/address_search": 337,
+      "fema/coordinate": 26,
+      "address_search/unavailable": 56,
+      "google_maps/address_search": 18,
+      "google_street_view/unavailable": 48,
+      "google_satellite/unavailable": 48,
+      "county_gis/provider_homepage": 48,
+      "county_records/provider_homepage": 48,
+      "google_maps/unavailable": 30,
+      "fema/provider_homepage": 30
+    },
+    "2026-09": {
+      "zillow/provider_homepage": 419,
+      "redfin/provider_homepage": 419,
+      "realtor/provider_homepage": 419,
+      "homes/provider_homepage": 419,
+      "google_maps/coordinate": 364,
+      "google_street_view/coordinate": 364,
+      "google_satellite/coordinate": 364,
+      "county_gis/coordinate": 364,
+      "county_records/direct_property": 364,
+      "fema/address_search": 362,
+      "sheriff_ad/unavailable": 419,
+      "sheriff_result/source_document": 419,
+      "address_search/address_search": 362,
+      "google_maps/unavailable": 34,
+      "google_street_view/unavailable": 55,
+      "google_satellite/unavailable": 55,
+      "county_gis/provider_homepage": 55,
+      "county_records/provider_homepage": 55,
+      "fema/provider_homepage": 34,
+      "address_search/unavailable": 57,
+      "fema/coordinate": 23,
+      "google_maps/address_search": 21
+    },
+    "2026-08": {
+      "zillow/provider_homepage": 383,
+      "redfin/provider_homepage": 383,
+      "realtor/provider_homepage": 383,
+      "homes/provider_homepage": 383,
+      "google_maps/coordinate": 321,
+      "google_street_view/coordinate": 321,
+      "google_satellite/coordinate": 321,
+      "county_gis/coordinate": 321,
+      "county_records/direct_property": 321,
+      "fema/address_search": 328,
+      "sheriff_ad/unavailable": 383,
+      "sheriff_result/source_document": 383,
+      "address_search/address_search": 328,
+      "google_maps/address_search": 29,
+      "google_street_view/unavailable": 62,
+      "google_satellite/unavailable": 62,
+      "county_gis/provider_homepage": 62,
+      "county_records/provider_homepage": 62,
+      "fema/coordinate": 22,
+      "address_search/unavailable": 55,
+      "google_maps/unavailable": 33,
+      "fema/provider_homepage": 33
+    },
+    "2026-07": {
+      "zillow/provider_homepage": 445,
+      "redfin/provider_homepage": 445,
+      "realtor/provider_homepage": 445,
+      "homes/provider_homepage": 445,
+      "google_maps/coordinate": 377,
+      "google_street_view/coordinate": 377,
+      "google_satellite/coordinate": 377,
+      "county_gis/coordinate": 377,
+      "county_records/direct_property": 377,
+      "fema/address_search": 372,
+      "sheriff_ad/unavailable": 445,
+      "sheriff_result/source_document": 445,
+      "address_search/address_search": 372,
+      "fema/coordinate": 30,
+      "address_search/unavailable": 73,
+      "google_maps/unavailable": 43,
+      "google_street_view/unavailable": 68,
+      "google_satellite/unavailable": 68,
+      "county_gis/provider_homepage": 68,
+      "county_records/provider_homepage": 68,
+      "fema/provider_homepage": 43,
+      "google_maps/address_search": 25
+    },
+    "2026-06": {
+      "zillow/provider_homepage": 422,
+      "redfin/provider_homepage": 422,
+      "realtor/provider_homepage": 422,
+      "homes/provider_homepage": 422,
+      "google_maps/coordinate": 351,
+      "google_street_view/coordinate": 351,
+      "google_satellite/coordinate": 351,
+      "county_gis/coordinate": 351,
+      "county_records/direct_property": 351,
+      "fema/address_search": 364,
+      "sheriff_ad/unavailable": 422,
+      "sheriff_result/source_document": 422,
+      "address_search/address_search": 364,
+      "fema/coordinate": 20,
+      "address_search/unavailable": 58,
+      "google_maps/address_search": 33,
+      "google_street_view/unavailable": 71,
+      "google_satellite/unavailable": 71,
+      "county_gis/provider_homepage": 71,
+      "county_records/provider_homepage": 71,
+      "google_maps/unavailable": 38,
+      "fema/provider_homepage": 38
+    },
+    "2026-05": {
+      "zillow/provider_homepage": 421,
+      "redfin/provider_homepage": 421,
+      "realtor/provider_homepage": 421,
+      "homes/provider_homepage": 421,
+      "google_maps/coordinate": 353,
+      "google_street_view/coordinate": 353,
+      "google_satellite/coordinate": 353,
+      "county_gis/coordinate": 353,
+      "county_records/direct_property": 353,
+      "fema/address_search": 353,
+      "sheriff_ad/unavailable": 421,
+      "sheriff_result/source_document": 421,
+      "address_search/address_search": 353,
+      "google_maps/unavailable": 48,
+      "google_street_view/unavailable": 68,
+      "google_satellite/unavailable": 68,
+      "county_gis/provider_homepage": 68,
+      "county_records/provider_homepage": 68,
+      "fema/provider_homepage": 48,
+      "address_search/unavailable": 68,
+      "fema/coordinate": 20,
+      "google_maps/address_search": 20
+    },
+    "2026-04": {
+      "zillow/provider_homepage": 415,
+      "redfin/provider_homepage": 415,
+      "realtor/provider_homepage": 415,
+      "homes/provider_homepage": 415,
+      "google_maps/coordinate": 338,
+      "google_street_view/coordinate": 338,
+      "google_satellite/coordinate": 338,
+      "county_gis/coordinate": 338,
+      "county_records/direct_property": 338,
+      "fema/address_search": 350,
+      "sheriff_ad/unavailable": 415,
+      "sheriff_result/source_document": 415,
+      "address_search/address_search": 350,
+      "google_maps/address_search": 30,
+      "google_street_view/unavailable": 77,
+      "google_satellite/unavailable": 77,
+      "county_gis/provider_homepage": 77,
+      "county_records/provider_homepage": 77,
+      "google_maps/unavailable": 47,
+      "fema/provider_homepage": 47,
+      "address_search/unavailable": 65,
+      "fema/coordinate": 18
+    },
+    "2026-03": {
+      "zillow/provider_homepage": 426,
+      "redfin/provider_homepage": 426,
+      "realtor/provider_homepage": 426,
+      "homes/provider_homepage": 426,
+      "google_maps/coordinate": 352,
+      "google_street_view/coordinate": 352,
+      "google_satellite/coordinate": 352,
+      "county_gis/coordinate": 352,
+      "county_records/direct_property": 352,
+      "fema/address_search": 357,
+      "sheriff_ad/unavailable": 426,
+      "sheriff_result/source_document": 426,
+      "address_search/address_search": 357,
+      "google_maps/unavailable": 48,
+      "google_street_view/unavailable": 74,
+      "google_satellite/unavailable": 74,
+      "county_gis/provider_homepage": 74,
+      "county_records/provider_homepage": 74,
+      "fema/provider_homepage": 48,
+      "address_search/unavailable": 69,
+      "fema/coordinate": 21,
+      "google_maps/address_search": 26
+    },
+    "2026-02": {
+      "zillow/provider_homepage": 406,
+      "redfin/provider_homepage": 406,
+      "realtor/provider_homepage": 406,
+      "homes/provider_homepage": 406,
+      "google_maps/coordinate": 350,
+      "google_street_view/coordinate": 350,
+      "google_satellite/coordinate": 350,
+      "county_gis/coordinate": 350,
+      "county_records/direct_property": 350,
+      "fema/address_search": 356,
+      "sheriff_ad/unavailable": 406,
+      "sheriff_result/source_document": 406,
+      "address_search/address_search": 356,
+      "google_maps/address_search": 25,
+      "google_street_view/unavailable": 56,
+      "google_satellite/unavailable": 56,
+      "county_gis/provider_homepage": 56,
+      "county_records/provider_homepage": 56,
+      "google_maps/unavailable": 31,
+      "fema/provider_homepage": 31,
+      "address_search/unavailable": 50,
+      "fema/coordinate": 19
+    },
+    "2025-12": {
+      "zillow/provider_homepage": 471,
+      "redfin/provider_homepage": 471,
+      "realtor/provider_homepage": 471,
+      "homes/provider_homepage": 471,
+      "google_maps/coordinate": 405,
+      "google_street_view/coordinate": 405,
+      "google_satellite/coordinate": 405,
+      "county_gis/coordinate": 405,
+      "county_records/direct_property": 405,
+      "fema/address_search": 402,
+      "sheriff_ad/unavailable": 471,
+      "sheriff_result/source_document": 471,
+      "address_search/address_search": 402,
+      "google_maps/address_search": 23,
+      "google_street_view/unavailable": 66,
+      "google_satellite/unavailable": 66,
+      "county_gis/provider_homepage": 66,
+      "county_records/provider_homepage": 66,
+      "fema/coordinate": 26,
+      "address_search/unavailable": 69,
+      "google_maps/unavailable": 43,
+      "fema/provider_homepage": 43
+    },
+    "2025-11": {
+      "zillow/provider_homepage": 345,
+      "redfin/provider_homepage": 345,
+      "realtor/provider_homepage": 345,
+      "homes/provider_homepage": 345,
+      "google_maps/coordinate": 287,
+      "google_street_view/coordinate": 287,
+      "google_satellite/coordinate": 287,
+      "county_gis/coordinate": 287,
+      "county_records/direct_property": 287,
+      "fema/address_search": 288,
+      "sheriff_ad/unavailable": 345,
+      "sheriff_result/source_document": 345,
+      "address_search/address_search": 288,
+      "google_maps/unavailable": 36,
+      "google_street_view/unavailable": 58,
+      "google_satellite/unavailable": 58,
+      "county_gis/provider_homepage": 58,
+      "county_records/provider_homepage": 58,
+      "fema/provider_homepage": 36,
+      "address_search/unavailable": 57,
+      "fema/coordinate": 21,
+      "google_maps/address_search": 22
+    },
+    "2025-10": {
+      "zillow/provider_homepage": 387,
+      "redfin/provider_homepage": 387,
+      "realtor/provider_homepage": 387,
+      "homes/provider_homepage": 387,
+      "google_maps/coordinate": 323,
+      "google_street_view/coordinate": 323,
+      "google_satellite/coordinate": 323,
+      "county_gis/coordinate": 323,
+      "county_records/direct_property": 323,
+      "fema/address_search": 321,
+      "sheriff_ad/unavailable": 387,
+      "sheriff_result/source_document": 387,
+      "address_search/address_search": 321,
+      "google_maps/unavailable": 39,
+      "google_street_view/unavailable": 64,
+      "google_satellite/unavailable": 64,
+      "county_gis/provider_homepage": 64,
+      "county_records/provider_homepage": 64,
+      "fema/provider_homepage": 39,
+      "address_search/unavailable": 66,
+      "google_maps/address_search": 25,
+      "fema/coordinate": 27
+    },
+    "2025-09": {
+      "zillow/provider_homepage": 381,
+      "redfin/provider_homepage": 381,
+      "realtor/provider_homepage": 381,
+      "homes/provider_homepage": 381,
+      "google_maps/address_search": 33,
+      "google_street_view/unavailable": 69,
+      "google_satellite/unavailable": 69,
+      "county_gis/provider_homepage": 69,
+      "county_records/provider_homepage": 69,
+      "fema/address_search": 320,
+      "sheriff_ad/unavailable": 381,
+      "sheriff_result/source_document": 381,
+      "address_search/address_search": 320,
+      "google_maps/coordinate": 312,
+      "google_street_view/coordinate": 312,
+      "google_satellite/coordinate": 312,
+      "county_gis/coordinate": 312,
+      "county_records/direct_property": 312,
+      "google_maps/unavailable": 36,
+      "fema/provider_homepage": 36,
+      "address_search/unavailable": 61,
+      "fema/coordinate": 25
+    },
+    "2025-08": {
+      "zillow/provider_homepage": 363,
+      "redfin/provider_homepage": 363,
+      "realtor/provider_homepage": 363,
+      "homes/provider_homepage": 363,
+      "google_maps/coordinate": 307,
+      "google_street_view/coordinate": 307,
+      "google_satellite/coordinate": 307,
+      "county_gis/coordinate": 307,
+      "county_records/direct_property": 307,
+      "fema/coordinate": 22,
+      "sheriff_ad/unavailable": 363,
+      "sheriff_result/source_document": 363,
+      "address_search/unavailable": 53,
+      "fema/address_search": 310,
+      "address_search/address_search": 310,
+      "google_maps/address_search": 25,
+      "google_street_view/unavailable": 56,
+      "google_satellite/unavailable": 56,
+      "county_gis/provider_homepage": 56,
+      "county_records/provider_homepage": 56,
+      "google_maps/unavailable": 31,
+      "fema/provider_homepage": 31
+    },
+    "2025-07": {
+      "zillow/provider_homepage": 348,
+      "redfin/provider_homepage": 348,
+      "realtor/provider_homepage": 348,
+      "homes/provider_homepage": 348,
+      "google_maps/coordinate": 298,
+      "google_street_view/coordinate": 298,
+      "google_satellite/coordinate": 298,
+      "county_gis/coordinate": 298,
+      "county_records/direct_property": 298,
+      "fema/address_search": 299,
+      "sheriff_ad/unavailable": 348,
+      "sheriff_result/source_document": 348,
+      "address_search/address_search": 299,
+      "fema/coordinate": 22,
+      "address_search/unavailable": 49,
+      "google_maps/address_search": 23,
+      "google_street_view/unavailable": 50,
+      "google_satellite/unavailable": 50,
+      "county_gis/provider_homepage": 50,
+      "county_records/provider_homepage": 50,
+      "google_maps/unavailable": 27,
+      "fema/provider_homepage": 27
+    },
+    "2025-06": {
+      "zillow/provider_homepage": 389,
+      "redfin/provider_homepage": 389,
+      "realtor/provider_homepage": 389,
+      "homes/provider_homepage": 389,
+      "google_maps/coordinate": 326,
+      "google_street_view/coordinate": 326,
+      "google_satellite/coordinate": 326,
+      "county_gis/coordinate": 326,
+      "county_records/direct_property": 326,
+      "fema/coordinate": 18,
+      "sheriff_ad/unavailable": 389,
+      "sheriff_result/source_document": 389,
+      "address_search/unavailable": 55,
+      "google_maps/unavailable": 37,
+      "google_street_view/unavailable": 63,
+      "google_satellite/unavailable": 63,
+      "county_gis/provider_homepage": 63,
+      "county_records/provider_homepage": 63,
+      "fema/provider_homepage": 37,
+      "fema/address_search": 334,
+      "address_search/address_search": 334,
+      "google_maps/address_search": 26
+    },
+    "2025-05": {
+      "zillow/provider_homepage": 330,
+      "redfin/provider_homepage": 330,
+      "realtor/provider_homepage": 330,
+      "homes/provider_homepage": 330,
+      "google_maps/coordinate": 272,
+      "google_street_view/coordinate": 272,
+      "google_satellite/coordinate": 272,
+      "county_gis/coordinate": 272,
+      "county_records/direct_property": 272,
+      "fema/address_search": 277,
+      "sheriff_ad/unavailable": 330,
+      "sheriff_result/source_document": 330,
+      "address_search/address_search": 277,
+      "google_maps/address_search": 25,
+      "google_street_view/unavailable": 58,
+      "google_satellite/unavailable": 58,
+      "county_gis/provider_homepage": 58,
+      "county_records/provider_homepage": 58,
+      "google_maps/unavailable": 33,
+      "fema/provider_homepage": 33,
+      "address_search/unavailable": 53,
+      "fema/coordinate": 20
+    },
+    "2025-04": {
+      "zillow/provider_homepage": 376,
+      "redfin/provider_homepage": 376,
+      "realtor/provider_homepage": 376,
+      "homes/provider_homepage": 376,
+      "google_maps/address_search": 28,
+      "google_street_view/unavailable": 62,
+      "google_satellite/unavailable": 62,
+      "county_gis/provider_homepage": 62,
+      "county_records/provider_homepage": 62,
+      "fema/address_search": 324,
+      "sheriff_ad/unavailable": 376,
+      "sheriff_result/source_document": 376,
+      "address_search/address_search": 324,
+      "google_maps/coordinate": 314,
+      "google_street_view/coordinate": 314,
+      "google_satellite/coordinate": 314,
+      "county_gis/coordinate": 314,
+      "county_records/direct_property": 314,
+      "google_maps/unavailable": 34,
+      "fema/provider_homepage": 34,
+      "address_search/unavailable": 52,
+      "fema/coordinate": 18
+    },
+    "2025-03": {
+      "zillow/provider_homepage": 320,
+      "redfin/provider_homepage": 320,
+      "realtor/provider_homepage": 320,
+      "homes/provider_homepage": 320,
+      "google_maps/coordinate": 276,
+      "google_street_view/coordinate": 276,
+      "google_satellite/coordinate": 276,
+      "county_gis/coordinate": 276,
+      "county_records/direct_property": 276,
+      "fema/address_search": 285,
+      "sheriff_ad/unavailable": 320,
+      "sheriff_result/source_document": 320,
+      "address_search/address_search": 285,
+      "google_maps/unavailable": 16,
+      "google_street_view/unavailable": 44,
+      "google_satellite/unavailable": 44,
+      "county_gis/provider_homepage": 44,
+      "county_records/provider_homepage": 44,
+      "fema/provider_homepage": 16,
+      "address_search/unavailable": 35,
+      "fema/coordinate": 19,
+      "google_maps/address_search": 28
+    },
+    "2025-02": {
+      "zillow/provider_homepage": 302,
+      "redfin/provider_homepage": 302,
+      "realtor/provider_homepage": 302,
+      "homes/provider_homepage": 302,
+      "google_maps/address_search": 27,
+      "google_street_view/unavailable": 52,
+      "google_satellite/unavailable": 52,
+      "county_gis/provider_homepage": 52,
+      "county_records/provider_homepage": 52,
+      "fema/address_search": 259,
+      "sheriff_ad/unavailable": 302,
+      "sheriff_result/source_document": 302,
+      "address_search/address_search": 259,
+      "google_maps/coordinate": 250,
+      "google_street_view/coordinate": 250,
+      "google_satellite/coordinate": 250,
+      "county_gis/coordinate": 250,
+      "county_records/direct_property": 250,
+      "fema/coordinate": 18,
+      "address_search/unavailable": 43,
+      "google_maps/unavailable": 25,
+      "fema/provider_homepage": 25
+    },
+    "2025-01": {
+      "zillow/provider_homepage": 331,
+      "redfin/provider_homepage": 331,
+      "realtor/provider_homepage": 331,
+      "homes/provider_homepage": 331,
+      "google_maps/coordinate": 277,
+      "google_street_view/coordinate": 277,
+      "google_satellite/coordinate": 277,
+      "county_gis/coordinate": 277,
+      "county_records/direct_property": 277,
+      "fema/address_search": 290,
+      "sheriff_ad/unavailable": 331,
+      "sheriff_result/source_document": 331,
+      "address_search/address_search": 290,
+      "fema/coordinate": 18,
+      "address_search/unavailable": 41,
+      "google_maps/address_search": 31,
+      "google_street_view/unavailable": 54,
+      "google_satellite/unavailable": 54,
+      "county_gis/provider_homepage": 54,
+      "county_records/provider_homepage": 54,
+      "google_maps/unavailable": 23,
+      "fema/provider_homepage": 23
+    }
+  }
+}

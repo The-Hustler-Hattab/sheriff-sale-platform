@@ -241,6 +241,19 @@ def _run_pipeline(
 def main(argv: list[str] | None = None) -> int:
     """Run the requested sheriff sale command and return its exit code."""
     arguments = sys.argv[1:] if argv is None else argv
+    if arguments[:1] == ["research-links"]:
+        from sheriff_pipeline import research_links
+
+        try:
+            return research_links.main(arguments[1:])
+        except (ValueError, OSError, SQLAlchemyError) as exc:
+            print(
+                str(exc)
+                if not isinstance(exc, SQLAlchemyError)
+                else "Research publication database operation failed",
+                file=sys.stderr,
+            )
+            return 1
     if arguments[:1] == ["valuations"]:
         from sheriff_pipeline.valuations import commands as valuation_commands
 

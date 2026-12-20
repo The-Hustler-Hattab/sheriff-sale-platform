@@ -181,6 +181,7 @@ const entries = computed(() =>
             </div>
           </dl>
         </section>
+        <PropertyResearch :item="item" />
         <section class="report-section">
           <h2>Auction history</h2>
           <p v-if="historyError" class="warning">

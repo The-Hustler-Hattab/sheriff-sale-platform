@@ -64,7 +64,20 @@ export interface Deed {
   rule_version: string | null;
 }
 
+export interface ResearchLink {
+  provider: string;
+  label: string;
+  category: string;
+  url: string | null;
+  link_type: string;
+  available: boolean;
+  verified: boolean;
+  note: string;
+}
 export interface Detail extends BenchmarkMetadata {
+  research_links?: ResearchLink[];
+  research_address?: string | null;
+  research_parcel_id?: string | null;
   listing_id: number;
   property_id: number | null;
   address: string | null;

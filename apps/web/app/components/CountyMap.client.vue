@@ -399,6 +399,7 @@ onBeforeUnmount(() => {
       <small v-if="picked.estimate_reason || picked.range_reason">{{
         reason(picked.estimate_reason || picked.range_reason)
       }}</small>
+      <ResearchMenu :listing-id="picked.listing_id" />
     </aside>
   </div>
 </template>

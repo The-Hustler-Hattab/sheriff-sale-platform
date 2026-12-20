@@ -1183,3 +1183,23 @@ footer nav a {
   flex-wrap: wrap;
   gap: 0.4rem;
 }
+
+.research-panel h3,.research-tools,.research-group a,.research-tools button {display:flex;align-items:center;gap:.5rem}
+.research-panel h3 {font-size:1rem;margin:1.25rem 0 .5rem}
+.research-tools {flex-wrap:wrap;margin:.75rem 0}
+.research-tools button {border:1px solid #a7b7c8;border-radius:5px;padding:.5rem .7rem;min-height:42px;background:white;color:#23486c;cursor:pointer}
+.research-address,.research-footnote,.research-grid small {font-size:.8rem;color:#4a5b6b}
+.research-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.research-group a,.research-unavailable {justify-content:space-between;padding:.65rem .8rem;border:1px solid #ced8e1;border-radius:5px;min-height:48px}
+.research-group a {color:#164a77;text-decoration:none;background:#f7fafc}
+.research-group a:hover {border-color:#6284a4;background:#edf4fa}
+.research-grid small {display:block;margin-top:.15rem}
+.research-panel :focus-visible,.research-menu button:focus-visible {outline:3px solid #2467a2;outline-offset:2px}
+.research-menu {margin-top:.55rem}
+.research-drawer {position:relative;max-height:19rem;overflow:auto;overscroll-behavior:contain;background:white;padding:.5rem}
+.compact-research .research-grid {grid-template-columns:1fr}
+.research-panel input {width:100%}
+
+.research-grid > :only-child {grid-column:1 / -1}
+.research-unavailable {background:#f4f6f8;color:#536370}
+@media(max-width:345px){.research-grid{grid-template-columns:1fr}}
