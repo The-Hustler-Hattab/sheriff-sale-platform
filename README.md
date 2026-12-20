@@ -215,3 +215,7 @@ Phase 4.3 builds a separate countywide residential event dataset, documented-lis
 Phases 4.4–4.5 fit the prespecified retrospective area-only FHFA model and evaluate parcel-disjoint countywide and sheriff-linked holdouts. See [results, diagnostic limitations and replay](docs/countywide-regression.md). This is not a leakage-verified forecast or a deployed valuation model.
 
 Phase 4.6 separately fits the latest-sale-first sheriff sample and an exploratory clustered interaction with a geography/year/size-overlap county comparison. See [comparative results and limitations](docs/comparative-residential-regression.md).
+
+## Public property research application
+
+The independent Nuxt web application and FastAPI read service are under `apps/web` and `src/sheriff_public`. The public publication schema and deployment templates are under `deploy/public-platform`. See the [local and production runbook](docs/public-platform/operations.md), [field availability](docs/public-platform/data-availability.md) and [verification results](docs/public-platform/progress.md).

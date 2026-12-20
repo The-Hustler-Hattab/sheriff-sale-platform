@@ -1,0 +1,31 @@
+{
+  "name": "allegheny-sheriff-sales",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "typecheck": "nuxt typecheck",
+    "preview": "node .output/server/index.mjs"
+  },
+  "dependencies": {
+    "@nuxt/ui": "^4.13.3",
+    "lucide-vue-next": "^0.577.0",
+    "maplibre-gl": "^5.0.0",
+    "nuxt": "^4.7.1",
+    "tailwindcss": "^4.1.0",
+    "vue": "^3.5.0",
+    "vue-router": "^5.5.3"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/geojson": "^7946.0.16",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3",
+    "vue-tsc": "^3.1.0"
+  }
+}

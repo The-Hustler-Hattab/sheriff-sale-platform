@@ -1,0 +1,101 @@
+"""Parameterized, bounded reads from the publication schema."""
+
+from datetime import date
+from decimal import Decimal
+
+from pydantic import BaseModel
+from sqlalchemy import text
+from sqlalchemy.engine import Connection
+
+from .models import FACETS, RANGES, Search, Sort
+
+type Param = str | int | float | Decimal | bool | date
+type Params = dict[str, Param]
+LISTINGS = "sheriff_sale_public.listings"
+CALENDAR = "sheriff_sale_public.calendar"
+DEEDS = "sheriff_sale_public.deeds"
+ASSESSMENTS = "sheriff_sale_public.assessments"
+ORDER = {
+    Sort.RECENT: "auction_date DESC",
+    Sort.ADDRESS: "lower(address) ASC NULLS LAST",
+    Sort.ASSESSMENT: "assessed_value DESC NULLS LAST",
+    Sort.AREA: "living_area DESC NULLS LAST",
+}
+
+
+def columns(model: type[BaseModel]) -> str:
+    """Build a select list solely from the static response contract."""
+    return ", ".join(model.model_fields)
+
+
+def rows[T: BaseModel](
+    connection: Connection, model: type[T], query: str, params: Params | None = None
+) -> list[T]:
+    """Validate selected public rows before they reach the HTTP boundary."""
+    return [
+        model.model_validate(row)
+        for row in connection.execute(text(query), params or {}).mappings()
+    ]
+
+
+def filters(search: Search) -> tuple[str, Params]:
+    """Produce conjunctions only from static fields and parameterized values."""
+    clauses: list[str] = []
+    args: Params = {}
+    if not any([search.month, search.year, search.date]):
+        clauses.append(
+            f"auction_date >= date_trunc('month',(SELECT max(auction_date) FROM {CALENDAR} WHERE advertised))::date AND auction_date < (date_trunc('month',(SELECT max(auction_date) FROM {CALENDAR} WHERE advertised))+interval '1 month')::date"
+        )
+    if search.month and search.month != "all":
+        clauses.append(
+            "auction_date >= :start AND auction_date < CAST(:start AS date)+interval '1 month'"
+        )
+        args["start"] = date.fromisoformat(search.month + "-01")
+    if search.year:
+        clauses.append("auction_date BETWEEN :jan AND :dec")
+        args.update(jan=date(search.year, 1, 1), dec=date(search.year, 12, 31))
+    if search.date:
+        clauses.append("auction_date=:auction")
+        args["auction"] = search.date
+    if search.q:
+        clauses.append(
+            "strpos(lower(concat_ws(' ',address,municipality,zip_code,county_parid,parcel_ids::text)),lower(:q))>0"
+        )
+        args["q"] = search.q.strip()
+    for name, column in FACETS.items():
+        value = getattr(search, name)
+        if value is not None:
+            clauses.append(f"lower({column})=lower(:{name})")
+            args[name] = value
+    for name, column in RANGES.items():
+        for suffix, operator in (("Min", ">="), ("Max", "<=")):
+            key = name + suffix
+            value = getattr(search, key)
+            if value is not None:
+                clauses.append(f"{column}{operator}:{key}")
+                args[key] = value
+    if search.valued is not None:
+        clauses.append("estimate IS NOT NULL" if search.valued else "estimate IS NULL")
+    if search.garage is not None:
+        clauses.append("garage_spaces>0" if search.garage else "garage_spaces=0")
+    for key, expression in (
+        ("stories", "stories="),
+        ("previousFrom", "previous_date>="),
+        ("previousTo", "previous_date<="),
+    ):
+        value = getattr(search, key)
+        if value is not None:
+            clauses.append(expression + ":" + key)
+            args[key] = value
+    if search.bbox:
+        args.update(
+            zip(
+                ("west", "south", "east", "north"),
+                map(float, search.bbox.split(",")),
+                strict=True,
+            )
+        )
+        clauses.append(
+            "longitude BETWEEN :west AND :east AND latitude BETWEEN :south AND :north"
+        )
+    return " AND ".join(clauses) or "true", args

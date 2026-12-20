@@ -1,0 +1,79 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+test("SSR, history, filters, shared state, saved cards and missing data", async ({
+  page,
+  request,
+}) => {
+  expect(await (await request.get("/sheriff-sales")).text()).toContain(
+    "Synthetic 1 Lane",
+  );
+  await page.goto("/sheriff-sales");
+  await expect(page.locator(".property-card")).toHaveCount(2);
+  await page.getByLabel("Auction month").selectOption("2026-12");
+  await expect(
+    page.getByRole("link", { name: "Synthetic 3 Lane" }),
+  ).toBeVisible();
+  await page.getByLabel("Auction month").selectOption("2027-01");
+  await page.getByLabel("Minimum bedrooms").selectOption("3");
+  await page.getByLabel("Minimum bathrooms").selectOption("2");
+  await page.getByRole("searchbox").fill("Synthetic 1");
+  await expect(page).toHaveURL(/q=Synthetic/);
+  await page.reload();
+  await expect(page.locator(".property-card")).toHaveCount(1);
+  await page
+    .getByRole("button", { name: "Save property", exact: true })
+    .click();
+  await page.getByRole("link", { name: "Synthetic 1 Lane" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Market value estimate unavailable" }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(page.getByLabel("Minimum bedrooms")).toHaveValue("3");
+  await page.getByRole("searchbox").fill("No such address");
+  await expect(page.getByText("No matching properties")).toBeVisible();
+});
+test("map selection and accessible responsive search", async ({ page }) => {
+  await page.goto("/sheriff-sales");
+  const canvas = page.locator(".maplibregl-canvas");
+  await expect(canvas).toBeVisible();
+  await expect(async () => {
+    await canvas.click();
+    await expect(page.locator(".map-preview")).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15000 });
+  for (const width of [375, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 850 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+  }
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.getByRole("button", { name: "More filters" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Close filters" }).click();
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(audit.violations.map((v) => v.id)).toEqual([]);
+});
+
+test("advanced numeric filters, generic service failure and recovery", async ({
+  page,
+}) => {
+  await page.goto("/sheriff-sales");
+  await page.getByRole("button", { name: "More filters" }).click();
+  await page
+    .getByRole("group", { name: "Bedrooms", exact: true })
+    .getByLabel("Minimum")
+    .fill("3");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page).toHaveURL(/bedsMin=3/);
+  await expect(page.locator(".property-card")).toHaveCount(1);
+  await page.goto("/sheriff-sales?q=fixture-service-error");
+  await expect(
+    page.getByRole("heading", { name: "Records temporarily unavailable" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await expect(page.locator(".property-card")).toHaveCount(2);
+});

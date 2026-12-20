@@ -1,0 +1,266 @@
+"""Validation contracts for public searches and responses."""
+
+from datetime import date, datetime
+from datetime import date as CalendarDate
+from decimal import Decimal
+from enum import StrEnum
+from typing import Annotated, Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class Sort(StrEnum):
+    """Stable public sort keys."""
+
+    RECENT = "recent"
+    ADDRESS = "address"
+    ASSESSMENT = "assessment"
+    AREA = "area"
+
+
+RANGES = {
+    "beds": "bedrooms",
+    "baths": "bathrooms",
+    "living": "living_area",
+    "lot": "lot_area",
+    "built": "year_built",
+    "value": "estimate",
+    "assessed": "assessed_value",
+    "previousPrice": "previous_price",
+}
+FACETS = {
+    "status": "status",
+    "municipality": "municipality",
+    "zip": "zip_code",
+    "district": "school_district",
+    "type": "property_type",
+    "use": "property_use",
+    "condition": "condition",
+    "style": "style",
+}
+type Number = Annotated[Decimal, Field(ge=0, le=10**12, allow_inf_nan=False)]
+type Term = Annotated[str, Field(min_length=1, max_length=120)]
+
+
+class Search(BaseModel):
+    """Bounded, composable filters. An omitted period selects the latest advertisement."""
+
+    model_config = ConfigDict(extra="forbid")
+    q: Term | None = None
+    month: (
+        Annotated[str, Field(pattern=r"^(all|[12][0-9]{3}-(0[1-9]|1[0-2]))$")] | None
+    ) = None
+    year: Annotated[int, Field(ge=1900, le=2200)] | None = None
+    date: CalendarDate | None = None
+    status: Term | None = None
+    municipality: Term | None = None
+    zip: Term | None = None
+    district: Term | None = None
+    type: Term | None = None
+    use: Term | None = None
+    condition: Term | None = None
+    style: Term | None = None
+    bedsMin: Number | None = None
+    bedsMax: Number | None = None
+    bathsMin: Number | None = None
+    bathsMax: Number | None = None
+    livingMin: Number | None = None
+    livingMax: Number | None = None
+    lotMin: Number | None = None
+    lotMax: Number | None = None
+    builtMin: Number | None = None
+    builtMax: Number | None = None
+    valueMin: Number | None = None
+    valueMax: Number | None = None
+    assessedMin: Number | None = None
+    assessedMax: Number | None = None
+    previousPriceMin: Number | None = None
+    previousPriceMax: Number | None = None
+    stories: Number | None = None
+    garage: bool | None = None
+    valued: bool | None = None
+    previousFrom: CalendarDate | None = None
+    previousTo: CalendarDate | None = None
+    bbox: Annotated[str, Field(max_length=100)] | None = None
+    sort: Sort = Sort.RECENT
+    page: Annotated[int, Field(ge=1, le=10000)] = 1
+    limit: Annotated[int, Field(ge=1, le=60)] = 24
+
+    @model_validator(mode="after")
+    def validate_ranges(self) -> Self:
+        """Reject inverted numeric intervals and malformed WGS84 viewports."""
+        for name in RANGES:
+            low: Decimal | None = getattr(self, name + "Min")
+            high: Decimal | None = getattr(self, name + "Max")
+            if low is not None and high is not None and low > high:
+                raise ValueError(f"{name} minimum exceeds maximum")
+        if (
+            self.previousFrom
+            and self.previousTo
+            and self.previousFrom > self.previousTo
+        ):
+            raise ValueError("Previous sale dates are reversed")
+        if self.bbox is not None:
+            west, south, east, north = map(float, self.bbox.split(","))
+            if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
+                raise ValueError("Invalid geographic bounds")
+        return self
+
+
+class Auction(BaseModel):
+    """Published property occurrences for a Pennsylvania auction date."""
+
+    auction_date: date
+    count: int
+    advertised: bool
+
+
+class Card(BaseModel):
+    """Allowlisted discovery record."""
+
+    listing_id: int
+    property_id: int | None
+    address: str | None
+    municipality: str | None
+    zip_code: str | None
+    auction_date: date
+    status: str | None
+    document_type: Literal["LISTINGS", "RESULTS"]
+    bedrooms: int | None
+    bathrooms: Decimal | None
+    living_area: Decimal | None
+    assessed_value: Decimal | None
+    estimate: Decimal | None
+    lower_bound: Decimal | None
+    upper_bound: Decimal | None
+    property_use: str | None
+    property_type: str | None
+    latitude: float | None
+    longitude: float | None
+
+
+class Detail(Card):
+    """Published occurrence and provenance, with explicitly approved parcel facts."""
+
+    county_parid: str | None
+    parcel_ids: list[str]
+    sale_number: str
+    case_number: str
+    source_status: str | None
+    continued_to: date | None
+    cost_and_tax_bid: Decimal | None
+    result_price: Decimal | None
+    source_url: str | None
+    outcome_url: str | None
+    published_at: datetime | None
+    updated_at: datetime
+    assessed_on: date | None
+    school_district: str | None
+    year_built: int | None
+    full_bathrooms: int | None
+    half_bathrooms: int | None
+    lot_area: Decimal | None
+    condition: str | None
+    style: str | None
+    exterior_finish: str | None
+    hvac: str | None
+    stories: Decimal | None
+    basement_type: str | None
+    garage_spaces: int | None
+    coordinate_source: str | None
+    coordinate_vintage: date | None
+    accuracy: str | None
+    valued_at: datetime | None
+    model_version: str | None
+    methodology: str | None
+    quality: str | None
+    data_quality: str | None
+    coverage: Decimal | None
+    previous_price: Decimal | None
+    previous_date: date | None
+
+
+class Page(BaseModel):
+    """One search page and the full matching count."""
+
+    items: list[Card]
+    total: int
+    page: int
+    limit: int
+
+
+class Marker(BaseModel):
+    """Minimal clickable map point."""
+
+    listing_id: int
+    property_id: int | None
+    address: str | None
+    longitude: float
+    latitude: float
+    estimate: Decimal | None
+
+
+class MapPage(BaseModel):
+    """Bounded marker collection."""
+
+    items: list[Marker]
+    truncated: bool
+
+
+class Deed(BaseModel):
+    """Nominal single-parcel consideration and persisted classification."""
+
+    transaction_id: int
+    sale_date: date | None
+    recording_date: date | None
+    price: Decimal | None
+    eligibility: str | None
+    resolution: str
+    rule_version: str | None
+
+
+class Assessment(BaseModel):
+    """County dollar values as observed in one published release."""
+
+    observed_on: date
+    land: Decimal | None
+    building: Decimal | None
+    total: Decimal | None
+
+
+class Comparable(BaseModel):
+    """One eligible historical transaction for a distinct similar parcel."""
+
+    property_id: int
+    address: str | None
+    living_area: Decimal
+    sale_date: date
+    price: Decimal
+
+
+class Valuation(BaseModel):
+    """Validated external prediction, or an explicitly unavailable estimate."""
+
+    estimate: Decimal | None
+    lower_bound: Decimal | None
+    upper_bound: Decimal | None
+    valued_at: datetime | None
+    model_version: str | None
+    coverage: Decimal | None
+    quality: str | None
+    data_quality: str | None
+    methodology: str | None
+
+
+class Place(BaseModel):
+    """Archive location with record count."""
+
+    name: str
+    count: int
+
+
+class SitemapRecord(BaseModel):
+    """One canonical property identity for the bounded sitemap."""
+
+    property_id: int
+    address: str

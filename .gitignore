@@ -13,3 +13,9 @@ __pycache__/
 parcel-review.csv
 upcoming-review.csv
 verify-parcels.sql
+
+node_modules/
+.nuxt/
+.output/
+playwright-report/
+test-results/

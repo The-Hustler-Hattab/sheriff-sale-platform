@@ -1,0 +1,134 @@
+"""Publication boundary tests with synthetic records and isolated PostgreSQL schemas."""
+
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+from sqlalchemy import text
+from sqlalchemy.engine import Engine
+
+from sheriff_pipeline.database import Database
+from sheriff_pipeline.postgres import configured_schema
+from sheriff_pipeline.sqlite_import import migrate_sqlite
+from sheriff_public import api, queries
+from sheriff_public.models import Card, Detail, Search
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"bbox": "0,0,0,1"},
+        {"bbox": "-81,NaN,-79,42"},
+        {"bbox": "-80,40,1"},
+        {"limit": 61},
+        {"sort": "invalid"},
+        {"month": "2027-13"},
+        {"bedsMin": 4, "bedsMax": 2},
+        {"previousFrom": "2027-01-01", "previousTo": "2026-01-01"},
+        {"internal_notes": "yes"},
+    ],
+)
+def test_query_validation(params: dict[str, object]) -> None:
+    """Malformed filters fail before any query executes."""
+    with pytest.raises(ValidationError):
+        Search.model_validate(params)
+
+
+def test_public_unavailability(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Absence of the dedicated credential cannot fall back to an ETL role."""
+    monkeypatch.delenv("PUBLIC_DATABASE_URL", raising=False)
+    with TestClient(api.create_app()) as client:
+        assert client.get("/api/v1/listings").status_code == 503
+
+
+@pytest.mark.postgres
+def test_public_projection(
+    postgres_database: Database,
+    postgres_engine: Engine,
+    schema_engines: Callable[[], Engine],
+    original_sqlite: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Exercise the actual migration, row grain, calendar, privacy and null filters."""
+    source = postgres_engine.dialect.identifier_preparer.quote_identifier(
+        configured_schema(postgres_engine)
+    )
+    public = postgres_engine.dialect.identifier_preparer.quote_identifier(
+        configured_schema(schema_engines())
+    )
+    script = (
+        Path("deploy/public-platform/001-publication.sql")
+        .read_text()
+        .replace("sheriff_sale_platform", source)
+        .replace("sheriff_sale_public", public)
+    )
+    with postgres_engine.connect() as c:
+        assert migrate_sqlite(original_sqlite, c, dry_run=False).ok
+        c.exec_driver_sql(f"""INSERT INTO {source}.sale_properties
+        (sale_record_id,property_address,municipality,parcel_ids) VALUES
+        (200,'Synthetic Lane','Synthetic Borough','[]')""")
+        # Reuse an older source as a result for the advertised case. Its private fields
+        # and unexpected document URL must never appear in public responses.
+        c.exec_driver_sql(
+            f"""UPDATE {source}.source_documents SET document_type='RESULTS',is_current=true WHERE id=17"""
+        )
+        c.exec_driver_sql(
+            f"""UPDATE {source}.sale_records SET sale_status='STAYED',comments='private fixture sentinel' WHERE id=100"""
+        )
+        c.commit()
+        c.exec_driver_sql(script, execution_options={"no_parameters": True})
+        c.commit()
+    for module in [api, queries]:
+        for name in ["LISTINGS", "CALENDAR", "ASSESSMENTS", "DEEDS"]:
+            monkeypatch.setattr(module, name, public + "." + name.lower())
+    with TestClient(api.create_app(postgres_engine)) as client:
+        base = "/api/v1"
+        assert client.get(base + "/health").status_code == 200
+        assert (
+            client.get(base + "/auctions/latest").json()["auction_date"] == "2027-01-04"
+        )
+        assert client.get(base + "/auctions/2000-01-01").status_code == 404
+        first = client.get(base + "/listings?limit=1").json()
+        second = client.get(base + "/listings?page=2&limit=1").json()
+        assert first["total"] == 2
+        assert first["items"][0]["listing_id"] != second["items"][0]["listing_id"]
+        assert set(first["items"][0]) == set(Card.model_fields)
+        result = client.get(base + "/listings/201")
+        detail = result.json()
+        assert set(detail) == set(Detail.model_fields)
+        assert len(detail["parcel_ids"]) == 2 and detail["property_id"] is None
+        assert detail["assessed_value"] is None and detail["estimate"] is None
+        assert detail["status"] == "STAYED" and detail["source_status"] == "COMPLETED"
+        assert (
+            detail["source_url"] is None
+            and "private fixture sentinel" not in result.text
+        )
+        assert (
+            client.get(base + "/listings?month=2027-01&q=230-K-12").json()["total"] == 1
+        )
+        assert client.get(base + "/listings?month=2025-01").json()["total"] == 0
+        assert client.get(base + "/listings?bedsMin=0&bathsMin=0").json()["total"] == 0
+        assert client.get(base + "/listings?bbox=-81,39,-79,42").json()["total"] == 0
+        assert client.get(base + "/map/properties").json() == {
+            "items": [],
+            "truncated": False,
+        }
+        assert client.get(base + "/properties/9999").status_code == 404
+        assert client.get(base + "/listings?q=%25").json()["total"] == 0
+        assert client.get(base + "/listings?sort=bad").status_code == 422
+        assert (
+            client.get(base + "/listings?valued=false&q=Synthetic").json()["total"] == 1
+        )
+    with postgres_engine.begin() as c:
+        c.execute(
+            text(f"UPDATE {source}.source_documents SET is_current=false WHERE id=17")
+        )
+        c.exec_driver_sql(f"REFRESH MATERIALIZED VIEW {public}.occurrences")
+        assert (
+            c.exec_driver_sql(
+                f"SELECT count(*) FROM {public}.occurrences WHERE status='STAYED'"
+            ).scalar_one()
+            == 0
+        )

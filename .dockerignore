@@ -13,3 +13,10 @@ env.example
 admin
 .streamlit
 
+
+.tmp
+**/node_modules
+**/.nuxt
+**/.output
+apps
+deploy

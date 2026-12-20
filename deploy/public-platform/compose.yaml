@@ -1,0 +1,16 @@
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/public-platform/Dockerfile.api
+    environment:
+      PUBLIC_DATABASE_URL: ${PUBLIC_DATABASE_URL:?Dedicated reader URL required}
+  web:
+    build: ../../apps/web
+    environment:
+      NUXT_API_ORIGIN: http://api:8000
+      NUXT_PUBLIC_SITE_ORIGIN: ${NUXT_PUBLIC_SITE_ORIGIN:-http://localhost:3000}
+      NUXT_PUBLIC_SITE_NAME: ${NUXT_PUBLIC_SITE_NAME:-Allegheny Sheriff Sales}
+      NUXT_PUBLIC_MAP_STYLE: ${NUXT_PUBLIC_MAP_STYLE:-}
+    ports:
+      - "127.0.0.1:3000:3000"
