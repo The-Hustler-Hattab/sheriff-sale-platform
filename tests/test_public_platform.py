@@ -67,6 +67,14 @@ def test_public_projection(
             + Path("deploy/public-platform/002-experimental-benchmarks.sql").read_text()
             + Path("deploy/public-platform/003-benchmark-evidence.sql").read_text()
             + Path("deploy/public-platform/004-property-research.sql").read_text()
+            + Path("deploy/public-platform/005-sale-notices.sql").read_text()
+            + Path("deploy/public-platform/006-market-statistics.sql").read_text()
+            + Path("deploy/public-platform/007-market-parcel-areas.sql").read_text()
+            + Path("deploy/public-platform/008-market-listings.sql").read_text()
+            + Path("deploy/public-platform/009-rolling-market.sql").read_text()
+            + Path(
+                "deploy/public-platform/010-estimated-recent-turnover.sql"
+            ).read_text()
         )
         .replace("sheriff_sale_platform", source)
         .replace("sheriff_sale_public", public)
@@ -84,6 +92,10 @@ def test_public_projection(
         c.exec_driver_sql(
             f"""UPDATE {source}.sale_records SET sale_status='STAYED',comments='private fixture sentinel' WHERE id=100"""
         )
+        c.exec_driver_sql(f"""UPDATE {source}.sale_records SET legal=
+            jsonb_build_object('plaintiffs',jsonb_build_array('Example Bank','A Trust'),
+            'defendants',jsonb_build_array('Doe, Jane','Doe, John'),
+            'attorneys',jsonb_build_array('A Firm'),'comments','=1+2') WHERE id=200""")
         c.commit()
         c.exec_driver_sql(script, execution_options={"no_parameters": True})
         c.commit()
@@ -100,10 +112,24 @@ def test_public_projection(
                 name,
                 public
                 + "."
-                + ("resolved_listings" if name == "LISTINGS" else name.lower()),
+                + (
+                    "rolling_market_listings"
+                    if name in {"LISTINGS", "RESEARCH_LISTINGS"}
+                    else name.lower()
+                ),
             )
+    monkeypatch.setattr(
+        api, "MARKET_STATISTICS", public + ".market_quarterly_statistics"
+    )
+    monkeypatch.setattr(api, "MARKET_AREAS", public + ".listing_market_areas")
     with TestClient(api.create_app(postgres_engine)) as client:
         base = "/api/v1"
+        for url in (
+            "/market-overlay/tract",
+            "/market/municipality/4200300724",
+            "/listings/201/market",
+        ):
+            assert client.get(base + url).json() == []
         assert client.get(base + "/health").status_code == 200
         assert (
             client.get(base + "/auctions/latest").json()["auction_date"] == "2027-01-04"
@@ -116,6 +142,13 @@ def test_public_projection(
         assert set(first["items"][0]) == (
             set(Card.model_fields) | set(Card.model_computed_fields)
         )
+        assert (
+            client.get(
+                base + "/listings?plaintiff=trust&defendant=jane&attorney=firm"
+            ).json()["total"]
+            == 2
+        )
+        assert client.get(base + "/listings?plaintiff=absent").json()["total"] == 0
         endpoint = base + "/listings/export"
         for scope, search, selection, ids in [
             (
@@ -127,6 +160,13 @@ def test_public_projection(
             ("page", {"page": 2, "limit": 1}, [], [second["items"][0]["listing_id"]]),
             ("selected", {"month": "2025-01"}, [201], []),
             ("selected", {}, [201], [201]),
+            ("selected", {"plaintiff": "absent"}, [201], []),
+            (
+                "selected",
+                {"plaintiff": "Trust", "attorney": "firm", "defendant": "Jane"},
+                [201],
+                [201],
+            ),
         ]:
             download = client.post(
                 endpoint,
@@ -143,6 +183,11 @@ def test_public_projection(
             lines = list(csv.DictReader(StringIO(download.content.decode("utf-8-sig"))))
             assert [int(row["Listing ID"]) for row in lines] == ids
             assert all(row["Experimental market benchmark"] == "" for row in lines)
+            assert all(
+                row["Plaintiff names"] == "Example Bank | A Trust"
+                and row["Comments"] == "'=1+2"
+                for row in lines
+            )
             assert "private fixture sentinel" not in download.text
         workbook = client.post(
             endpoint, json={"format": "xlsx", "scope": "selected", "selected": [201]}
@@ -154,11 +199,23 @@ def test_public_projection(
             "Summary",
             "Data Dictionary",
             "Methodology",
+            "Legal Parties",
+            "Neighborhood Statistics",
             "Associated Parcels",
         ]
         assert book["Properties"]["A2"].value == "201"
+        assert book["Legal Parties"].max_row == 6
         assert book["Associated Parcels"].max_row == 3
         assert book["Properties"].freeze_panes == "A2"
+        cells = {
+            cell.value: book["Properties"].cell(2, column)
+            for column, cell in enumerate(book["Properties"][1], 1)
+        }
+        assert cells["Comments"].data_type == "s" and cells["Comments"].value == "=1+2"
+        assert (
+            cells["Case caption"].value
+            == "Example Bank | A Trust vs. Doe, Jane | Doe, John"
+        )
         book.close()
         assert exports.safe_text("  =1+2") == "'  =1+2"
         assert exports.safe_text("0230K") == "0230K"

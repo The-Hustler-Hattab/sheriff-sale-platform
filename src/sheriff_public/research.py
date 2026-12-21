@@ -252,7 +252,8 @@ def full_address(s: Site) -> str | None:
     )
 
 
-def _document(url: str | None) -> str | None:
+def official_document_url(url: str | None) -> str | None:
+    """Accept document URLs within the official sheriff uploads directory."""
     if (
         url
         and re.fullmatch(
@@ -407,7 +408,7 @@ def resolve(s: Site) -> Research:
                 if key == "sheriff_result"
                 else None
             )
-            url = _document(source)
+            url = official_document_url(source)
             kind = Kind.DOCUMENT if url else Kind.UNAVAILABLE
             note = (
                 "Official sheriff PDF for this occurrence."

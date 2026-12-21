@@ -5,6 +5,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   css: ["~/assets/main.css"],
   typescript: { strict: true },
+  vite: { ssr: { noExternal: ["lucide-vue-next"] } },
   runtimeConfig: {
     apiOrigin: "http://127.0.0.1:8000",
     public: {

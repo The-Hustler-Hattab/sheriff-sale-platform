@@ -13,6 +13,10 @@ export const prettyDate = (s: string | null | undefined, monthOnly = false) =>
         timeZone: "UTC",
       }).format(new Date(s.slice(0, 10) + "T12:00:00Z"))
     : "Unknown";
+export const caseMoney = (amount: string) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
+    Number(amount),
+  );
 export const money = (s: string | number | null | undefined) =>
   s == null
     ? "Unavailable"

@@ -106,8 +106,18 @@ def test_real_research_workflow(tmp_path: Path) -> None:
             record.research_parcel_id
         )
         assert lines[1]["Street View URL"] == ""
-        for name in ("Zillow", "Redfin", "Realtor.com", "Homes.com"):
-            assert lines[0][name + " link type"] == "direct_property"
+        for provider, name in (
+            ("zillow", "Zillow"),
+            ("redfin", "Redfin"),
+            ("realtor", "Realtor.com"),
+            ("homes", "Homes.com"),
+        ):
+            # Verified provider links can be added or retired between publications.
+            link = next(
+                item for item in record.research_links if item.provider == provider
+            )
+            assert lines[0][name + " link type"] == link.link_type.value
+            assert lines[0][name + " URL"] == link.url
             assert lines[1][name + " link type"] == "address_search"
             assert lines[1][name + " URL"].startswith("https://www.google.com/search?")
         book = load_workbook(samples["xlsx"])

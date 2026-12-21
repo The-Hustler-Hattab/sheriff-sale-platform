@@ -241,6 +241,10 @@ def _run_pipeline(
 def main(argv: list[str] | None = None) -> int:
     """Run the requested sheriff sale command and return its exit code."""
     arguments = sys.argv[1:] if argv is None else argv
+    if arguments[:1] == ["neighborhood"]:
+        from sheriff_pipeline import neighborhood
+
+        return neighborhood.main(arguments[1:])
     if arguments[:1] == ["research-links"]:
         from sheriff_pipeline import research_links
 

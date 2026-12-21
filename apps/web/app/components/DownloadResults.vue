@@ -9,6 +9,10 @@ const props = defineProps<{
 }>();
 const filterSummary = computed(() => {
   const labels: Record<string, string> = {
+    saleType: "Sale type",
+    caseNumber: "Court case",
+    category: "Foreclosure category",
+    attorney: "Attorney or firm",
     q: "Search",
     bbox: "Map bounds",
     beds: "Bedrooms",

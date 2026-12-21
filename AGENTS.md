@@ -107,3 +107,22 @@ so future development sessions follow the same standards.
 All future administration dashboard features must be self-documenting.
 Every new page, metric, chart, filter, and operational action must explain
 its purpose, data source, behavior, and limitations for a new user.
+
+## Database change reporting (permanent)
+
+For every change to database artifacts or data, including migrations, schemas,
+tables, columns, constraints, indexes, views, materialized views, functions,
+triggers, roles, permissions, seed data, refreshes and backfills, identify the
+configured target without credentials. Report ingestion, publication,
+permissions, historical backfill, refresh and API availability separately.
+Use NOT REQUIRED, CREATED BUT NOT APPLIED, APPLIED AND VERIFIED, APPLIED BUT
+NOT VERIFIED, PARTIALLY APPLIED, FAILED or UNKNOWN / DATABASE UNAVAILABLE.
+Distinguish generated files and disposable tests from actual target execution.
+Test migrations on disposable PostgreSQL first. Apply safe migrations to a
+clearly authorized local development database. Never modify production without
+explicit authorization. Reconnect to verify committed database, user, revision
+versus head, objects, columns, definitions, grants, counts and API as relevant.
+Report exact missing privileges and responsible roles. For pending work give
+ordered Windows commands with working directory, roles, environment variable
+names, filenames, pgAdmin steps where supported, verification SQL, backfill,
+refresh, restart or deployment and recovery instructions. Never expose secrets.

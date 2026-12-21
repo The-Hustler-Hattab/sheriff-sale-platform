@@ -45,7 +45,15 @@ TRANSACTION_VIEWS = (
     "transaction_review_queue",
     "multiparcel_transactions",
 )
-APP_TABLES = (*SHERIFF_TABLES, *ASSESSMENT_TABLES, *TRANSACTION_TABLES)
+APP_TABLES = (
+    *SHERIFF_TABLES,
+    *ASSESSMENT_TABLES,
+    *TRANSACTION_TABLES,
+    "market_statistic_runs",
+    "market_quarterly_statistics",
+    "rolling_market_runs",
+    "rolling_market_metrics",
+)
 ASSESSMENT_VIEWS = (
     "historical_enriched_sale_properties",
     "current_property_assessments",

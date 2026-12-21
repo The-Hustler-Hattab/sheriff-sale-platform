@@ -1,0 +1,7417 @@
+{
+  "turnover_sensitivity": [
+    {
+      "cutoff": "2017-10-31",
+      "months": 12,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 63,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 12,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 63,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 12,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 12,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 12,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 12,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 12,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 117,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 12,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 117,
+      "scores_changed": 6,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 12,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 65,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 12,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 65,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 24,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 63,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 24,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 63,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 24,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 12,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 24,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 12,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 24,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 117,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 24,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 117,
+      "scores_changed": 6,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 24,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 65,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 24,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 65,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 36,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 63,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 36,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 63,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 36,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 12,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 36,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 12,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 36,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 117,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 36,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 117,
+      "scores_changed": 6,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 36,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 65,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "months": 36,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 65,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 12,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 45,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 12,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 45,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 12,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 5,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 12,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 5,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 12,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 36,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 12,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 36,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 12,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 55,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 12,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 55,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 24,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 45,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 24,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 45,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 24,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 5,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 24,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 5,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 24,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 36,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 24,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 36,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 24,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 55,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 24,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 55,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 36,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 45,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 36,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 45,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 36,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 5,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 36,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 5,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 36,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 36,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 36,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 36,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 36,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 55,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "months": 36,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 55,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 12,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 44,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 12,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 44,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 12,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 32,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 12,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 32,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 12,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 55,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 12,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 55,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 24,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 44,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 24,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 44,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 24,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 32,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 24,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 32,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 24,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 55,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 24,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 55,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 36,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 44,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 36,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 44,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 36,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 32,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 36,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 32,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 36,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 55,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "months": 36,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 55,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 12,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 42,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 12,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 42,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 12,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 25,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 12,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 25,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 12,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 54,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 12,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 54,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 24,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 42,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 24,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 42,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 24,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 25,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 24,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 25,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 24,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 54,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 24,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 54,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 36,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 42,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 36,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 42,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 36,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 25,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 36,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 25,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 36,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 54,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "months": 36,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 54,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 12,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 40,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 12,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 40,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 12,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 18,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 12,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 18,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 12,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 52,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 12,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 52,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 24,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 40,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 24,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 40,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 24,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 18,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 24,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 18,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 24,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 52,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 24,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 52,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 36,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 40,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 36,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 40,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 36,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 18,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 36,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 18,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 36,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 52,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "months": 36,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 52,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 12,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 48,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 12,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 48,
+      "scores_changed": 4,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 12,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 31,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 12,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 31,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 12,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 57,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 12,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 57,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 24,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 48,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 24,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 48,
+      "scores_changed": 4,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 24,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 31,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 24,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 31,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 24,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 57,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 24,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 57,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 36,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 48,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 36,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 48,
+      "scores_changed": 4,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 36,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 31,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 36,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 31,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 36,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 57,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "months": 36,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 57,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 12,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 47,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 12,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 47,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 12,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 37,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 12,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 37,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 12,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 56,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 12,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 56,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 24,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 47,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 24,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 47,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 24,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 37,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 24,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 37,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 24,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 56,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 24,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 56,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 36,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 47,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 36,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 47,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 36,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 37,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 36,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 37,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 36,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 56,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "months": 36,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 56,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 12,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 49,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 12,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 49,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 12,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 47,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 12,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 47,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 12,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 58,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 12,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 58,
+      "scores_changed": 4,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 24,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 49,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 24,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 49,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 24,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 47,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 24,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 47,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 24,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 58,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 24,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 58,
+      "scores_changed": 4,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 36,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 49,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 36,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 49,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 36,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 47,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 36,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 47,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 36,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 58,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "months": 36,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 58,
+      "scores_changed": 4,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 12,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 61,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 12,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 61,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 12,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 12,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 12,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 12,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 12,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 106,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 12,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 106,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 12,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 65,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 12,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 65,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 24,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 61,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 24,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 61,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 24,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 12,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 24,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 12,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 24,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 106,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 24,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 106,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 24,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 65,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 24,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 65,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 36,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 61,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 36,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 61,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 36,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 12,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 36,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 12,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 36,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 106,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 36,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 106,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 36,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 65,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "months": 36,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 65,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 12,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 62,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 12,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 62,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 12,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 16,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 12,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 16,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 12,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 126,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 12,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 126,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 12,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 67,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 12,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 67,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 24,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 62,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 24,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 62,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 24,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 16,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 24,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 16,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 24,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 126,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 24,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 126,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 24,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 67,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 24,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 67,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 36,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 62,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 36,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 62,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 36,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 16,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 36,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 16,
+      "scores_changed": 2,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 36,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 126,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 36,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 126,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 36,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 67,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "months": 36,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 67,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 12,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 71,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 12,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 71,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 12,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 22,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 12,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 22,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 12,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 167,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 12,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 167,
+      "scores_changed": 4,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 12,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 72,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 12,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 72,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 24,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 71,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 24,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 71,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 24,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 22,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 24,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 22,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 24,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 167,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 24,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 167,
+      "scores_changed": 4,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 24,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 72,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 24,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 72,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 36,
+      "level": "municipality",
+      "variant": "clip_5_95",
+      "peers": 71,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 36,
+      "level": "municipality",
+      "variant": "pool_100_parcels",
+      "peers": 71,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 36,
+      "level": "neighborhood",
+      "variant": "clip_5_95",
+      "peers": 22,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 36,
+      "level": "neighborhood",
+      "variant": "pool_100_parcels",
+      "peers": 22,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 36,
+      "level": "tract",
+      "variant": "clip_5_95",
+      "peers": 167,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 36,
+      "level": "tract",
+      "variant": "pool_100_parcels",
+      "peers": 167,
+      "scores_changed": 4,
+      "max_change": 1.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 36,
+      "level": "zcta",
+      "variant": "clip_5_95",
+      "peers": 72,
+      "scores_changed": 0,
+      "max_change": 0.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "months": 36,
+      "level": "zcta",
+      "variant": "pool_100_parcels",
+      "peers": 72,
+      "scores_changed": 0,
+      "max_change": 0.0
+    }
+  ],
+  "paired": [
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 12,
+      "model": "composite",
+      "peers": 42,
+      "spearman": -0.001221432371068167,
+      "score_volatility": 2.261904761904762,
+      "subsequent_turnover_spearman": 0.5687884449096343,
+      "subsequent_volume_spearman": 0.25617235894639606
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 12,
+      "model": "equal_weights",
+      "peers": 42,
+      "spearman": -0.347784338057111,
+      "score_volatility": 2.357142857142857,
+      "subsequent_turnover_spearman": 0.414203297540303,
+      "subsequent_volume_spearman": 0.26391900129984686
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 12,
+      "model": "turnover",
+      "peers": 45,
+      "spearman": 0.7217489940281344,
+      "score_volatility": 1.488888888888889,
+      "subsequent_turnover_spearman": 0.7318858838477581,
+      "subsequent_volume_spearman": 0.19436762834583482
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 24,
+      "model": "composite",
+      "peers": 62,
+      "spearman": 0.4343375284778336,
+      "score_volatility": 1.3870967741935485,
+      "subsequent_turnover_spearman": 0.38679711138067446,
+      "subsequent_volume_spearman": 0.23876398471495708
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 24,
+      "model": "equal_weights",
+      "peers": 62,
+      "spearman": 0.3953206781609352,
+      "score_volatility": 1.2258064516129032,
+      "subsequent_turnover_spearman": 0.17553914389507447,
+      "subsequent_volume_spearman": 0.23266969097974843
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 24,
+      "model": "turnover",
+      "peers": 45,
+      "spearman": 0.7217489940281338,
+      "score_volatility": 1.488888888888889,
+      "subsequent_turnover_spearman": 0.7318858838477582,
+      "subsequent_volume_spearman": 0.2125220329412999
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 36,
+      "model": "turnover",
+      "peers": 45,
+      "spearman": 0.721748994028134,
+      "score_volatility": 1.488888888888889,
+      "subsequent_turnover_spearman": 0.7318858838477584,
+      "subsequent_volume_spearman": 0.20476303548270958
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 12,
+      "model": "composite",
+      "peers": 5,
+      "spearman": 0.39473684210526316,
+      "score_volatility": 1.2,
+      "subsequent_turnover_spearman": 0.41039134083406165,
+      "subsequent_volume_spearman": 0.20519567041703082
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 12,
+      "model": "equal_weights",
+      "peers": 5,
+      "spearman": 0.21629522817435007,
+      "score_volatility": 1.2,
+      "subsequent_turnover_spearman": 0.5797509043642028,
+      "subsequent_volume_spearman": 0.5797509043642028
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 12,
+      "model": "turnover",
+      "peers": 5,
+      "spearman": 0.3590924232298039,
+      "score_volatility": 3.6,
+      "subsequent_turnover_spearman": 0.29999999999999993,
+      "subsequent_volume_spearman": 0.10000000000000002
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 24,
+      "model": "composite",
+      "peers": 10,
+      "spearman": 0.4349751191708486,
+      "score_volatility": 1.6,
+      "subsequent_turnover_spearman": 0.37043389328831805,
+      "subsequent_volume_spearman": 0.6606071096975005
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 24,
+      "model": "equal_weights",
+      "peers": 10,
+      "spearman": 0.3470447658223007,
+      "score_volatility": 1.2,
+      "subsequent_turnover_spearman": 0.47840854361854646,
+      "subsequent_volume_spearman": 0.4535561517422584
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 24,
+      "model": "turnover",
+      "peers": 5,
+      "spearman": 0.3590924232298039,
+      "score_volatility": 3.6,
+      "subsequent_turnover_spearman": 0.29999999999999993,
+      "subsequent_volume_spearman": 0.4999999999999999
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 36,
+      "model": "turnover",
+      "peers": 5,
+      "spearman": 0.3590924232298039,
+      "score_volatility": 3.6,
+      "subsequent_turnover_spearman": 0.29999999999999993,
+      "subsequent_volume_spearman": 0.5642880936468347
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 12,
+      "model": "composite",
+      "peers": 24,
+      "spearman": 0.13460343923021817,
+      "score_volatility": 1.875,
+      "subsequent_turnover_spearman": 0.32586384557893117,
+      "subsequent_volume_spearman": 0.12182958302175034
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 12,
+      "model": "equal_weights",
+      "peers": 24,
+      "spearman": -0.17682834308744985,
+      "score_volatility": 1.7916666666666667,
+      "subsequent_turnover_spearman": 0.2530599065604597,
+      "subsequent_volume_spearman": 0.11484352185459215
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 12,
+      "model": "turnover",
+      "peers": 35,
+      "spearman": 0.5060325447171665,
+      "score_volatility": 2.3142857142857145,
+      "subsequent_turnover_spearman": 0.5073953189642697,
+      "subsequent_volume_spearman": 0.12431366813604118
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 24,
+      "model": "composite",
+      "peers": 107,
+      "spearman": 0.4751803696130392,
+      "score_volatility": 1.2897196261682242,
+      "subsequent_turnover_spearman": 0.38119591446512746,
+      "subsequent_volume_spearman": 0.5850153524307643
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 24,
+      "model": "equal_weights",
+      "peers": 107,
+      "spearman": 0.44160697375055663,
+      "score_volatility": 1.1401869158878504,
+      "subsequent_turnover_spearman": 0.20390275760866922,
+      "subsequent_volume_spearman": 0.46310435783635356
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 24,
+      "model": "turnover",
+      "peers": 35,
+      "spearman": 0.5060325447171663,
+      "score_volatility": 2.3142857142857145,
+      "subsequent_turnover_spearman": 0.5073953189642695,
+      "subsequent_volume_spearman": 0.22348431239489844
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 36,
+      "model": "turnover",
+      "peers": 35,
+      "spearman": 0.5060325447171664,
+      "score_volatility": 2.3142857142857145,
+      "subsequent_turnover_spearman": 0.5073953189642698,
+      "subsequent_volume_spearman": 0.11776016080110793
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 12,
+      "model": "composite",
+      "peers": 53,
+      "spearman": 0.19048236933632093,
+      "score_volatility": 1.7924528301886793,
+      "subsequent_turnover_spearman": 0.6316829428612943,
+      "subsequent_volume_spearman": 0.4632151702702405
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 12,
+      "model": "equal_weights",
+      "peers": 53,
+      "spearman": -0.2351671407003239,
+      "score_volatility": 1.8113207547169812,
+      "subsequent_turnover_spearman": 0.4398739904029403,
+      "subsequent_volume_spearman": 0.3149976813074472
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 12,
+      "model": "turnover",
+      "peers": 55,
+      "spearman": 0.7987166869167387,
+      "score_volatility": 1.3636363636363635,
+      "subsequent_turnover_spearman": 0.8162160694935776,
+      "subsequent_volume_spearman": 0.5902130540060153
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 24,
+      "model": "composite",
+      "peers": 65,
+      "spearman": 0.7231341851777531,
+      "score_volatility": 1.0,
+      "subsequent_turnover_spearman": 0.6560643943651859,
+      "subsequent_volume_spearman": 0.5523611619425569
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 24,
+      "model": "equal_weights",
+      "peers": 65,
+      "spearman": 0.4464916160658908,
+      "score_volatility": 1.123076923076923,
+      "subsequent_turnover_spearman": 0.4803549569544986,
+      "subsequent_volume_spearman": 0.40701620848953324
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 24,
+      "model": "turnover",
+      "peers": 55,
+      "spearman": 0.7987166869167385,
+      "score_volatility": 1.3636363636363635,
+      "subsequent_turnover_spearman": 0.8162160694935775,
+      "subsequent_volume_spearman": 0.6011347653320172
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 36,
+      "model": "turnover",
+      "peers": 55,
+      "spearman": 0.7987166869167385,
+      "score_volatility": 1.3636363636363635,
+      "subsequent_turnover_spearman": 0.8162160694935777,
+      "subsequent_volume_spearman": 0.5857364272703705
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 12,
+      "model": "composite",
+      "peers": 39,
+      "spearman": -0.17130659047758512,
+      "score_volatility": 2.3076923076923075,
+      "subsequent_turnover_spearman": 0.43280877191895545,
+      "subsequent_volume_spearman": -0.0795171554033811
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 12,
+      "model": "equal_weights",
+      "peers": 39,
+      "spearman": -0.5098883918087173,
+      "score_volatility": 2.5128205128205128,
+      "subsequent_turnover_spearman": 0.27749103122767543,
+      "subsequent_volume_spearman": -0.12855514374067362
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 12,
+      "model": "turnover",
+      "peers": 40,
+      "spearman": 0.7120307375027152,
+      "score_volatility": 1.55,
+      "subsequent_turnover_spearman": 0.7366717050205498,
+      "subsequent_volume_spearman": 0.1489387295442465
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 24,
+      "model": "composite",
+      "peers": 65,
+      "spearman": 0.432062832025615,
+      "score_volatility": 1.3384615384615384,
+      "subsequent_turnover_spearman": 0.47758384739095344,
+      "subsequent_volume_spearman": 0.22338937402127454
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 24,
+      "model": "equal_weights",
+      "peers": 65,
+      "spearman": 0.44446963024252356,
+      "score_volatility": 1.1846153846153846,
+      "subsequent_turnover_spearman": 0.24849814627058733,
+      "subsequent_volume_spearman": 0.1578689227907947
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 24,
+      "model": "turnover",
+      "peers": 40,
+      "spearman": 0.712030737502715,
+      "score_volatility": 1.55,
+      "subsequent_turnover_spearman": 0.7366717050205498,
+      "subsequent_volume_spearman": 0.18748684199310278
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 36,
+      "model": "composite",
+      "peers": 12,
+      "spearman": 0.4360089580184155,
+      "score_volatility": 1.5,
+      "subsequent_turnover_spearman": 0.38866713959604066,
+      "subsequent_volume_spearman": -4.516710954860663e-17
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 36,
+      "model": "equal_weights",
+      "peers": 12,
+      "spearman": 0.4541558467595037,
+      "score_volatility": 1.4166666666666667,
+      "subsequent_turnover_spearman": 0.2264946913130084,
+      "subsequent_volume_spearman": -0.19726956985326538
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 36,
+      "model": "turnover",
+      "peers": 40,
+      "spearman": 0.712030737502715,
+      "score_volatility": 1.55,
+      "subsequent_turnover_spearman": 0.7366717050205497,
+      "subsequent_volume_spearman": 0.17116921304107685
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "neighborhood",
+      "months": 24,
+      "model": "composite",
+      "peers": 11,
+      "spearman": 0.21739597435790917,
+      "score_volatility": 1.3636363636363635,
+      "subsequent_turnover_spearman": 0.6995306946035142,
+      "subsequent_volume_spearman": 0.6403617262269982
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "neighborhood",
+      "months": 24,
+      "model": "equal_weights",
+      "peers": 11,
+      "spearman": -0.5075647261379698,
+      "score_volatility": 1.3636363636363635,
+      "subsequent_turnover_spearman": 0.7063224140220166,
+      "subsequent_volume_spearman": 0.4082414703552672
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 12,
+      "model": "composite",
+      "peers": 18,
+      "spearman": -0.06332547677080536,
+      "score_volatility": 2.0,
+      "subsequent_turnover_spearman": 0.15765183417506243,
+      "subsequent_volume_spearman": -0.004934263918483947
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 12,
+      "model": "equal_weights",
+      "peers": 18,
+      "spearman": -0.10174461594455997,
+      "score_volatility": 1.6111111111111112,
+      "subsequent_turnover_spearman": -0.2701707379720863,
+      "subsequent_volume_spearman": 0.0928056380206786
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 12,
+      "model": "turnover",
+      "peers": 18,
+      "spearman": 0.2268255842466824,
+      "score_volatility": 3.0,
+      "subsequent_turnover_spearman": 0.25803330481388,
+      "subsequent_volume_spearman": -0.0363260174565686
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 24,
+      "model": "composite",
+      "peers": 126,
+      "spearman": 0.34390284628459117,
+      "score_volatility": 1.4047619047619047,
+      "subsequent_turnover_spearman": 0.3129437539487852,
+      "subsequent_volume_spearman": 0.39944719876678786
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 24,
+      "model": "equal_weights",
+      "peers": 126,
+      "spearman": 0.33720138549663464,
+      "score_volatility": 1.2222222222222223,
+      "subsequent_turnover_spearman": 0.17683875961555245,
+      "subsequent_volume_spearman": 0.33198270841752947
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 24,
+      "model": "turnover",
+      "peers": 18,
+      "spearman": 0.22682558424668242,
+      "score_volatility": 3.0,
+      "subsequent_turnover_spearman": 0.25803330481388004,
+      "subsequent_volume_spearman": -0.014522891902226812
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 36,
+      "model": "turnover",
+      "peers": 18,
+      "spearman": 0.22682558424668245,
+      "score_volatility": 3.0,
+      "subsequent_turnover_spearman": 0.25803330481388004,
+      "subsequent_volume_spearman": -0.0741704836435156
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 12,
+      "model": "composite",
+      "peers": 52,
+      "spearman": -0.016010705837702262,
+      "score_volatility": 2.1923076923076925,
+      "subsequent_turnover_spearman": 0.6190820911887445,
+      "subsequent_volume_spearman": 0.26565487377835273
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 12,
+      "model": "equal_weights",
+      "peers": 52,
+      "spearman": -0.43774119200116024,
+      "score_volatility": 2.173076923076923,
+      "subsequent_turnover_spearman": 0.449632792290358,
+      "subsequent_volume_spearman": 0.1419092448374992
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 12,
+      "model": "turnover",
+      "peers": 52,
+      "spearman": 0.7059892169665851,
+      "score_volatility": 1.7692307692307692,
+      "subsequent_turnover_spearman": 0.7182104470829056,
+      "subsequent_volume_spearman": 0.4060884364099952
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 24,
+      "model": "composite",
+      "peers": 65,
+      "spearman": 0.46538868003659734,
+      "score_volatility": 1.2615384615384615,
+      "subsequent_turnover_spearman": 0.5833502153670435,
+      "subsequent_volume_spearman": 0.4780962438304437
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 24,
+      "model": "equal_weights",
+      "peers": 65,
+      "spearman": 0.3670827717204744,
+      "score_volatility": 1.2461538461538462,
+      "subsequent_turnover_spearman": 0.41422160179351,
+      "subsequent_volume_spearman": 0.4173719193968069
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 24,
+      "model": "turnover",
+      "peers": 52,
+      "spearman": 0.705989216966585,
+      "score_volatility": 1.7692307692307692,
+      "subsequent_turnover_spearman": 0.7182104470829053,
+      "subsequent_volume_spearman": 0.4559002351075127
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 36,
+      "model": "composite",
+      "peers": 17,
+      "spearman": 0.518241174872356,
+      "score_volatility": 1.7647058823529411,
+      "subsequent_turnover_spearman": 0.6270526272149449,
+      "subsequent_volume_spearman": 0.6559570770617766
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 36,
+      "model": "equal_weights",
+      "peers": 17,
+      "spearman": 0.3271684237813638,
+      "score_volatility": 1.7058823529411764,
+      "subsequent_turnover_spearman": 0.48294581217239746,
+      "subsequent_volume_spearman": 0.5336835052828329
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 36,
+      "model": "turnover",
+      "peers": 52,
+      "spearman": 0.7059892169665848,
+      "score_volatility": 1.7692307692307692,
+      "subsequent_turnover_spearman": 0.7182104470829049,
+      "subsequent_volume_spearman": 0.4566081547272447
+    }
+  ],
+  "coverage": [
+    {
+      "cutoff": "2016-10-31",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-10-31",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-11-30",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2016-12-31",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-01-31",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-02-28",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-03-31",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-04-30",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-05-31",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 63,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 63,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 63,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 12,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 12,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 12,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 117,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 117,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 117,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 65,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 65,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2017-10-31",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 65,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 45,
+      "composite_scores": 42,
+      "composite_at_30": 29,
+      "composite_at_50": 20
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 45,
+      "composite_scores": 62,
+      "composite_at_30": 51,
+      "composite_at_50": 31
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 45,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 5,
+      "composite_scores": 5,
+      "composite_at_30": 1,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 5,
+      "composite_scores": 10,
+      "composite_at_30": 7,
+      "composite_at_50": 2
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 5,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 36,
+      "composite_scores": 25,
+      "composite_at_30": 7,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 36,
+      "composite_scores": 108,
+      "composite_at_30": 44,
+      "composite_at_50": 5
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 36,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 55,
+      "composite_scores": 53,
+      "composite_at_30": 38,
+      "composite_at_50": 22
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 55,
+      "composite_scores": 65,
+      "composite_at_30": 58,
+      "composite_at_50": 46
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 55,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 44,
+      "composite_scores": 41,
+      "composite_at_30": 28,
+      "composite_at_50": 16
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 44,
+      "composite_scores": 63,
+      "composite_at_30": 53,
+      "composite_at_50": 34
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 44,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 10,
+      "composite_at_30": 8,
+      "composite_at_50": 3
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 32,
+      "composite_scores": 22,
+      "composite_at_30": 5,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 32,
+      "composite_scores": 116,
+      "composite_at_30": 51,
+      "composite_at_50": 6
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 32,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 55,
+      "composite_scores": 53,
+      "composite_at_30": 37,
+      "composite_at_50": 22
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 55,
+      "composite_scores": 66,
+      "composite_at_30": 58,
+      "composite_at_50": 47
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 55,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 42,
+      "composite_scores": 40,
+      "composite_at_30": 25,
+      "composite_at_50": 15
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 42,
+      "composite_scores": 64,
+      "composite_at_30": 55,
+      "composite_at_50": 33
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 42,
+      "composite_scores": 9,
+      "composite_at_30": 1,
+      "composite_at_50": 1
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 10,
+      "composite_at_30": 8,
+      "composite_at_50": 3
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 25,
+      "composite_scores": 20,
+      "composite_at_30": 4,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 25,
+      "composite_scores": 126,
+      "composite_at_30": 55,
+      "composite_at_50": 8
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 25,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 54,
+      "composite_scores": 53,
+      "composite_at_30": 35,
+      "composite_at_50": 20
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 54,
+      "composite_scores": 66,
+      "composite_at_30": 59,
+      "composite_at_50": 48
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 54,
+      "composite_scores": 13,
+      "composite_at_30": 3,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 40,
+      "composite_scores": 39,
+      "composite_at_30": 25,
+      "composite_at_50": 15
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 40,
+      "composite_scores": 65,
+      "composite_at_30": 56,
+      "composite_at_50": 34
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 40,
+      "composite_scores": 12,
+      "composite_at_30": 3,
+      "composite_at_50": 1
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 11,
+      "composite_at_30": 8,
+      "composite_at_50": 3
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 18,
+      "composite_scores": 18,
+      "composite_at_30": 3,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 18,
+      "composite_scores": 126,
+      "composite_at_30": 58,
+      "composite_at_50": 8
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 18,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 52,
+      "composite_scores": 52,
+      "composite_at_30": 34,
+      "composite_at_50": 19
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 52,
+      "composite_scores": 65,
+      "composite_at_30": 60,
+      "composite_at_50": 49
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 52,
+      "composite_scores": 17,
+      "composite_at_30": 4,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 48,
+      "composite_scores": 46,
+      "composite_at_30": 28,
+      "composite_at_50": 17
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 48,
+      "composite_scores": 66,
+      "composite_at_30": 56,
+      "composite_at_50": 41
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 48,
+      "composite_scores": 25,
+      "composite_at_30": 13,
+      "composite_at_50": 3
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 11,
+      "composite_at_30": 8,
+      "composite_at_50": 4
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 31,
+      "composite_scores": 25,
+      "composite_at_30": 6,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 31,
+      "composite_scores": 135,
+      "composite_at_30": 71,
+      "composite_at_50": 10
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 31,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 57,
+      "composite_scores": 56,
+      "composite_at_30": 42,
+      "composite_at_50": 19
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 57,
+      "composite_scores": 67,
+      "composite_at_30": 60,
+      "composite_at_50": 50
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 57,
+      "composite_scores": 36,
+      "composite_at_30": 20,
+      "composite_at_50": 3
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 47,
+      "composite_scores": 45,
+      "composite_at_30": 28,
+      "composite_at_50": 18
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 47,
+      "composite_scores": 66,
+      "composite_at_30": 57,
+      "composite_at_50": 39
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 47,
+      "composite_scores": 29,
+      "composite_at_30": 17,
+      "composite_at_50": 9
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 13,
+      "composite_at_30": 8,
+      "composite_at_50": 4
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 37,
+      "composite_scores": 30,
+      "composite_at_30": 7,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 37,
+      "composite_scores": 145,
+      "composite_at_30": 78,
+      "composite_at_50": 12
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 37,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 56,
+      "composite_scores": 54,
+      "composite_at_30": 44,
+      "composite_at_50": 20
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 56,
+      "composite_scores": 67,
+      "composite_at_30": 62,
+      "composite_at_50": 50
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 56,
+      "composite_scores": 43,
+      "composite_at_30": 29,
+      "composite_at_50": 11
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 49,
+      "composite_scores": 47,
+      "composite_at_30": 28,
+      "composite_at_50": 20
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 49,
+      "composite_scores": 68,
+      "composite_at_30": 58,
+      "composite_at_50": 44
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 49,
+      "composite_scores": 39,
+      "composite_at_30": 28,
+      "composite_at_50": 11
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 13,
+      "composite_at_30": 8,
+      "composite_at_50": 4
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 6,
+      "composite_at_30": 3,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 47,
+      "composite_scores": 37,
+      "composite_at_30": 8,
+      "composite_at_50": 1
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 47,
+      "composite_scores": 148,
+      "composite_at_30": 83,
+      "composite_at_50": 15
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 47,
+      "composite_scores": 14,
+      "composite_at_30": 1,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 58,
+      "composite_scores": 55,
+      "composite_at_30": 44,
+      "composite_at_50": 24
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 58,
+      "composite_scores": 68,
+      "composite_at_30": 62,
+      "composite_at_50": 51
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 58,
+      "composite_scores": 51,
+      "composite_at_30": 41,
+      "composite_at_50": 19
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 61,
+      "composite_scores": 47,
+      "composite_at_30": 34,
+      "composite_at_50": 21
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 61,
+      "composite_scores": 74,
+      "composite_at_30": 59,
+      "composite_at_50": 46
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 61,
+      "composite_scores": 61,
+      "composite_at_30": 47,
+      "composite_at_50": 29
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 12,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 12,
+      "composite_scores": 22,
+      "composite_at_30": 10,
+      "composite_at_50": 4
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 12,
+      "composite_scores": 13,
+      "composite_at_30": 8,
+      "composite_at_50": 2
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 106,
+      "composite_scores": 38,
+      "composite_at_30": 8,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 106,
+      "composite_scores": 171,
+      "composite_at_30": 107,
+      "composite_at_50": 30
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 106,
+      "composite_scores": 101,
+      "composite_at_30": 31,
+      "composite_at_50": 3
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 65,
+      "composite_scores": 57,
+      "composite_at_30": 46,
+      "composite_at_50": 24
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 65,
+      "composite_scores": 72,
+      "composite_at_30": 64,
+      "composite_at_50": 55
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 65,
+      "composite_scores": 65,
+      "composite_at_30": 54,
+      "composite_at_50": 45
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 62,
+      "composite_scores": 44,
+      "composite_at_30": 31,
+      "composite_at_50": 20
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 62,
+      "composite_scores": 76,
+      "composite_at_30": 60,
+      "composite_at_50": 49
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 62,
+      "composite_scores": 64,
+      "composite_at_30": 51,
+      "composite_at_50": 31
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 16,
+      "composite_scores": 5,
+      "composite_at_30": 1,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 16,
+      "composite_scores": 22,
+      "composite_at_30": 10,
+      "composite_at_50": 5
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 16,
+      "composite_scores": 13,
+      "composite_at_30": 8,
+      "composite_at_50": 2
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 126,
+      "composite_scores": 33,
+      "composite_at_30": 6,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 126,
+      "composite_scores": 174,
+      "composite_at_30": 111,
+      "composite_at_50": 36
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 126,
+      "composite_scores": 114,
+      "composite_at_30": 47,
+      "composite_at_50": 6
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 67,
+      "composite_scores": 54,
+      "composite_at_30": 39,
+      "composite_at_50": 23
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 67,
+      "composite_scores": 73,
+      "composite_at_30": 65,
+      "composite_at_50": 56
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 67,
+      "composite_scores": 65,
+      "composite_at_30": 58,
+      "composite_at_50": 46
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 71,
+      "composite_scores": 39,
+      "composite_at_30": 26,
+      "composite_at_50": 15
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 71,
+      "composite_scores": 78,
+      "composite_at_30": 64,
+      "composite_at_50": 51
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 71,
+      "composite_scores": 66,
+      "composite_at_30": 57,
+      "composite_at_50": 36
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 22,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 22,
+      "composite_scores": 24,
+      "composite_at_30": 11,
+      "composite_at_50": 6
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 22,
+      "composite_scores": 16,
+      "composite_at_30": 9,
+      "composite_at_50": 3
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 167,
+      "composite_scores": 18,
+      "composite_at_30": 3,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 167,
+      "composite_scores": 190,
+      "composite_at_30": 125,
+      "composite_at_50": 44
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 167,
+      "composite_scores": 138,
+      "composite_at_30": 70,
+      "composite_at_50": 10
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 72,
+      "composite_scores": 52,
+      "composite_at_30": 35,
+      "composite_at_50": 19
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 72,
+      "composite_scores": 74,
+      "composite_at_30": 66,
+      "composite_at_50": 57
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 72,
+      "composite_scores": 68,
+      "composite_at_30": 62,
+      "composite_at_50": 51
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "county",
+      "months": 12,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "county",
+      "months": 24,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "county",
+      "months": 36,
+      "areas": 1,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "municipality",
+      "months": 12,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "municipality",
+      "months": 24,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "municipality",
+      "months": 36,
+      "areas": 130,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "neighborhood",
+      "months": 12,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "neighborhood",
+      "months": 24,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "neighborhood",
+      "months": 36,
+      "areas": 90,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "tract",
+      "months": 12,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "tract",
+      "months": 24,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "tract",
+      "months": 36,
+      "areas": 394,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "zcta",
+      "months": 12,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "zcta",
+      "months": 24,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    },
+    {
+      "cutoff": "2026-09-30",
+      "level": "zcta",
+      "months": 36,
+      "areas": 118,
+      "turnover_scores": 0,
+      "composite_scores": 0,
+      "composite_at_30": 0,
+      "composite_at_50": 0
+    }
+  ],
+  "components": [
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 12,
+      "min_volume": -66.15384615384615,
+      "max_volume": 51.72413793103448,
+      "max_price": 29.55974842767296,
+      "max_ppsf": 25.960297769913907,
+      "min_consistency": 0.9397874852420308,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 24,
+      "min_volume": -35.802469135802475,
+      "max_volume": 132.14285714285717,
+      "max_price": 45.723684210526315,
+      "max_ppsf": 46.5657692098566,
+      "min_consistency": 0.9672451909638401,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 12,
+      "min_volume": -48.33333333333333,
+      "max_volume": 0.0,
+      "max_price": 55.757575757575765,
+      "max_ppsf": 46.256561930028184,
+      "min_consistency": 0.9875598086124403,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 24,
+      "min_volume": -37.83783783783784,
+      "max_volume": 41.37931034482758,
+      "max_price": 20.52023121387283,
+      "max_ppsf": 19.91482005887577,
+      "min_consistency": 0.9765886287625418,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 12,
+      "min_volume": -52.38095238095239,
+      "max_volume": 12.5,
+      "max_price": 33.14447592067988,
+      "max_ppsf": 18.61735692159685,
+      "min_consistency": 0.9565217391304348,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 24,
+      "min_volume": -37.735849056603776,
+      "max_volume": 136.36363636363637,
+      "max_price": 46.53465346534653,
+      "max_ppsf": 24.24016155090596,
+      "min_consistency": 0.9547614856539341,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 12,
+      "min_volume": -63.54166666666667,
+      "max_volume": 37.5,
+      "max_price": 59.54415954415955,
+      "max_ppsf": 47.55938614344345,
+      "min_consistency": 0.9129186602870814,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 24,
+      "min_volume": -17.24137931034483,
+      "max_volume": 90.3225806451613,
+      "max_price": 87.1875,
+      "max_ppsf": 63.46509076782962,
+      "min_consistency": 0.9777983348751156,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "municipality",
+      "months": 12,
+      "min_volume": -65.29680365296804,
+      "max_volume": 39.99999999999999,
+      "max_price": 34.0,
+      "max_ppsf": 40.948037589828616,
+      "min_consistency": 0.9683794466403162,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "municipality",
+      "months": 24,
+      "min_volume": -33.333333333333336,
+      "max_volume": 104.99999999999999,
+      "max_price": 45.9016393442623,
+      "max_ppsf": 68.80279211013493,
+      "min_consistency": 0.9652016097214551,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "neighborhood",
+      "months": 24,
+      "min_volume": -46.15384615384615,
+      "max_volume": 36.66666666666667,
+      "max_price": 24.0,
+      "max_ppsf": 19.25242844941153,
+      "min_consistency": 0.9730681218095406,
+      "max_consistency": 0.9989648033126294
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "tract",
+      "months": 12,
+      "min_volume": -55.55555555555556,
+      "max_volume": 21.739130434782616,
+      "max_price": 48.338472079479274,
+      "max_ppsf": 13.405599346613496,
+      "min_consistency": 0.961038961038961,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "tract",
+      "months": 24,
+      "min_volume": -35.84905660377359,
+      "max_volume": 135.0,
+      "max_price": 68.04123711340206,
+      "max_ppsf": 24.24016155090596,
+      "min_consistency": 0.9440993788819876,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "zcta",
+      "months": 12,
+      "min_volume": -65.26315789473685,
+      "max_volume": 28.000000000000004,
+      "max_price": 61.76470588235294,
+      "max_ppsf": 40.047495497423256,
+      "min_consistency": 0.9298701298701298,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "zcta",
+      "months": 24,
+      "min_volume": -26.66666666666667,
+      "max_volume": 75.0,
+      "max_price": 80.0,
+      "max_ppsf": 66.17172806173481,
+      "min_consistency": 0.9781324888736734,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "municipality",
+      "months": 12,
+      "min_volume": -66.02870813397129,
+      "max_volume": 16.666666666666675,
+      "max_price": 37.5,
+      "max_ppsf": 37.68138140897999,
+      "min_consistency": 0.9673085535154501,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "municipality",
+      "months": 24,
+      "min_volume": -44.827586206896555,
+      "max_volume": 104.8780487804878,
+      "max_price": 48.055555555555564,
+      "max_ppsf": 68.80279211013493,
+      "min_consistency": 0.9665903890160182,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "municipality",
+      "months": 36,
+      "min_volume": 627.2727272727273,
+      "max_volume": 2271.4285714285716,
+      "max_price": 15.331807780320371,
+      "max_ppsf": 6.850684059580869,
+      "min_consistency": 0.9864106728341,
+      "max_consistency": 0.9960646900269542
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "neighborhood",
+      "months": 24,
+      "min_volume": -23.404255319148938,
+      "max_volume": 27.906976744186053,
+      "max_price": 22.70833333333333,
+      "max_ppsf": 33.67128364171572,
+      "min_consistency": 0.9785790031813361,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "tract",
+      "months": 12,
+      "min_volume": -54.71698113207547,
+      "max_volume": 8.000000000000007,
+      "max_price": 41.5929203539823,
+      "max_ppsf": 18.058126795840266,
+      "min_consistency": 0.95311004784689,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "tract",
+      "months": 24,
+      "min_volume": -44.64285714285714,
+      "max_volume": 125.0,
+      "max_price": 71.64948453608247,
+      "max_ppsf": 20.306116185006584,
+      "min_consistency": 0.9440993788819876,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "zcta",
+      "months": 12,
+      "min_volume": -68.4782608695652,
+      "max_volume": 15.384615384615374,
+      "max_price": 50.0,
+      "max_ppsf": 35.15116188308319,
+      "min_consistency": 0.9558441558441558,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "zcta",
+      "months": 24,
+      "min_volume": -34.375,
+      "max_volume": 68.0327868852459,
+      "max_price": 87.1875,
+      "max_ppsf": 68.47395710292147,
+      "min_consistency": 0.9743442328422566,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "zcta",
+      "months": 36,
+      "min_volume": 871.4285714285713,
+      "max_volume": 2190.0,
+      "max_price": 29.807692307692314,
+      "max_ppsf": 15.723171959816295,
+      "min_consistency": 0.9908680713664777,
+      "max_consistency": 0.9985963616215717
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 12,
+      "min_volume": -64.65517241379311,
+      "max_volume": 16.216216216216207,
+      "max_price": 37.0182555780933,
+      "max_ppsf": 25.374149659863953,
+      "min_consistency": 0.9673085535154501,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 24,
+      "min_volume": -42.52873563218391,
+      "max_volume": 107.31707317073172,
+      "max_price": 61.28440366972476,
+      "max_ppsf": 68.09204351177647,
+      "min_consistency": 0.9619190404797601,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 36,
+      "min_volume": 515.3846153846155,
+      "max_volume": 1876.0000000000002,
+      "max_price": 33.47226666666667,
+      "max_ppsf": 9.742759669899304,
+      "min_consistency": 0.9865736085644999,
+      "max_consistency": 0.9968647107965993
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "neighborhood",
+      "months": 24,
+      "min_volume": -28.57142857142857,
+      "max_volume": 22.222222222222232,
+      "max_price": 22.80453257790368,
+      "max_ppsf": 34.51542967586663,
+      "min_consistency": 0.9765886287625418,
+      "max_consistency": 0.9995423340961098
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 12,
+      "min_volume": -54.71698113207547,
+      "max_volume": 8.000000000000007,
+      "max_price": 66.33906633906635,
+      "max_ppsf": 20.710462235239536,
+      "min_consistency": 0.9541569541569541,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 24,
+      "min_volume": -42.85714285714286,
+      "max_volume": 108.0,
+      "max_price": 49.48453608247423,
+      "max_ppsf": 21.894831709937957,
+      "min_consistency": 0.9531338226990401,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 12,
+      "min_volume": -64.70588235294117,
+      "max_volume": 15.999999999999993,
+      "max_price": 50.0,
+      "max_ppsf": 33.424038195678804,
+      "min_consistency": 0.9595307917888563,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 24,
+      "min_volume": -32.52032520325203,
+      "max_volume": 62.857142857142854,
+      "max_price": 75.75757575757575,
+      "max_ppsf": 66.17172806173481,
+      "min_consistency": 0.9747613997879109,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 36,
+      "min_volume": 658.3333333333333,
+      "max_volume": 1900.0,
+      "max_price": 31.31067961165048,
+      "max_ppsf": 17.599030076223077,
+      "min_consistency": 0.9836092873188375,
+      "max_consistency": 0.9985156862534503
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "municipality",
+      "months": 12,
+      "min_volume": -62.903225806451616,
+      "max_volume": 39.99999999999999,
+      "max_price": 33.71428571428572,
+      "max_ppsf": 25.588600047698563,
+      "min_consistency": 0.8956937799043062,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "municipality",
+      "months": 24,
+      "min_volume": -45.263157894736835,
+      "max_volume": 97.77777777777779,
+      "max_price": 48.33333333333334,
+      "max_ppsf": 82.424087063923,
+      "min_consistency": 0.9656381486676017,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "municipality",
+      "months": 36,
+      "min_volume": 406.06060606060606,
+      "max_volume": 1283.3333333333335,
+      "max_price": 37.384056996908186,
+      "max_ppsf": 14.982192433819307,
+      "min_consistency": 0.979848947452997,
+      "max_consistency": 0.9982347676419966
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "neighborhood",
+      "months": 24,
+      "min_volume": -35.13513513513513,
+      "max_volume": 7.843137254901955,
+      "max_price": 28.342245989304814,
+      "max_ppsf": 34.67398795752313,
+      "min_consistency": 0.9609898608008248,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "tract",
+      "months": 12,
+      "min_volume": -46.93877551020408,
+      "max_volume": 33.33333333333333,
+      "max_price": 58.24137931034483,
+      "max_ppsf": 29.24847166889759,
+      "min_consistency": 0.9454545454545455,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "tract",
+      "months": 24,
+      "min_volume": -49.20634920634921,
+      "max_volume": 100.0,
+      "max_price": 63.829787234042556,
+      "max_ppsf": 29.982421967789442,
+      "min_consistency": 0.9610983981693363,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "zcta",
+      "months": 12,
+      "min_volume": -56.43564356435644,
+      "max_volume": 26.086956521739136,
+      "max_price": 68.75,
+      "max_ppsf": 60.66477001476274,
+      "min_consistency": 0.9473684210526316,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "zcta",
+      "months": 24,
+      "min_volume": -38.80597014925373,
+      "max_volume": 62.04379562043796,
+      "max_price": 69.21818256728997,
+      "max_ppsf": 65.17477512646595,
+      "min_consistency": 0.96,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "zcta",
+      "months": 36,
+      "min_volume": 316.6666666666667,
+      "max_volume": 1295.8333333333335,
+      "max_price": 71.57275021026072,
+      "max_ppsf": 63.32373180647546,
+      "min_consistency": 0.9839771469748051,
+      "max_consistency": 0.9994012243621252
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "municipality",
+      "months": 12,
+      "min_volume": -55.93220338983051,
+      "max_volume": 51.72413793103448,
+      "max_price": 50.616559013505565,
+      "max_ppsf": 28.61147263896411,
+      "min_consistency": 0.9445100354191264,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "municipality",
+      "months": 24,
+      "min_volume": -49.0,
+      "max_volume": 97.82608695652173,
+      "max_price": 48.33333333333334,
+      "max_ppsf": 82.424087063923,
+      "min_consistency": 0.9671809256661991,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "municipality",
+      "months": 36,
+      "min_volume": 336.84210526315786,
+      "max_volume": 1003.225806451613,
+      "max_price": 26.891734575087312,
+      "max_ppsf": 22.647621633851855,
+      "min_consistency": 0.9802305961754781,
+      "max_consistency": 0.998227498170583
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "neighborhood",
+      "months": 24,
+      "min_volume": -56.25,
+      "max_volume": 17.391304347826097,
+      "max_price": 37.816979051819175,
+      "max_ppsf": 46.93546609242865,
+      "min_consistency": 0.9703758290346352,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "tract",
+      "months": 12,
+      "min_volume": -43.90243902439024,
+      "max_volume": 30.000000000000004,
+      "max_price": 43.44827586206896,
+      "max_ppsf": 35.79223037815633,
+      "min_consistency": 0.9358851674641149,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "tract",
+      "months": 24,
+      "min_volume": -57.35294117647059,
+      "max_volume": 104.16666666666666,
+      "max_price": 54.255319148936174,
+      "max_ppsf": 46.93546609242865,
+      "min_consistency": 0.9549407114624505,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "zcta",
+      "months": 12,
+      "min_volume": -51.04166666666667,
+      "max_volume": 30.303030303030297,
+      "max_price": 77.30496453900709,
+      "max_ppsf": 73.44717120010704,
+      "min_consistency": 0.9370629370629372,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "zcta",
+      "months": 24,
+      "min_volume": -41.13475177304965,
+      "max_volume": 63.49206349206349,
+      "max_price": 63.888888888888886,
+      "max_ppsf": 59.416582997597956,
+      "min_consistency": 0.9664214046822741,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "zcta",
+      "months": 36,
+      "min_volume": 246.66666666666669,
+      "max_volume": 1006.4516129032259,
+      "max_price": 179.99999999999997,
+      "max_ppsf": 84.90778892617288,
+      "min_consistency": 0.9840342124019957,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "municipality",
+      "months": 12,
+      "min_volume": -51.72413793103448,
+      "max_volume": 95.65217391304348,
+      "max_price": 62.462462462462454,
+      "max_ppsf": 36.889467546507504,
+      "min_consistency": 0.9445100354191264,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "municipality",
+      "months": 24,
+      "min_volume": -44.55445544554455,
+      "max_volume": 85.71428571428572,
+      "max_price": 46.721311475409834,
+      "max_ppsf": 77.96813916371086,
+      "min_consistency": 0.9677419354838709,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "municipality",
+      "months": 36,
+      "min_volume": 185.71428571428572,
+      "max_volume": 593.8775510204082,
+      "max_price": 33.33333333333333,
+      "max_ppsf": 24.395161290322577,
+      "min_consistency": 0.9802346135304516,
+      "max_consistency": 0.9986330832098648
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "neighborhood",
+      "months": 24,
+      "min_volume": -52.08333333333333,
+      "max_volume": 25.0,
+      "max_price": 39.801543550165384,
+      "max_ppsf": 40.402484727366605,
+      "min_consistency": 0.9703758290346352,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "neighborhood",
+      "months": 36,
+      "min_volume": 96.66666666666666,
+      "max_volume": 386.3636363636363,
+      "max_price": 32.11845102505695,
+      "max_ppsf": 34.024025880337746,
+      "min_consistency": 0.9875667893137098,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "tract",
+      "months": 12,
+      "min_volume": -41.02564102564102,
+      "max_volume": 14.28571428571428,
+      "max_price": 49.0066225165563,
+      "max_ppsf": 28.99664347765738,
+      "min_consistency": 0.9186602870813397,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "tract",
+      "months": 24,
+      "min_volume": -57.971014492753625,
+      "max_volume": 108.33333333333334,
+      "max_price": 63.829787234042556,
+      "max_ppsf": 40.402484727366605,
+      "min_consistency": 0.954499494438827,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "tract",
+      "months": 36,
+      "min_volume": 125.0,
+      "max_volume": 608.6956521739131,
+      "max_price": 46.357615894039725,
+      "max_ppsf": 18.125472501889984,
+      "min_consistency": 0.9768517197088626,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "zcta",
+      "months": 12,
+      "min_volume": -45.945945945945944,
+      "max_volume": 37.037037037037045,
+      "max_price": 146.62576687116564,
+      "max_ppsf": 149.52526878241272,
+      "min_consistency": 0.9407434670592566,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "zcta",
+      "months": 24,
+      "min_volume": -48.71794871794872,
+      "max_volume": 48.4076433121019,
+      "max_price": 72.77777777777779,
+      "max_ppsf": 62.26725491662306,
+      "min_consistency": 0.9720823798627002,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "zcta",
+      "months": 36,
+      "min_volume": 133.33333333333334,
+      "max_volume": 713.6363636363636,
+      "max_price": 182.66666666666666,
+      "max_ppsf": 99.45496987953479,
+      "min_consistency": 0.9872986000422483,
+      "max_consistency": 0.999459776864357
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "municipality",
+      "months": 12,
+      "min_volume": -23.076923076923073,
+      "max_volume": 123.07692307692308,
+      "max_price": 74.11764705882354,
+      "max_ppsf": 76.52226805452611,
+      "min_consistency": 0.921730675741371,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "municipality",
+      "months": 24,
+      "min_volume": -45.652173913043484,
+      "max_volume": 70.37037037037037,
+      "max_price": 50.0,
+      "max_ppsf": 83.95532372938695,
+      "min_consistency": 0.9565217391304347,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "municipality",
+      "months": 36,
+      "min_volume": 53.33333333333334,
+      "max_volume": 336.66666666666663,
+      "max_price": 54.54545454545454,
+      "max_ppsf": 68.80279211013493,
+      "min_consistency": 0.9814980694980695,
+      "max_consistency": 0.9996050032916393
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "neighborhood",
+      "months": 24,
+      "min_volume": -43.16546762589928,
+      "max_volume": 19.999999999999996,
+      "max_price": 43.03797468354431,
+      "max_ppsf": 46.582978194451144,
+      "min_consistency": 0.9739130434782608,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "neighborhood",
+      "months": 36,
+      "min_volume": 26.086956521739136,
+      "max_volume": 178.3783783783784,
+      "max_price": 18.918918918918926,
+      "max_ppsf": 21.24424276800907,
+      "min_consistency": 0.982312925170068,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "tract",
+      "months": 12,
+      "min_volume": -38.46153846153846,
+      "max_volume": 100.0,
+      "max_price": 79.7752808988764,
+      "max_ppsf": 45.72700996879604,
+      "min_consistency": 0.921730675741371,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "tract",
+      "months": 24,
+      "min_volume": -46.34146341463414,
+      "max_volume": 113.04347826086958,
+      "max_price": 52.65957446808511,
+      "max_ppsf": 29.452698198369266,
+      "min_consistency": 0.9403677607836398,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "tract",
+      "months": 36,
+      "min_volume": 24.242424242424242,
+      "max_volume": 347.49999999999994,
+      "max_price": 59.887005649717516,
+      "max_ppsf": 28.495949277914768,
+      "min_consistency": 0.9688402190144351,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "zcta",
+      "months": 12,
+      "min_volume": 9.677419354838701,
+      "max_volume": 204.34782608695653,
+      "max_price": 85.2370653095844,
+      "max_ppsf": 89.14827869385891,
+      "min_consistency": 0.939149560117302,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "zcta",
+      "months": 24,
+      "min_volume": -51.162790697674424,
+      "max_volume": 112.5,
+      "max_price": 75.41436464088397,
+      "max_ppsf": 55.72314009728587,
+      "min_consistency": 0.9634782608695652,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "zcta",
+      "months": 36,
+      "min_volume": 31.034482758620683,
+      "max_volume": 328.0,
+      "max_price": 94.37500000000001,
+      "max_ppsf": 70.18281459170012,
+      "min_consistency": 0.9832147937411095,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "municipality",
+      "months": 12,
+      "min_volume": -3.0303030303030276,
+      "max_volume": 231.99999999999997,
+      "max_price": 79.1516393442623,
+      "max_ppsf": 75.18748795064583,
+      "min_consistency": 0.9471458773784356,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "municipality",
+      "months": 24,
+      "min_volume": -42.85714285714286,
+      "max_volume": 68.42105263157893,
+      "max_price": 47.54098360655738,
+      "max_ppsf": 76.48673958012094,
+      "min_consistency": 0.9567892976588629,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "municipality",
+      "months": 36,
+      "min_volume": 18.181818181818187,
+      "max_volume": 332.1428571428571,
+      "max_price": 50.0,
+      "max_ppsf": 78.45286207105895,
+      "min_consistency": 0.9798792756539236,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "neighborhood",
+      "months": 12,
+      "min_volume": 33.33333333333333,
+      "max_volume": 140.0,
+      "max_price": 175.27397260273975,
+      "max_ppsf": 100.07314278415267,
+      "min_consistency": 0.9435215946843853,
+      "max_consistency": 0.9825918762088975
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "neighborhood",
+      "months": 24,
+      "min_volume": -36.42857142857143,
+      "max_volume": 18.518518518518512,
+      "max_price": 44.364556962025326,
+      "max_ppsf": 50.95123957236212,
+      "min_consistency": 0.9755693581780538,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "neighborhood",
+      "months": 36,
+      "min_volume": 31.818181818181813,
+      "max_volume": 167.49999999999997,
+      "max_price": 19.999999999999996,
+      "max_ppsf": 20.452480030611774,
+      "min_consistency": 0.9829697396199859,
+      "max_consistency": 0.9964795648560852
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "tract",
+      "months": 12,
+      "min_volume": -25.0,
+      "max_volume": 152.17391304347828,
+      "max_price": 62.47654784240151,
+      "max_ppsf": 40.22014918252166,
+      "min_consistency": 0.9426573426573427,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "tract",
+      "months": 24,
+      "min_volume": -48.837209302325576,
+      "max_volume": 116.66666666666666,
+      "max_price": 47.967479674796756,
+      "max_ppsf": 33.93681392235608,
+      "min_consistency": 0.9440993788819876,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "tract",
+      "months": 36,
+      "min_volume": 18.181818181818187,
+      "max_volume": 337.5,
+      "max_price": 61.86440677966101,
+      "max_ppsf": 27.00866014792933,
+      "min_consistency": 0.9696186166774402,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "zcta",
+      "months": 12,
+      "min_volume": 9.302325581395344,
+      "max_volume": 178.125,
+      "max_price": 93.75,
+      "max_ppsf": 85.476617564287,
+      "min_consistency": 0.9481045270518955,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "zcta",
+      "months": 24,
+      "min_volume": -54.54545454545454,
+      "max_volume": 100.0,
+      "max_price": 74.48753462603878,
+      "max_ppsf": 59.30813953488372,
+      "min_consistency": 0.966183574879227,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "zcta",
+      "months": 36,
+      "min_volume": 37.037037037037045,
+      "max_volume": 241.93548387096774,
+      "max_price": 93.12499999999999,
+      "max_ppsf": 70.65395780595838,
+      "min_consistency": 0.9832548791452901,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "municipality",
+      "months": 12,
+      "min_volume": 64.86486486486487,
+      "max_volume": 272.7272727272727,
+      "max_price": 84.15458937198068,
+      "max_ppsf": 55.178841319075225,
+      "min_consistency": 0.9710429839009618,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "municipality",
+      "months": 24,
+      "min_volume": -30.555555555555557,
+      "max_volume": 100.0,
+      "max_price": 71.92622950819671,
+      "max_ppsf": 38.44498858004144,
+      "min_consistency": 0.9466403162055336,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "municipality",
+      "months": 36,
+      "min_volume": 26.086956521739136,
+      "max_volume": 302.12765957446805,
+      "max_price": 54.0983606557377,
+      "max_ppsf": 75.58286284913413,
+      "min_consistency": 0.9807308970099669,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "neighborhood",
+      "months": 24,
+      "min_volume": -31.25,
+      "max_volume": 75.0,
+      "max_price": 43.60745873028371,
+      "max_ppsf": 42.57485569985568,
+      "min_consistency": 0.9658385093167702,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "neighborhood",
+      "months": 36,
+      "min_volume": -3.4482758620689613,
+      "max_volume": 160.0,
+      "max_price": 36.91275167785235,
+      "max_ppsf": 34.10521438790632,
+      "min_consistency": 0.9790048154093098,
+      "max_consistency": 0.9993506493506493
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "tract",
+      "months": 12,
+      "min_volume": -4.761904761904767,
+      "max_volume": 200.0,
+      "max_price": 108.89748549323018,
+      "max_ppsf": 39.053698044469876,
+      "min_consistency": 0.9663655583317318,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "tract",
+      "months": 24,
+      "min_volume": -46.15384615384615,
+      "max_volume": 129.54545454545453,
+      "max_price": 71.92622950819671,
+      "max_ppsf": 56.049203177542786,
+      "min_consistency": 0.9281464530892448,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "tract",
+      "months": 36,
+      "min_volume": 0.0,
+      "max_volume": 404.0,
+      "max_price": 63.112391930835734,
+      "max_ppsf": 41.57883674143472,
+      "min_consistency": 0.9738528138528139,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "zcta",
+      "months": 12,
+      "min_volume": 83.33333333333333,
+      "max_volume": 359.99999999999994,
+      "max_price": 90.76923076923077,
+      "max_ppsf": 71.50756320213054,
+      "min_consistency": 0.9744378243321161,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "zcta",
+      "months": 24,
+      "min_volume": -42.50000000000001,
+      "max_volume": 137.037037037037,
+      "max_price": 68.37837837837837,
+      "max_ppsf": 52.88461538461537,
+      "min_consistency": 0.9683794466403162,
+      "max_consistency": 1.0
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "zcta",
+      "months": 36,
+      "min_volume": 0.0,
+      "max_volume": 220.3125,
+      "max_price": 84.84848484848484,
+      "max_ppsf": 70.9242231556013,
+      "min_consistency": 0.9818633540372671,
+      "max_consistency": 1.0
+    }
+  ],
+  "weights": [
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 12,
+      "scored": 42,
+      "changed_equal": 22
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "municipality",
+      "months": 24,
+      "scored": 62,
+      "changed_equal": 30
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 12,
+      "scored": 5,
+      "changed_equal": 2
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "neighborhood",
+      "months": 24,
+      "scored": 10,
+      "changed_equal": 7
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 12,
+      "scored": 25,
+      "changed_equal": 8
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "tract",
+      "months": 24,
+      "scored": 108,
+      "changed_equal": 47
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 12,
+      "scored": 53,
+      "changed_equal": 27
+    },
+    {
+      "cutoff": "2019-09-30",
+      "level": "zcta",
+      "months": 24,
+      "scored": 65,
+      "changed_equal": 29
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "municipality",
+      "months": 12,
+      "scored": 41,
+      "changed_equal": 21
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "municipality",
+      "months": 24,
+      "scored": 63,
+      "changed_equal": 29
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "neighborhood",
+      "months": 24,
+      "scored": 10,
+      "changed_equal": 3
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "tract",
+      "months": 12,
+      "scored": 22,
+      "changed_equal": 13
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "tract",
+      "months": 24,
+      "scored": 116,
+      "changed_equal": 55
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "zcta",
+      "months": 12,
+      "scored": 53,
+      "changed_equal": 21
+    },
+    {
+      "cutoff": "2019-10-31",
+      "level": "zcta",
+      "months": 24,
+      "scored": 66,
+      "changed_equal": 34
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "municipality",
+      "months": 12,
+      "scored": 40,
+      "changed_equal": 23
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "municipality",
+      "months": 24,
+      "scored": 64,
+      "changed_equal": 21
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "municipality",
+      "months": 36,
+      "scored": 9,
+      "changed_equal": 3
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "neighborhood",
+      "months": 24,
+      "scored": 10,
+      "changed_equal": 5
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "tract",
+      "months": 12,
+      "scored": 20,
+      "changed_equal": 13
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "tract",
+      "months": 24,
+      "scored": 126,
+      "changed_equal": 47
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "zcta",
+      "months": 12,
+      "scored": 53,
+      "changed_equal": 24
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "zcta",
+      "months": 24,
+      "scored": 66,
+      "changed_equal": 32
+    },
+    {
+      "cutoff": "2019-11-30",
+      "level": "zcta",
+      "months": 36,
+      "scored": 13,
+      "changed_equal": 5
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 12,
+      "scored": 39,
+      "changed_equal": 15
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 24,
+      "scored": 65,
+      "changed_equal": 30
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "municipality",
+      "months": 36,
+      "scored": 12,
+      "changed_equal": 5
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "neighborhood",
+      "months": 24,
+      "scored": 11,
+      "changed_equal": 6
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 12,
+      "scored": 18,
+      "changed_equal": 13
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "tract",
+      "months": 24,
+      "scored": 126,
+      "changed_equal": 50
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 12,
+      "scored": 52,
+      "changed_equal": 27
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 24,
+      "scored": 65,
+      "changed_equal": 30
+    },
+    {
+      "cutoff": "2019-12-31",
+      "level": "zcta",
+      "months": 36,
+      "scored": 17,
+      "changed_equal": 9
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "municipality",
+      "months": 12,
+      "scored": 46,
+      "changed_equal": 21
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "municipality",
+      "months": 24,
+      "scored": 66,
+      "changed_equal": 28
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "municipality",
+      "months": 36,
+      "scored": 25,
+      "changed_equal": 8
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "neighborhood",
+      "months": 24,
+      "scored": 11,
+      "changed_equal": 8
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "tract",
+      "months": 12,
+      "scored": 25,
+      "changed_equal": 15
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "tract",
+      "months": 24,
+      "scored": 135,
+      "changed_equal": 61
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "zcta",
+      "months": 12,
+      "scored": 56,
+      "changed_equal": 25
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "zcta",
+      "months": 24,
+      "scored": 67,
+      "changed_equal": 37
+    },
+    {
+      "cutoff": "2020-02-29",
+      "level": "zcta",
+      "months": 36,
+      "scored": 36,
+      "changed_equal": 17
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "municipality",
+      "months": 12,
+      "scored": 45,
+      "changed_equal": 20
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "municipality",
+      "months": 24,
+      "scored": 66,
+      "changed_equal": 33
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "municipality",
+      "months": 36,
+      "scored": 29,
+      "changed_equal": 14
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "neighborhood",
+      "months": 24,
+      "scored": 13,
+      "changed_equal": 8
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "tract",
+      "months": 12,
+      "scored": 30,
+      "changed_equal": 17
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "tract",
+      "months": 24,
+      "scored": 145,
+      "changed_equal": 73
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "zcta",
+      "months": 12,
+      "scored": 54,
+      "changed_equal": 31
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "zcta",
+      "months": 24,
+      "scored": 67,
+      "changed_equal": 29
+    },
+    {
+      "cutoff": "2020-03-31",
+      "level": "zcta",
+      "months": 36,
+      "scored": 43,
+      "changed_equal": 21
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "municipality",
+      "months": 12,
+      "scored": 47,
+      "changed_equal": 21
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "municipality",
+      "months": 24,
+      "scored": 68,
+      "changed_equal": 34
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "municipality",
+      "months": 36,
+      "scored": 39,
+      "changed_equal": 19
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "neighborhood",
+      "months": 24,
+      "scored": 13,
+      "changed_equal": 5
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "neighborhood",
+      "months": 36,
+      "scored": 6,
+      "changed_equal": 1
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "tract",
+      "months": 12,
+      "scored": 37,
+      "changed_equal": 20
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "tract",
+      "months": 24,
+      "scored": 148,
+      "changed_equal": 61
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "tract",
+      "months": 36,
+      "scored": 14,
+      "changed_equal": 8
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "zcta",
+      "months": 12,
+      "scored": 55,
+      "changed_equal": 35
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "zcta",
+      "months": 24,
+      "scored": 68,
+      "changed_equal": 33
+    },
+    {
+      "cutoff": "2020-04-30",
+      "level": "zcta",
+      "months": 36,
+      "scored": 51,
+      "changed_equal": 26
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "municipality",
+      "months": 12,
+      "scored": 47,
+      "changed_equal": 21
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "municipality",
+      "months": 24,
+      "scored": 74,
+      "changed_equal": 37
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "municipality",
+      "months": 36,
+      "scored": 61,
+      "changed_equal": 31
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "neighborhood",
+      "months": 24,
+      "scored": 22,
+      "changed_equal": 13
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "neighborhood",
+      "months": 36,
+      "scored": 13,
+      "changed_equal": 8
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "tract",
+      "months": 12,
+      "scored": 38,
+      "changed_equal": 19
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "tract",
+      "months": 24,
+      "scored": 171,
+      "changed_equal": 89
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "tract",
+      "months": 36,
+      "scored": 101,
+      "changed_equal": 48
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "zcta",
+      "months": 12,
+      "scored": 57,
+      "changed_equal": 30
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "zcta",
+      "months": 24,
+      "scored": 72,
+      "changed_equal": 39
+    },
+    {
+      "cutoff": "2020-08-31",
+      "level": "zcta",
+      "months": 36,
+      "scored": 65,
+      "changed_equal": 34
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "municipality",
+      "months": 12,
+      "scored": 44,
+      "changed_equal": 23
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "municipality",
+      "months": 24,
+      "scored": 76,
+      "changed_equal": 42
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "municipality",
+      "months": 36,
+      "scored": 64,
+      "changed_equal": 34
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "neighborhood",
+      "months": 12,
+      "scored": 5,
+      "changed_equal": 3
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "neighborhood",
+      "months": 24,
+      "scored": 22,
+      "changed_equal": 12
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "neighborhood",
+      "months": 36,
+      "scored": 13,
+      "changed_equal": 7
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "tract",
+      "months": 12,
+      "scored": 33,
+      "changed_equal": 17
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "tract",
+      "months": 24,
+      "scored": 174,
+      "changed_equal": 89
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "tract",
+      "months": 36,
+      "scored": 114,
+      "changed_equal": 62
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "zcta",
+      "months": 12,
+      "scored": 54,
+      "changed_equal": 25
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "zcta",
+      "months": 24,
+      "scored": 73,
+      "changed_equal": 36
+    },
+    {
+      "cutoff": "2020-09-30",
+      "level": "zcta",
+      "months": 36,
+      "scored": 65,
+      "changed_equal": 35
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "municipality",
+      "months": 12,
+      "scored": 39,
+      "changed_equal": 18
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "municipality",
+      "months": 24,
+      "scored": 78,
+      "changed_equal": 48
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "municipality",
+      "months": 36,
+      "scored": 66,
+      "changed_equal": 41
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "neighborhood",
+      "months": 24,
+      "scored": 24,
+      "changed_equal": 11
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "neighborhood",
+      "months": 36,
+      "scored": 16,
+      "changed_equal": 11
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "tract",
+      "months": 12,
+      "scored": 18,
+      "changed_equal": 10
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "tract",
+      "months": 24,
+      "scored": 190,
+      "changed_equal": 93
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "tract",
+      "months": 36,
+      "scored": 138,
+      "changed_equal": 71
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "zcta",
+      "months": 12,
+      "scored": 52,
+      "changed_equal": 23
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "zcta",
+      "months": 24,
+      "scored": 74,
+      "changed_equal": 39
+    },
+    {
+      "cutoff": "2020-12-31",
+      "level": "zcta",
+      "months": 36,
+      "scored": 68,
+      "changed_equal": 38
+    }
+  ],
+  "v1_paired": [
+    {
+      "level": "municipality",
+      "peers": 39,
+      "spearman": -0.33968685260847264,
+      "score_volatility": 2.5641025641025643
+    },
+    {
+      "level": "tract",
+      "peers": 18,
+      "spearman": -0.32235358002934916,
+      "score_volatility": 2.2222222222222223
+    },
+    {
+      "level": "zcta",
+      "peers": 52,
+      "spearman": -0.39959322267678626,
+      "score_volatility": 2.326923076923077
+    }
+  ]
+}

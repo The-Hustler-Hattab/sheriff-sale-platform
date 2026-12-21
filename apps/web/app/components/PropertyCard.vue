@@ -10,6 +10,7 @@ import {
 import { benchmarkMoney, reason } from "~~/shared/format";
 import type { Card } from "~~/shared/types";
 import {
+  caseMoney,
   propertyPath,
   prettyDate,
   publicStatus,
@@ -45,6 +46,18 @@ const { toggle, contains } = useFavorites();
         <ArrowUpRight :size="16"
       /></NuxtLink>
     </h3>
+    <p class="case-line">
+      {{
+        readable(item.sale_type?.replaceAll("_", " ")) || "Type unavailable"
+      }}
+      ·
+      <NuxtLink :to="'/listing/' + item.listing_id"
+        >Case {{ item.case_number }}</NuxtLink
+      >
+      <span v-if="item.cost_and_tax_bid != null">
+        · Case cost &amp; tax bid {{ caseMoney(item.cost_and_tax_bid) }}</span
+      >
+    </p>
     <p class="place">
       <MapPin :size="14" />{{
         [readable(item.municipality), "PA", item.zip_code]

@@ -22,6 +22,7 @@ from sheriff_pipeline.domain import (
     DocumentType,
     Finding,
     FindingCategory,
+    LegalNotice,
     ParseResult,
     Property,
     SaleRecord,
@@ -38,7 +39,7 @@ from sheriff_pipeline.pdf_pages import (
     rows_of,
 )
 
-PARSER_VERSION = "1.1.0"
+PARSER_VERSION = "1.2.0"
 SALE_TOKEN = re.compile(r"\d+[A-Z]{3}\d{2}", re.I)
 CASE_TOKEN = re.compile(r"[A-Z]{1,5}\s*-\s*\d{2,4}\s*-\s*[A-Z0-9]+", re.I)
 PROPERTY_HEADER = re.compile(
@@ -90,6 +91,11 @@ TABLE_HEADINGS = {
     "cost_bid": r"(?<!\w)Cost\s*(?:&|and)\s*Tax\s+Bid(?!\w)",
     "price": r"(?<!\w)(?:Sale\s+Price|Winning\s+Bid)(?!\w)",
     "postponed": r"(?<!\w)(?:Postponed\s+To|New\s+Sale\s+Date)(?!\w)",
+    "plaintiff": r"\bPlaintiffs?\b",
+    "defendant": r"\bDefendants?\b",
+    "attorney": r"\bAttorney\b",
+    "firm": r"\bLaw Firm\b",
+    "original": r"\bOriginal Auction Date\b",
     "comments": r"(?<!\w)(?:Comments|Remarks)(?!\w)",
 }
 
@@ -125,6 +131,7 @@ class RawFields:
     postponed_to: str = ""
     properties: list[Property] = field(default_factory=list)
     comments: str = ""
+    legal: LegalNotice | None = None
     property_header_top: float | None = None
 
 
@@ -243,11 +250,48 @@ def _cells(rows: list[Row], bounds: tuple[float, ...]) -> list[str]:
     ]
 
 
+PRIVATE = re.compile(
+    r"@(?!POSTPONEDFROM\b)|https?://|\b(?:ssn|dob|born|birth|account|acct|routing|phone|tel|fax|email|sealed|redacted|confidential|social security|contact|call|cell)\b"
+    r"|(?:\d[ .()/-]*){9,}|[\x00-\x08\x0b-\x1f]",
+    re.I,
+)
+
+
+def _notice(rows: list[Row], data: list[Row], comments: list[str]) -> LegalNotice:
+    notice = LegalNotice(parser_version=PARSER_VERSION)
+    for left, right, group in (
+        (0, 164, notice.plaintiffs),
+        (164, 305, notice.attorneys),
+        (305, 452, notice.defendants),
+    ):
+        value = " ".join(filter(None, (row_text(row, left, right) for row in rows)))
+        if PRIVATE.search(value):
+            notice.review = True
+        elif value:
+            group.extend(part.strip() for part in value.split(";") if part.strip())
+    for label, value in zip(
+        ("Svs", "3129.2", "3129.3", "OK"),
+        _cells(data, (658, 685, 715, 745, 792)),
+        strict=True,
+    ):
+        if value.upper() == "X":
+            notice.flags.append(label)
+        elif value:
+            notice.review = True
+    if PRIVATE.search("\n".join(comments)):
+        notice.review = True
+    elif comments:
+        notice.comments = "\n".join(comments)
+    return notice
+
+
 def _county_fields(block: RawBlock) -> RawFields:
     data_rows: list[Row] = []
     property_groups: list[list[Row]] = []
     comments: list[str] = []
     header_tops: list[float] = []
+    legal_rows: list[Row] = []
+    roles = False
     in_comments = False
     for row in block.rows:
         line = row_text(row)
@@ -261,11 +305,18 @@ def _county_fields(block: RawBlock) -> RawFields:
                 comments.append(comment[1])
         elif PROPERTY_HEADER.match(row_text(row, PROPERTY_COLUMNS[0])):
             in_comments = False
+            roles = (
+                "Plaintiff(s):" in line
+                and "Defendant(s):" in line
+                and "Attorney for the Plaintiff:" in line
+            )
             property_groups.append([])
             header_tops.append(row[0].top)
         elif in_comments:
             comments.append(line)
         elif property_groups:
+            if roles:
+                legal_rows.append(row)
             property_groups[-1].append(row)
         else:
             data_rows.append(row)
@@ -273,6 +324,7 @@ def _county_fields(block: RawBlock) -> RawFields:
         raise LayoutError("Missing Property / Municipality / Parcel header")
     sale, case, sale_type, status, tracts, bid = _cells(data_rows, COLUMNS)
     fields = RawFields(sale, case, sale_type, status, tracts, bid)
+    fields.legal = _notice(legal_rows, data_rows, comments)
     fields.properties = [item for rows in property_groups for item in _properties(rows)]
     fields.comments = "\n".join(comments)
     if len(header_tops) == 1:
@@ -323,6 +375,7 @@ def _checked_record(
         cost_and_tax_bid=_money(raw.cost_bid),
         number_of_tracts=int(raw.tracts) if raw.tracts else None,
         sale_price=_money(raw.sale_price) if raw.sale_price else sale_price,
+        legal=raw.legal or _notice([], [], raw.comments.splitlines()),
         comments=raw.comments or None,
         source_page_number=page,
         source_end_page_number=end_page,
@@ -355,7 +408,17 @@ class CountySuite:
                 leading.append(row)
             else:
                 self.blocks[-1].rows.append(row)
-        if leading and previous and ids <= starts and _continuation(leading):
+        allow_roles = bool(
+            previous
+            and any("Defendant(s):" in row_text(row) for row in previous.rows)
+            and not any(row_text(row).startswith("Comments:") for row in previous.rows)
+        )
+        if (
+            leading
+            and previous
+            and ids <= starts
+            and _continuation(leading, allow_roles)
+        ):
             previous.rows.extend(leading)
             previous.end_page = page
             leading = []
@@ -379,11 +442,16 @@ class CountySuite:
             )
 
 
-def _continuation(rows: list[Row]) -> bool:
+def _continuation(rows: list[Row], allow_roles: bool) -> bool:
     return all(
         re.match(r"^Comments\s*:", row_text(row), re.I)
         or PROPERTY_HEADER.match(row_text(row, PROPERTY_COLUMNS[0]))
         or row[0].x >= PROPERTY_COLUMNS[0]
+        or (
+            allow_roles
+            and not SALE_TOKEN.fullmatch(row[0].text)
+            and any(abs(row[0].x - x) < 2 for x in (17, 167, 308))
+        )
         or 65 <= row[0].x <= 77
         for row in rows
     )
@@ -467,7 +535,16 @@ class SaleTable:
                 comments=values.get("comments", ""),
             )
             populated = {name for name, value in values.items() if value}
-            property_columns = {"address", "municipality", "parcels", "comments"}
+            property_columns = {
+                "address",
+                "municipality",
+                "parcels",
+                "comments",
+                "plaintiff",
+                "defendant",
+                "attorney",
+                "firm",
+            }
             if self.blocks and populated <= property_columns:
                 block = self.blocks[-1]
                 block.fields.comments = "\n".join(
@@ -476,6 +553,35 @@ class SaleTable:
             else:
                 block = TabularSale(page, page, fields)
                 self.blocks.append(block)
+            legal = block.fields.legal or LegalNotice(parser_version=PARSER_VERSION)
+            block.fields.legal = legal
+            for key, group in (
+                ("plaintiff", legal.plaintiffs),
+                ("defendant", legal.defendants),
+                ("attorney", legal.attorneys),
+            ):
+                if value := values.get(key):
+                    if PRIVATE.search(value):
+                        legal.review = True
+                    elif group:
+                        group[-1] += " " + value
+                    else:
+                        group.extend(
+                            part.strip() for part in value.split(";") if part.strip()
+                        )
+            if firm := values.get("firm"):
+                if PRIVATE.search(firm):
+                    legal.review = True
+                else:
+                    legal.law_firm = " ".join(filter(None, (legal.law_firm, firm)))
+            if original := values.get("original"):
+                try:
+                    legal.original_auction_date = _auction_date(original)
+                except ValueError:
+                    legal.review = True
+            remarks = _notice([], [], block.fields.comments.splitlines())
+            legal.comments = remarks.comments
+            legal.review |= remarks.review
             block.end_page = page
             block.evidence.append(row)
             block.property_rows.append(
@@ -518,6 +624,20 @@ def _add_record(
     if result.sale_date is None:
         raise ValueError("Missing or invalid auction date")
     record = _checked_record(fields, result.sale_date, page, end_page)
+    if record.legal:
+        record.legal.printed_on = result.printed_on
+        if record.legal.review:
+            result.findings.append(
+                Finding(
+                    "Uncertain or sensitive sheriff notice withheld in part",
+                    "",
+                    page,
+                    index,
+                    blocking=False,
+                    category=FindingCategory.VALIDATION_FAILURE,
+                    sale_key=(record.sale_number, record.case_number),
+                )
+            )
     if not record.properties:
         if blank_box is None:
             raise LayoutError(
@@ -780,6 +900,10 @@ def parse_pdf(
                                 Finding(str(exc), line, page.page_number)
                             )
                     elif row[0].top >= 550 and FOOTER.search(line):
+                        if printed := re.search(
+                            r"^(?:Printed:\s*)?(\d+/\d+/\d{4})", line
+                        ):
+                            result.printed_on = _auction_date(printed[1])
                         if sequence := FOOTER_PAGES.search(line):
                             printed_pages[page.page_number] = (
                                 int(sequence[1]),

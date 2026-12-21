@@ -29,6 +29,13 @@ class Sort(StrEnum):
 
 
 RANGES = {
+    "activity": "activity_score",
+    "turnover": "residential_turnover",
+    "annualChange": "annual_price_change",
+    "threeYearChange": "three_year_change",
+    "fiveYearChange": "five_year_change",
+    "marketPrice": "market_median_price",
+    "marketSales": "market_transactions",
     "beds": "bedrooms",
     "baths": "bathrooms",
     "living": "living_area",
@@ -39,6 +46,8 @@ RANGES = {
     "previousPrice": "previous_price",
 }
 FACETS = {
+    "confidence": "data_confidence",
+    "neighborhood": "neighborhood_name",
     "status": "status",
     "municipality": "municipality",
     "zip": "zip_code",
@@ -49,6 +58,7 @@ FACETS = {
     "style": "style",
 }
 type Number = Annotated[Decimal, Field(ge=0, le=10**12, allow_inf_nan=False)]
+type Percent = Annotated[Decimal, Field(ge=-100, le=10**12, allow_inf_nan=False)]
 type Term = Annotated[str, Field(min_length=1, max_length=120)]
 
 
@@ -56,6 +66,32 @@ class Search(BaseModel):
     """Bounded, composable filters. An omitted period selects the latest advertisement."""
 
     model_config = ConfigDict(extra="forbid")
+    confidence: Term | None = None
+    scored: bool | None = None
+    activityMin: Annotated[int, Field(ge=1, le=10)] | None = None
+    activityMax: Annotated[int, Field(ge=1, le=10)] | None = None
+    turnoverMin: Number | None = None
+    turnoverMax: Number | None = None
+    annualChangeMin: Percent | None = None
+    annualChangeMax: Percent | None = None
+    threeYearChangeMin: Percent | None = None
+    threeYearChangeMax: Percent | None = None
+    fiveYearChangeMin: Percent | None = None
+    fiveYearChangeMax: Percent | None = None
+    marketAvailable: bool | None = None
+    areaLevel: Literal["municipality", "neighborhood", "tract", "zcta"] | None = None
+    areaCode: Annotated[str, Field(pattern=r"^[0-9]{1,11}$")] | None = None
+    neighborhood: Term | None = None
+    marketPriceMin: Number | None = None
+    marketPriceMax: Number | None = None
+    marketSalesMin: Number | None = None
+    marketSalesMax: Number | None = None
+    saleType: Term | None = None
+    category: Term | None = None
+    caseNumber: Term | None = None
+    plaintiff: Term | None = None
+    defendant: Term | None = None
+    attorney: Term | None = None
     q: Term | None = None
     month: (
         Annotated[str, Field(pattern=r"^(all|[12][0-9]{3}-(0[1-9]|1[0-2]))$")] | None
@@ -100,6 +136,8 @@ class Search(BaseModel):
     @model_validator(mode="after")
     def validate_ranges(self) -> Self:
         """Reject inverted numeric intervals and malformed WGS84 viewports."""
+        if (self.areaLevel is None) != (self.areaCode is None):
+            raise ValueError("Specify both geographic level and identifier")
         for name in RANGES:
             low: Decimal | None = getattr(self, name + "Min")
             high: Decimal | None = getattr(self, name + "Max")
@@ -174,6 +212,10 @@ class Card(BenchmarkFields):
     municipality: str | None
     zip_code: str | None
     auction_date: date
+    sale_type: str | None = None
+    sale_type_original: str | None = None
+    case_number: str
+    cost_and_tax_bid: Decimal | None
     status: str | None
     document_type: Literal["LISTINGS", "RESULTS"]
     bedrooms: int | None
@@ -194,11 +236,36 @@ class Detail(Card):
 
     county_parid: str | None
     parcel_ids: list[str]
+    law_firm: str | None = None
+    original_auction_date: date | None = None
+    foreclosure_category: str | None = None
+    sale_status_original: str | None = None
+    plaintiffs: list[str] | None = None
+    defendants: list[str] | None = None
+    attorneys: list[str] | None = None
+    number_of_tracts: int | None = None
+    auction_outcome: str | None = None
+    bidder_class: str | None = None
+    comments: str | None = None
+    official_flags: list[str] | None = None
+    source_page_number: int | None = None
+    source_end_page_number: int | None = None
+    printed_on: date | None = None
+    result_comments: str | None = None
+    result_page: int | None = None
+    result_flags: list[str] | None = None
+    result_printed_on: date | None = None
+
+    @computed_field
+    def case_caption(self) -> str | None:
+        """Keep opposing published roles separate from ownership."""
+        if self.plaintiffs and self.defendants:
+            return " | ".join(self.plaintiffs) + " vs. " + " | ".join(self.defendants)
+        return None
+
     sale_number: str
-    case_number: str
     source_status: str | None
     continued_to: date | None
-    cost_and_tax_bid: Decimal | None
     result_price: Decimal | None
     source_url: str | None
     outcome_url: str | None
@@ -337,3 +404,64 @@ class SitemapRecord(BaseModel):
 
     property_id: int
     address: str
+
+
+class AreaQuarter(BaseModel):
+    """Retrospective nominal market statistics for a single geographic area."""
+
+    geography: str
+    area_id: str
+    area_name: str | None
+    sale_quarter: str
+    transactions: int
+    properties_sold: int
+    median_price: Decimal
+    average_price: Decimal
+    lower_quartile: Decimal
+    upper_quartile: Decimal
+    area_sample: int
+    median_area: Decimal | None
+    median_ppsf: Decimal | None
+    method: str
+    created_at: datetime
+
+
+class AreaOverlay(AreaQuarter):
+    """Same-quarter nominal price comparisons with at least 20 sales per period."""
+
+    change_1y: Decimal | None
+    change_3y: Decimal | None
+    change_5y: Decimal | None
+
+
+class RollingMarket(BaseModel):
+    """Public rolling-period observations, inventory dates and separate confidence."""
+
+    rolling_level: str | None = None
+    rolling_area_id: str | None = None
+    reporting_end: date | None = None
+    window_months: int | None = None
+    refreshed_at: datetime | None = None
+    inventory_status: str | None = None
+    inventory_source: str | None = None
+    inventory_offset_days: int | None = None
+    score_version: str | None = None
+    residential_inventory: int | None = None
+    inventory_observed: date | None = None
+    latest_inventory: int | None = None
+    latest_inventory_observed: date | None = None
+    residential_turnover: Decimal | None = None
+    rolling_transactions: int | None = None
+    distinct_sold: int | None = None
+    ppsf_sample: int | None = None
+    rolling_median_price: Decimal | None = None
+    rolling_median_ppsf: Decimal | None = None
+    annual_price_change: Decimal | None = None
+    volume_change: Decimal | None = None
+    three_year_change: Decimal | None = None
+    five_year_change: Decimal | None = None
+    sales_consistency: Decimal | None = None
+    activity_score: int | None = None
+    activity_class: str | None = None
+    data_confidence: str | None = None
+    active_listings: int | None = None

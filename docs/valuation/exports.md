@@ -28,3 +28,20 @@ The API uses a batched PostgreSQL cursor, a write-only workbook and a 1 MiB spoo
 
 The historical December example contains 180 real public occurrences across multiple result pages. [Excel workbook](examples/december-filtered.xlsx) · [CSV](examples/december-filtered.csv) · [Browser dialog](examples/download-dialog.png)
 
+
+## Sheriff roles and results
+
+Search and downloads accept saleType, category, caseNumber, plaintiff, defendant
+and attorney as case-insensitive partial terms. Names are published case roles.
+The Properties sheet and CSV join explicit groups with " | ". Ambiguous names
+stay together. Excel also contains Legal Parties keyed by listing, sale and
+case. Each listing occurs once on Properties, including multi-parcel cases.
+
+Official flags reproduce marked headings without a legal interpretation.
+Printed dates are separate from publication and system update times.
+A subsequent result has separate remarks, flags, printed date, link and page.
+Empty cells include withheld sensitive text. The cost and tax bid and auction
+price are whole-case figures. Never sum them over repeated property rows.
+Previous price is an eligible county transaction, assessment is a county
+observation, and benchmarks and bounds are model outputs. See the
+[rollout and field inventory](../public-platform/sale-notices.md).

@@ -6,4 +6,7 @@ GRANT SELECT ON sheriff_sale_public.listings, sheriff_sale_public.calendar,
 
 GRANT SELECT ON sheriff_sale_public.resolved_listings TO sheriff_public_reader;
 
-GRANT SELECT ON sheriff_sale_public.research_listings TO sheriff_public_reader;
+GRANT SELECT ON sheriff_sale_public.research_listings, sheriff_sale_public.legal_listings TO sheriff_public_reader;
+GRANT SELECT ON sheriff_sale_public.market_quarterly_statistics TO sheriff_public_reader;
+GRANT SELECT ON sheriff_sale_public.listing_market_areas TO sheriff_public_reader;
+GRANT SELECT ON sheriff_sale_public.market_listings TO sheriff_public_reader;

@@ -1203,3 +1203,11 @@ footer nav a {
 .research-grid > :only-child {grid-column:1 / -1}
 .research-unavailable {background:#f4f6f8;color:#536370}
 @media(max-width:345px){.research-grid{grid-template-columns:1fr}}
+.case-line {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  white-space: pre-line;
+}
+.official-id { user-select: all; overflow-wrap: anywhere; }
+.property-card .case-line { font-size: .875rem; margin: .4rem 0; }
+.property-card .case-line a { text-decoration: underline; }

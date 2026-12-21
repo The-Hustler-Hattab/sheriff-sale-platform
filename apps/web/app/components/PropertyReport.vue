@@ -8,6 +8,7 @@ import type {
   Marker,
 } from "~~/shared/types";
 import {
+  caseMoney,
   prettyDate,
   publicStatus,
   readable,
@@ -42,6 +43,36 @@ const { data: history, error: historyError } = await useAsyncData(
     return { deeds, assessments, auctions, comps };
   },
 );
+const legalFacts = computed(() => ({
+  "Sale type": readable(item.sale_type?.replaceAll("_", " ")),
+  "Published sale type": item.sale_type_original,
+  "Original auction date":
+    item.original_auction_date && prettyDate(item.original_auction_date),
+  "Law firm": item.law_firm,
+  "Legal category": item.foreclosure_category,
+  "Published status": item.sale_status_original,
+  Plaintiffs: item.plaintiffs?.join(" · "),
+  Defendants: item.defendants?.join(" · "),
+  "Plaintiff attorney or firm": item.attorneys?.join(" · "),
+  Tracts: item.number_of_tracts,
+  "Auction outcome": item.auction_outcome,
+  "Winning bidder class": item.bidder_class,
+  "Marked boxes": item.official_flags?.join(", "),
+  "Source page":
+    item.source_end_page_number &&
+    item.source_page_number !== item.source_end_page_number
+      ? [item.source_page_number, item.source_end_page_number].join("–")
+      : item.source_page_number,
+  Printed: item.printed_on && prettyDate(item.printed_on),
+  ...(item.result_page
+    ? {
+        "Results page": item.result_page,
+        "Result boxes": item.result_flags?.join(", "),
+        "Results printed":
+          item.result_printed_on && prettyDate(item.result_printed_on),
+      }
+    : {}),
+}));
 const characteristics = computed(() =>
   Object.entries({
     "Property class": item.property_type,
@@ -106,11 +137,26 @@ const entries = computed(() =>
     <div class="report-layout">
       <div>
         <section class="report-section">
-          <p class="overline">Sheriff sale record</p>
-          <h2>
+          <h2>Sheriff Sale &amp; Legal Information</h2>
+          <p class="case-line">
+            <strong>{{ item.case_caption || "Caption unavailable" }}</strong>
+          </p>
+          <p>
+            Party roles come from the sheriff’s notice. Defendant status does
+            not establish ownership. Bids and prices cover the entire case.
+          </p>
+          <p class="overline">
             <CalendarDays :size="22" />{{ prettyDate(item.auction_date) }}
-          </h2>
+          </p>
           <dl class="facts-grid">
+            <div
+              v-for="(value, label) in legalFacts"
+              :key="label"
+              class="case-line"
+            >
+              <dt>{{ label }}</dt>
+              <dd>{{ value === 0 ? 0 : value || "Unavailable" }}</dd>
+            </div>
             <div>
               <dt>Source document</dt>
               <dd>
@@ -127,11 +173,11 @@ const entries = computed(() =>
             </div>
             <div>
               <dt>Sale number</dt>
-              <dd>{{ item.sale_number }}</dd>
+              <dd class="official-id">{{ item.sale_number }}</dd>
             </div>
             <div>
               <dt>Court docket</dt>
-              <dd>{{ item.case_number }}</dd>
+              <dd class="official-id">{{ item.case_number }}</dd>
             </div>
             <div v-if="item.continued_to">
               <dt>Reported continuation</dt>
@@ -141,15 +187,20 @@ const entries = computed(() =>
               <dt>Document publication</dt>
               <dd>{{ prettyDate(item.published_at) }}</dd>
             </div>
-            <div v-if="item.cost_and_tax_bid !== null">
+            <div v-if="item.cost_and_tax_bid != null">
               <dt>Case cost and tax bid</dt>
-              <dd>{{ money(item.cost_and_tax_bid) }}</dd>
+              <dd>{{ caseMoney(item.cost_and_tax_bid) }}</dd>
             </div>
-            <div v-if="item.result_price !== null">
+            <div v-if="item.result_price != null">
               <dt>Reported case sale price</dt>
-              <dd>{{ money(item.result_price) }}</dd>
+              <dd>{{ caseMoney(item.result_price) }}</dd>
             </div>
           </dl>
+          <h3>Comments and remarks</h3>
+          <p class="case-line">{{ item.comments || "Unavailable" }}</p>
+          <p v-if="item.result_comments" class="case-line">
+            <strong>Subsequent result</strong> · {{ item.result_comments }}
+          </p>
           <p v-if="item.parcel_ids.length">
             Reported parcels · {{ item.parcel_ids.join(", ") }}
           </p>
@@ -334,6 +385,7 @@ const entries = computed(() =>
             >Observed {{ prettyDate(item.assessed_on) }}</small
           >
         </section>
+        <NeighborhoodMarket :listing-id="item.listing_id" />
         <section v-if="point.length" class="report-section">
           <h2>Parcel location</h2>
           <div class="detail-map">

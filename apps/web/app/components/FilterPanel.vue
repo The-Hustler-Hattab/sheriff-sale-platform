@@ -8,9 +8,19 @@ const emit = defineEmits<{ apply: [Record<string, string>]; close: [] }>();
 const form = reactive({ ...props.current });
 const dialog = ref<HTMLDialogElement>();
 onMounted(() => dialog.value?.showModal());
+const legalFilters = {
+  caseNumber: "Court case number",
+  plaintiff: "Plaintiff",
+  defendant: "Defendant",
+  attorney: "Plaintiff attorney or firm",
+};
 const categories: Record<string, string> = {
+  saleType: "Sale type",
+  category: "Foreclosure category",
   status: "Auction status",
+  confidence: "Annual data confidence",
   municipality: "Municipality",
+  neighborhood: "Market neighborhood",
   zip: "ZIP code",
   district: "School district",
   type: "Property class",
@@ -19,6 +29,13 @@ const categories: Record<string, string> = {
   style: "Building style",
 };
 const ranges: Record<string, string> = {
+  activity: "Market Activity Score",
+  turnover: "Annual residential turnover (%)",
+  annualChange: "Annual median price change (%)",
+  threeYearChange: "Three-year median price change (%)",
+  fiveYearChange: "Five-year median price change (%)",
+  marketPrice: "Quarterly median area sale price ($)",
+  marketSales: "Quarterly residential transactions",
   beds: "Bedrooms",
   baths: "Bathrooms",
   living: "Living area (sq ft)",
@@ -54,10 +71,23 @@ const ranges: Record<string, string> = {
           field.
         </p>
         <div class="filter-grid">
+          <label v-for="(label, key) in legalFilters" :key="key"
+            >{{ label }}
+            <input
+              v-model.trim="form[key]"
+              maxlength="120"
+              placeholder="Contains…"
+          /></label>
           <label v-for="(label, key) in categories" :key="key"
             >{{ label
             }}<select v-model="form[key]">
               <option value="">Any</option>
+              <option
+                v-if="form[key] && !options[key]?.includes(form[key]!)"
+                :value="form[key]"
+              >
+                {{ form[key] }}
+              </option>
               <option v-for="v in options[key]" :key="v">{{ v }}</option>
             </select></label
           >
@@ -76,7 +106,7 @@ const ranges: Record<string, string> = {
               >Minimum<input
                 v-model="form[key + 'Min']"
                 type="number"
-                min="0"
+                :min="String(key).endsWith('Change') ? -100 : 0"
                 step="any"
                 :max="form[key + 'Max'] || undefined"
                 placeholder="No minimum" /></label
@@ -85,12 +115,29 @@ const ranges: Record<string, string> = {
                 v-model="form[key + 'Max']"
                 type="number"
                 step="any"
-                :min="form[key + 'Min'] || 0"
+                :min="
+                  form[key + 'Min'] ||
+                  (String(key).endsWith('Change') ? -100 : 0)
+                "
                 placeholder="No maximum"
             /></label>
           </div>
         </fieldset>
         <div class="filter-grid">
+          <label
+            >Market Activity Score availability<select v-model="form.scored">
+              <option value="">Include all</option>
+              <option value="true">Scored areas</option>
+              <option value="false">Insufficient Data</option>
+            </select></label
+          >
+          <label
+            >Area market data<select v-model="form.marketAvailable">
+              <option value="">Include all areas</option>
+              <option value="true">Published statistics available</option>
+              <option value="false">Insufficient data or unmatched</option>
+            </select></label
+          >
           <label
             >Stories<input
               v-model="form.stories"

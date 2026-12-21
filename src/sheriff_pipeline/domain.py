@@ -91,6 +91,21 @@ class Property(BaseModel):
     parcel_ids: list[str] = Field(default_factory=list)
 
 
+class LegalNotice(BaseModel):
+    """Published role groups within one immutable source sale."""
+
+    plaintiffs: list[str] = Field(default_factory=list)
+    defendants: list[str] = Field(default_factory=list)
+    attorneys: list[str] = Field(default_factory=list)
+    law_firm: str | None = None
+    original_auction_date: date | None = None
+    flags: list[str] = Field(default_factory=list)
+    comments: str | None = None
+    printed_on: date | None = None
+    parser_version: str
+    review: bool = False
+
+
 class SaleRecord(BaseModel):
     """Validated representation of a single sale block."""
 
@@ -111,6 +126,7 @@ class SaleRecord(BaseModel):
         default=None, ge=0, max_digits=14, decimal_places=2
     )
     comments: str | None = None
+    legal: LegalNotice | None = None
     source_page_number: int = Field(ge=1)
     source_end_page_number: int = Field(ge=1)
 
@@ -135,6 +151,7 @@ class ParseResult:
     kind: DocumentType = DocumentType.UNKNOWN
     sale_date: date | None = None
     page_count: int = 0
+    printed_on: date | None = None
     pages_processed: int = 0
     records_detected: int = 0
     records: list[SaleRecord] = field(default_factory=list)

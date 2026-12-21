@@ -20,14 +20,14 @@ from fastapi import HTTPException
 from fastapi.responses import StreamingResponse
 from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
-from openpyxl.styles import Font, PatternFill
+from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from starlette.background import BackgroundTask
 
-from .models import ResearchRow, Search
+from .models import ResearchRow, RollingMarket, Search
 from .queries import (
     ASSESSMENTS,
     CALENDAR,
@@ -58,12 +58,31 @@ class ExportRequest(BaseModel):
         return self
 
 
-class ExportRow(ResearchRow):
+class ExportRow(ResearchRow, RollingMarket):
     """Additional allowed observations at the publication and auction dates."""
 
     land: Decimal | None
     building: Decimal | None
+    neighborhood_name: str | None = None
+    census_tract: str | None = None
+    market_level: str | None = None
+    market_area_id: str | None = None
+    market_area_name: str | None = None
+    market_period: str | None = None
+    market_transactions: int | None = None
+    market_median_price: Decimal | None = None
+    market_median_ppsf: Decimal | None = None
+    market_method: str | None = None
     qualified_count: int | None
+
+    @property
+    def annual_geographic_basis(self) -> str | None:
+        """Identify the approved geographic assignment supplying annual statistics."""
+        if self.rolling_level == "municipality":
+            return "Municipality fallback"
+        if self.rolling_level == "neighborhood":
+            return "Pittsburgh neighborhood"
+        return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,6 +175,32 @@ FIELDS = [
     ("updated_at", "Sheriff record updated (UTC)", "timestamp"),
     ("generated", "Export generated (UTC)", "timestamp"),
     ("state", "State", "text"),
+    ("original_auction_date", "Original auction date", "date"),
+    ("sale_type", "Sale type", "text"),
+    ("sale_type_original", "Original sale type", "text"),
+    ("foreclosure_category", "Foreclosure category", "text"),
+    ("listing_url", "Auction occurrence URL", "url"),
+    ("source_status", "Normalized source status", "text"),
+    ("sale_status_original", "Original status", "text"),
+    ("continued_to", "Postponement date", "date"),
+    ("plaintiffs", "Plaintiff names", "text"),
+    ("defendants", "Defendant names", "text"),
+    ("case_caption", "Case caption", "text"),
+    ("attorneys", "Plaintiff attorney or firm", "text"),
+    ("law_firm", "Law firm (separately identified)", "text"),
+    ("number_of_tracts", "Number of tracts", "count"),
+    ("auction_outcome", "Auction outcome", "text"),
+    ("bidder_class", "Winning bidder class", "text"),
+    ("comments", "Comments", "text"),
+    ("official_flags", "Official document flags", "text"),
+    ("source_url", "Source document URL", "url"),
+    ("source_page_number", "Source page", "count"),
+    ("source_end_page_number", "Source end page", "count"),
+    ("printed_on", "Printed date", "date"),
+    ("result_comments", "Subsequent result comments", "text"),
+    ("result_page", "Subsequent result page", "count"),
+    ("result_flags", "Subsequent result flags", "text"),
+    ("result_printed_on", "Subsequent result printed date", "date"),
     ("ad_published", "Advertisement publication date", "date"),
 ]
 
@@ -170,6 +215,53 @@ for provider_key, provider_spec in PROVIDERS.items():
     FIELDS.append(
         (provider_key + "_link_type", provider_spec.label + " link type", "text")
     )
+
+
+MARKET_FIELDS = [
+    ("neighborhood_name", "Neighborhood", "text"),
+    ("census_tract", "Census tract", "id"),
+    ("market_level", "Market geography used", "text"),
+    ("market_area_id", "Market area identifier", "id"),
+    ("market_area_name", "Market area", "text"),
+    ("market_period", "Market reporting quarter", "text"),
+    ("market_transactions", "Quarterly residential transactions", "count"),
+    ("market_median_price", "Median area sale price", "USD"),
+    ("market_median_ppsf", "Median area price per square foot", "USD/sq ft"),
+    ("market_method", "Market statistics methodology", "text"),
+]
+ROLLING_FIELDS = [
+    ("inventory_status", "Inventory basis (strict or estimated)", "text"),
+    ("inventory_source", "Inventory source", "text"),
+    ("inventory_offset_days", "Inventory days after period end (signed)", "count"),
+    ("rolling_level", "Annual market geography", "text"),
+    ("rolling_area_id", "Annual area identifier", "id"),
+    ("annual_geographic_basis", "Annual geographic selection", "text"),
+    ("reporting_end", "Annual reporting period end", "date"),
+    ("window_months", "Calculation window (months)", "count"),
+    ("refreshed_at", "Market refresh (UTC)", "timestamp"),
+    ("score_version", "Score methodology version", "text"),
+    ("residential_inventory", "Applicable residential inventory", "count"),
+    ("inventory_observed", "Applicable inventory observed", "date"),
+    ("latest_inventory", "Latest residential inventory", "count"),
+    ("latest_inventory_observed", "Latest inventory observed", "date"),
+    ("residential_turnover", "Annual residential turnover (%)", "percent"),
+    ("rolling_transactions", "Rolling eligible sales", "count"),
+    ("distinct_sold", "Distinct residential parcels sold", "count"),
+    ("ppsf_sample", "Sales with historical living area", "count"),
+    ("rolling_median_price", "Rolling median price", "USD"),
+    ("rolling_median_ppsf", "Rolling median price per square foot", "USD/sq ft"),
+    ("annual_price_change", "Annual median price change (%)", "percent"),
+    ("volume_change", "Annual volume change (%)", "percent"),
+    ("three_year_change", "Three-year median price change (%)", "percent"),
+    ("five_year_change", "Five-year median price change (%)", "percent"),
+    ("sales_consistency", "Monthly sales consistency (0 to 1)", "fraction"),
+    ("activity_score", "Market Activity Score", "score"),
+    ("activity_class", "Market activity classification", "text"),
+    ("data_confidence", "Data confidence", "text"),
+    ("active_listings", "Upcoming active listings at refresh", "count"),
+]
+MARKET_FIELDS.extend(ROLLING_FIELDS)
+FIELDS.extend(MARKET_FIELDS)
 
 
 def safe_text(s: str) -> str:
@@ -193,12 +285,19 @@ def export_values(r: ExportRow, stamp: datetime, origin: str) -> list[Value]:
         else f"/listing/{r.listing_id}"
     )
     extras: dict[str, Value] = {
-        "state": "PA",
+        "state": r.situs_state or "PA",
         "ad_published": r.published_at.date()
         if r.document_type == "LISTINGS" and r.published_at
         else None,
         "full_address": ", ".join(
-            x for x in [r.address, r.municipality, "PA", r.zip_code] if x
+            x
+            for x in [
+                r.address,
+                r.postal_city or r.municipality,
+                r.situs_state or "PA",
+                r.zip_code,
+            ]
+            if x
         ),
         "parcels": " | ".join(r.parcel_ids),
         "parcel_count": len(r.parcel_ids),
@@ -215,11 +314,20 @@ def export_values(r: ExportRow, stamp: datetime, origin: str) -> list[Value]:
         else None,
         "generated": stamp,
         "method_url": origin + "/valuation-methodology",
+        "listing_url": origin + f"/listing/{r.listing_id}",
         "property_url": origin + path,
         "ad_url": r.source_url if r.document_type == "LISTINGS" else None,
         "result_url": r.outcome_url
         or (r.source_url if r.document_type == "RESULTS" else None),
     }
+    for role in [
+        "plaintiffs",
+        "defendants",
+        "attorneys",
+        "official_flags",
+        "result_flags",
+    ]:
+        extras[role] = " | ".join(getattr(r, role) or []) or None
     for link in r.navigation().links:
         key = {"sheriff_ad": "ad_url", "sheriff_result": "result_url"}.get(
             link.provider, link.provider + "_url"
@@ -412,7 +520,8 @@ def write_workbook(
     summary = book.create_sheet("Summary")
     dictionary = book.create_sheet("Data Dictionary")
     method = book.create_sheet("Methodology")
-    for sheet in (props, summary, dictionary, method):
+    parties = book.create_sheet("Legal Parties")
+    for sheet in (props, summary, dictionary, method, parties):
         sheet.freeze_panes = "A2"
 
     def heading(sheet_name: str, labels: list[str]) -> None:
@@ -437,6 +546,18 @@ def write_workbook(
             cells.append(cell)
         sheet.append(cells)
 
+    heading(
+        "Legal Parties",
+        [
+            "Listing ID",
+            "Sale number",
+            "Case number",
+            "Published role",
+            "Published name or group",
+        ],
+    )
+    parties.column_dimensions["E"].width = 64
+    party_count = 0
     heading("Properties", [h for _, h, _ in FIELDS])
     # Bound native hyperlinks per worksheet, including future added URL columns.
     sheet_rows = 65000 // sum(unit == "url" for _, _, unit in FIELDS)
@@ -449,6 +570,10 @@ def write_workbook(
     )
     heading("Methodology", ["Subject", "Interpretation"])
     definitions = {
+        "residential_turnover": "Distinct residential parcels sold in twelve months divided by dated residential inventory, times 100.",
+        "activity_score": "Turnover decile among qualified geographic peers. Requires dated inventory and at least 20 sold parcels.",
+        "data_confidence": "Evidence category based on sale samples, dated inventory and the share of active months.",
+        "latest_inventory": "Most recent residential count. Applicable residential inventory supplies the period denominator.",
         "listing_id": "One public identifier for each advertised occurrence.",
         "property_id": "County property identity behind an approved single-parcel match.",
         "parcel_count": "Number of identifiers printed on the sheriff record.",
@@ -457,6 +582,10 @@ def write_workbook(
         "experimental_hi": "Upper historical error bound from the same version and calculation as the experimental point.",
         "per_foot": "Displayed point divided by the dated finished living area.",
         "historical_coverage": "Share of inspected historical sales within parcel-held-out error bounds.",
+        "cost_and_tax_bid": "Published costs and taxes for the entire case. Do not sum repeated parcel rows.",
+        "assessed_value": "County assessment at the observation date, independent of auction and market sales.",
+        "law_firm": "Only separately labelled firms qualify. Combined attorney entries remain intact in the attorney column.",
+        "defendants": "Published role groups separated by |. No ownership inference.",
         "result_price": "Reported case-level outcome, which can cover multiple properties.",
         "assessed_on": "Date of the county observation used to select property features.",
         "previous_price": "Most recent eligible priced single-parcel sale before this auction.",
@@ -492,7 +621,57 @@ def write_workbook(
     towns: Counter[str] = Counter()
     statuses: Counter[str] = Counter()
     parcels = None
+    area_sheet = book.create_sheet("Neighborhood Statistics")
+    area_sheet.freeze_panes = "A2"
+    heading("Neighborhood Statistics", [label for _, label, _ in MARKET_FIELDS[2:]])
+    seen_areas: set[tuple[str | None, str | None, str | None, str | None]] = set()
+    method.append(
+        [
+            "Neighborhood statistics",
+            "Nominal recorded residential sale prices grouped by quarter. Municipality fallback applies when the neighborhood lacks five reported sales. Price per square foot requires positive assessed finished living area.",
+        ]
+    )
     for position, r in enumerate(records):
+        if (r.rolling_area_id or r.market_area_id) and (
+            r.market_level,
+            r.market_area_id,
+            r.rolling_level,
+            r.rolling_area_id,
+        ) not in seen_areas:
+            seen_areas.add(
+                (r.market_level, r.market_area_id, r.rolling_level, r.rolling_area_id)
+            )
+            area_sheet.append(
+                [
+                    v.astimezone(UTC).replace(tzinfo=None)
+                    if isinstance(v, datetime)
+                    else safe_text(v)
+                    if isinstance(v, str)
+                    else v
+                    for v in (getattr(r, field) for field, _, _ in MARKET_FIELDS[2:])
+                ]
+            )
+        for role_label, names in (
+            ("Plaintiff", r.plaintiffs),
+            ("Defendant", r.defendants),
+            ("Attorney for the Plaintiff", r.attorneys),
+            ("Law firm", [r.law_firm] if r.law_firm else None),
+        ):
+            for name in names or []:
+                party_cells = []
+                for party_value in (
+                    str(r.listing_id),
+                    r.sale_number,
+                    r.case_number,
+                    role_label,
+                    name,
+                ):
+                    party_cell = WriteOnlyCell(parties, value=party_value)
+                    party_cell.data_type = "s"
+                    party_cell.alignment = Alignment(wrap_text=True)
+                    party_cells.append(party_cell)
+                parties.append(party_cells)
+                party_count += 1
         if position and position % sheet_rows == 0:
             props.close()
             props = book.create_sheet(f"Properties {position // sheet_rows + 1}")
@@ -516,6 +695,15 @@ def write_workbook(
                 else v,
             )
             if isinstance(v, str):
+                if field in {
+                    "comments",
+                    "result_comments",
+                    "plaintiffs",
+                    "defendants",
+                    "attorneys",
+                    "case_caption",
+                }:
+                    cell.alignment = Alignment(wrap_text=True, vertical="top")
                 cell.data_type = "s"
                 provider = (
                     RESEARCH_KEYS.get(field.removesuffix("_url"))
@@ -560,6 +748,7 @@ def write_workbook(
                 cell = WriteOnlyCell(parcels, value=pin)
                 cell.data_type = "s"
                 parcels.append([str(r.listing_id), cell])
+    parties.auto_filter.ref = f"A1:E{party_count + 1}"
     valued = [r for r in unique.values() if r.estimate is not None]
     for label, value, meaning in [
         ("Generated UTC", stamp.isoformat(), "Export snapshot"),

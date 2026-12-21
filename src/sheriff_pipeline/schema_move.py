@@ -73,6 +73,18 @@ def _revision_relations(revisions: tuple[str, ...]) -> set[str]:
     if revisions in {(), ("0001_postgresql",), ("0002_quality_findings",)}:
         return {*SHERIFF_TABLES, VERSION_TABLE, CURRENT_VIEW}
     required = set(KINDS)
+    if revisions and revisions[0] <= "0008_market_statistics":
+        required.difference_update(("rolling_market_runs", "rolling_market_metrics"))
+    if revisions in {
+        ("0003_assessment_architecture",),
+        ("0004_enrichment",),
+        ("0005_transactions",),
+        ("0006_transaction_ingestion",),
+        ("0007_sale_notice",),
+    }:
+        required.difference_update(
+            ("market_statistic_runs", "market_quarterly_statistics")
+        )
     if revisions in {("0003_assessment_architecture",), ("0004_enrichment",)}:
         required.difference_update((*TRANSACTION_TABLES, *TRANSACTION_VIEWS))
     if revisions == ("0003_assessment_architecture",):

@@ -165,7 +165,7 @@ def test_existing_data_upgrade_downgrade(
                 list(
                     connection.execute(
                         text(
-                            f"SELECT to_jsonb(r) FROM {application_relation(connection, name)} r ORDER BY id"
+                            f"SELECT to_jsonb(r) - 'legal' FROM {application_relation(connection, name)} r ORDER BY id"
                         )
                     ).scalars()
                 )

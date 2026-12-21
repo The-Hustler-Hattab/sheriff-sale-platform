@@ -37,6 +37,13 @@ const make = (id, month) => ({
   parcel_ids: [],
   sale_number: "TEST",
   case_number: "TEST",
+  case_caption: "Example Bank vs. Example Trust",
+  sale_type: "TAX_LIEN",
+  plaintiffs: ["Example Bank"],
+  defendants: ["Example Trust"],
+  attorneys: ["Legal Partners"],
+  comments: "Published remarks",
+
   updated_at: "2026-01-01T00:00:00Z",
 });
 const records = [make(1, "2027-01"), make(2, "2027-01"), make(3, "2026-12")];
@@ -81,6 +88,41 @@ createServer((req, res) => {
       advertised: true,
       count: m === "2027-01" ? 2 : 1,
     }));
+  else if (path === "/rolling-periods") data = ["2026-09-30", "2020-12-31"];
+  else if (
+    path.startsWith("/rolling-market/") ||
+    path.endsWith("/rolling-market")
+  ) {
+    const historical = q.get("end") === "2020-12-31";
+    data = [
+      {
+        rolling_area_id: "68",
+        rolling_level: "neighborhood",
+        reporting_end: historical ? "2020-12-31" : "2026-09-30",
+        refreshed_at: "2026-12-21T00:00:00Z",
+        window_months: 12,
+        rolling_transactions: 28,
+        rolling_median_price: "215000",
+        activity_score: historical ? 6 : null,
+        residential_turnover: historical ? 2.5 : null,
+        data_confidence: historical ? "Moderate" : "Limited",
+        activity_class: historical ? "Moderate Activity" : "Insufficient Data",
+      },
+    ];
+  } else if (path.endsWith("/market") || path.startsWith("/market-overlay/"))
+    data = [
+      {
+        area_name: "Fixture neighborhood",
+        geography: "neighborhood",
+        area_id: "68",
+        sale_quarter: "2025Q4",
+        transactions: 28,
+        properties_sold: 27,
+        area_sample: 23,
+        median_price: "215000",
+        median_ppsf: "180",
+      },
+    ];
   else if (path === "/filters") data = { status: ["ACTIVE"] };
   else if (path === "/listings")
     data = { items: list, total: list.length, page: 1, limit: 24 };
@@ -93,4 +135,4 @@ createServer((req, res) => {
   else data = [];
   res.setHeader("Content-Type", "application/json");
   res.end(JSON.stringify(data));
-}).listen(8174, "127.0.0.1");
+}).listen(Number(process.env.MARKET_TEST_API_PORT || 8174), "127.0.0.1");

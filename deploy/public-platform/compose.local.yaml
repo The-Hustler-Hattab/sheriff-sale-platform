@@ -1,0 +1,21 @@
+name: sheriff-local
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/public-platform/Dockerfile.api
+    restart: unless-stopped
+    environment:
+      PUBLIC_DATABASE_URL: ${PUBLIC_DATABASE_URL:-${POSTGRES_URL:?Set PUBLIC_DATABASE_URL for the dedicated reader}}
+      PUBLIC_EXPERIMENTAL_ESTIMATES: "1"
+      PUBLIC_SITE_ORIGIN: http://localhost:3000
+  web:
+    build: ../../apps/web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NUXT_API_ORIGIN: http://api:8000
+      NUXT_PUBLIC_SITE_ORIGIN: http://localhost:3000
+    ports:
+      - "127.0.0.1:3000:3000"

@@ -1,0 +1,328 @@
+{
+  "2019": {
+    "year": 2019,
+    "inventory_source": "1bded4174351f5daa033dfec5f4dd96915f9758c29176be67822fbe5b101145a",
+    "inventory_observed": "2019-12-01",
+    "retrospective": true,
+    "results": {
+      "municipality": {
+        "evaluated": 130,
+        "distribution": {
+          "insufficient": 91,
+          "6": 7,
+          "4": 6,
+          "7": 6,
+          "8": 8,
+          "2": 2,
+          "5": 5,
+          "3": 5
+        },
+        "threshold_sensitivity": {
+          "10": 39,
+          "20": 39,
+          "30": 25,
+          "50": 15
+        },
+        "equal_weight_changes": 14,
+        "components": {
+          "turnover": {
+            "min": 0.003193504276407987,
+            "median": 0.007067137809187279,
+            "max": 0.013568023469013568
+          },
+          "volume_growth": {
+            "min": -0.646551724137931,
+            "median": -0.33859649122807023,
+            "max": 0.16216216216216206
+          },
+          "price_change": {
+            "min": -0.37018255578093306,
+            "median": 0.028937728937728835,
+            "max": 0.2710869565217391
+          },
+          "ppsf_change": {
+            "min": -0.1910225317198948,
+            "median": 0.03788376915684588,
+            "max": 0.25374149659863954
+          },
+          "momentum": {
+            "min": -0.7307692307692308,
+            "median": -0.375,
+            "max": 0.10000000000000009
+          }
+        }
+      },
+      "neighborhood": {
+        "evaluated": 90,
+        "distribution": {
+          "insufficient": 90
+        },
+        "threshold_sensitivity": {
+          "10": 0,
+          "20": 0,
+          "30": 0,
+          "50": 0
+        },
+        "equal_weight_changes": 0
+      },
+      "tract": {
+        "evaluated": 387,
+        "distribution": {
+          "insufficient": 369,
+          "5": 9,
+          "6": 2,
+          "7": 2,
+          "8": 1,
+          "4": 3,
+          "10": 1
+        },
+        "threshold_sensitivity": {
+          "10": 18,
+          "20": 18,
+          "30": 0,
+          "50": 0
+        },
+        "equal_weight_changes": 6,
+        "components": {
+          "turnover": {
+            "min": 0.0072992700729927005,
+            "median": 0.010669316926002636,
+            "max": 0.019319227230910764
+          },
+          "volume_growth": {
+            "min": -0.5471698113207547,
+            "median": -0.3172669491525424,
+            "max": 0.08000000000000007
+          },
+          "price_change": {
+            "min": -0.37054695451866926,
+            "median": 0.015454545454545499,
+            "max": 0.6633906633906634
+          },
+          "ppsf_change": {
+            "min": -0.158101158101158,
+            "median": 0.07908569150422518,
+            "max": 0.20710462235239535
+          },
+          "momentum": {
+            "min": -0.875,
+            "median": -0.33333333333333337,
+            "max": 1.6666666666666665
+          }
+        }
+      },
+      "zcta": {
+        "evaluated": 114,
+        "distribution": {
+          "insufficient": 62,
+          "8": 6,
+          "4": 6,
+          "3": 9,
+          "5": 6,
+          "6": 10,
+          "7": 13,
+          "2": 2
+        },
+        "threshold_sensitivity": {
+          "10": 52,
+          "20": 52,
+          "30": 35,
+          "50": 19
+        },
+        "equal_weight_changes": 22,
+        "components": {
+          "turnover": {
+            "min": 0.0019331676332504833,
+            "median": 0.005789067601066156,
+            "max": 0.010552697533306952
+          },
+          "volume_growth": {
+            "min": -0.6470588235294117,
+            "median": -0.37904542398924423,
+            "max": 0.15999999999999992
+          },
+          "price_change": {
+            "min": -0.4067245119305857,
+            "median": 0.017918513293336935,
+            "max": 0.5
+          },
+          "ppsf_change": {
+            "min": -0.33424038195678807,
+            "median": 0.005642663911219592,
+            "max": 0.2793049205786533
+          },
+          "momentum": {
+            "min": -0.7727272727272727,
+            "median": -0.4285714285714286,
+            "max": 0.4285714285714286
+          }
+        }
+      }
+    }
+  },
+  "2020": {
+    "year": 2020,
+    "inventory_source": "bada10f0e9b57743e797af29b1f11d88d2b99307a84116d826afb310ef3c7688",
+    "inventory_observed": "2020-12-01",
+    "retrospective": true,
+    "results": {
+      "municipality": {
+        "evaluated": 130,
+        "distribution": {
+          "insufficient": 91,
+          "7": 12,
+          "6": 6,
+          "9": 1,
+          "2": 3,
+          "10": 1,
+          "3": 3,
+          "8": 1,
+          "5": 4,
+          "4": 8
+        },
+        "threshold_sensitivity": {
+          "10": 39,
+          "20": 39,
+          "30": 26,
+          "50": 15
+        },
+        "equal_weight_changes": 15,
+        "components": {
+          "turnover": {
+            "min": 0.009045539613225203,
+            "median": 0.019820377825952307,
+            "max": 0.03067600833175535
+          },
+          "volume_growth": {
+            "min": 0.6486486486486487,
+            "median": 1.6363636363636362,
+            "max": 2.727272727272727
+          },
+          "price_change": {
+            "min": -0.006451612903225823,
+            "median": 0.13249865144933715,
+            "max": 0.8415458937198068
+          },
+          "ppsf_change": {
+            "min": -0.12474195986951775,
+            "median": 0.10409418273758364,
+            "max": 0.5517884131907522
+          },
+          "momentum": {
+            "min": 0.7777777777777777,
+            "median": 2.6,
+            "max": 7.75
+          }
+        }
+      },
+      "neighborhood": {
+        "evaluated": 90,
+        "distribution": {
+          "insufficient": 90
+        },
+        "threshold_sensitivity": {
+          "10": 0,
+          "20": 0,
+          "30": 0,
+          "50": 0
+        },
+        "equal_weight_changes": 0
+      },
+      "tract": {
+        "evaluated": 387,
+        "distribution": {
+          "insufficient": 369,
+          "7": 1,
+          "8": 3,
+          "9": 2,
+          "5": 6,
+          "4": 3,
+          "3": 2,
+          "2": 1
+        },
+        "threshold_sensitivity": {
+          "10": 18,
+          "20": 18,
+          "30": 0,
+          "50": 0
+        },
+        "equal_weight_changes": 4,
+        "components": {
+          "turnover": {
+            "min": 0.01288433382137628,
+            "median": 0.021706967798289966,
+            "max": 0.0343092406221409
+          },
+          "volume_growth": {
+            "min": -0.04761904761904767,
+            "median": 1.380952380952381,
+            "max": 2.0
+          },
+          "price_change": {
+            "min": -0.20046423296054017,
+            "median": 0.12349134978391685,
+            "max": 1.0889748549323017
+          },
+          "ppsf_change": {
+            "min": -0.12474195986951775,
+            "median": 0.07052873334486987,
+            "max": 0.39053698044469876
+          },
+          "momentum": {
+            "min": -0.375,
+            "median": 1.488888888888889,
+            "max": 8.5
+          }
+        }
+      },
+      "zcta": {
+        "evaluated": 114,
+        "distribution": {
+          "insufficient": 62,
+          "5": 8,
+          "6": 18,
+          "2": 3,
+          "4": 9,
+          "3": 2,
+          "7": 8,
+          "9": 1,
+          "8": 3
+        },
+        "threshold_sensitivity": {
+          "10": 52,
+          "20": 52,
+          "30": 35,
+          "50": 19
+        },
+        "equal_weight_changes": 16,
+        "components": {
+          "turnover": {
+            "min": 0.005662972251435968,
+            "median": 0.016763204904203362,
+            "max": 0.027989252127183162
+          },
+          "volume_growth": {
+            "min": 0.8333333333333333,
+            "median": 1.7672672672672671,
+            "max": 3.5999999999999996
+          },
+          "price_change": {
+            "min": -0.04398289554062307,
+            "median": 0.1419095739869094,
+            "max": 0.9076923076923078
+          },
+          "ppsf_change": {
+            "min": -0.06474050294275013,
+            "median": 0.15908530914185792,
+            "max": 0.7150756320213054
+          },
+          "momentum": {
+            "min": 0.8,
+            "median": 2.4772727272727275,
+            "max": 10.6
+          }
+        }
+      }
+    }
+  }
+}

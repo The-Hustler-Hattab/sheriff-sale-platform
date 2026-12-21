@@ -114,6 +114,10 @@ export const guides: Record<
     summary: "Property research without an account.",
     sections: [
       [
+        "Sheriff notices",
+        "Reports and downloads show published case roles and screened remarks. Names do not establish ownership. Party filters appear in shared search URLs.",
+      ],
+      [
         "Saved properties",
         "Saving a property stores the card on your device using browser local storage. Remove a saved item with its bookmark button or clear site storage in your browser.",
       ],

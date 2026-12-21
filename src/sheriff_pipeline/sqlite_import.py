@@ -144,8 +144,11 @@ def _legacy_columns(table: Table) -> list[Column[object]]:
     return [
         column
         for column in table.columns
-        if table.name != "quarantine_records"
-        or column.name not in {"category", "fingerprint"}
+        if column.name != "legal"
+        and (
+            table.name != "quarantine_records"
+            or column.name not in {"category", "fingerprint"}
+        )
     ]
 
 
@@ -433,7 +436,7 @@ def _verify_view(
         ids = [row[0] for row in rows]
         vals = connection.execute(
             text(f"""
-            SELECT r.id, v.id IS NOT NULL, v.id IS NULL OR to_jsonb(r) = to_jsonb(v)
+            SELECT r.id, v.id IS NOT NULL, v.id IS NULL OR (to_jsonb(r) - 'legal') = to_jsonb(v)
             FROM {sales} r
             LEFT JOIN {view} v ON v.id = r.id WHERE r.id = ANY(:ids)
         """),

@@ -110,3 +110,60 @@ test("clipboard fallback leaves the exact property link selectable", async ({
   await expect(panel.getByLabel("Text to copy")).toBeFocused();
   await expect(panel.getByLabel("Text to copy")).toHaveValue(page.url());
 });
+for (const width of [390, 768, 1440]) {
+  test("Legal notice at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/listing/1");
+    await expect(
+      page.getByRole("heading", { name: "Sheriff Sale & Legal Information" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Example Bank vs. Example Trust"),
+    ).toBeVisible();
+    await expect(page.getByText("Published remarks")).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  });
+}
+for (const width of [390, 1440]) {
+  test(
+    "market overlays and listing history at " + width,
+    async ({ page }, testInfo) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/sheriff-sales");
+      if (width < 600)
+        await page.getByRole("button", { name: "Show map" }).click();
+      const selector = page.getByLabel("Map layer");
+      await selector.selectOption("median_price");
+      await page.getByLabel("Market geography").selectOption("neighborhood");
+      await expect(page.locator(".market-controls")).toContainText("2025Q4");
+      await page
+        .locator(".county-map")
+        .screenshot({ path: testInfo.outputPath("market-map.png") });
+      await selector.selectOption("activity_score");
+      await expect(page.locator(".market-controls")).toContainText(
+        "2026-09-30",
+      );
+      await page.getByLabel("Annual period").selectOption("2020-12-31");
+      await selector.selectOption("residential_turnover");
+      await expect(page.locator(".market-controls")).toContainText(
+        "2020-12-31",
+      );
+      await selector.selectOption("standard");
+      await expect(page.getByLabel("Market geography")).toHaveCount(0);
+      if (width < 600)
+        await page.getByRole("button", { name: "Show list" }).click();
+      await page
+        .getByRole("link", { name: "Synthetic 1 Lane" })
+        .first()
+        .click();
+      await expect(
+        page.getByRole("heading", { name: "Neighborhood Market Intelligence" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Fixture neighborhood" }),
+      ).toBeVisible();
+    },
+  );
+}

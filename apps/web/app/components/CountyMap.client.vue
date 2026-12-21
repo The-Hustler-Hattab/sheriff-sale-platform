@@ -7,7 +7,7 @@ import maplibregl, {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Crosshair, MapPin, X, LocateFixed, Layers } from "lucide-vue-next";
-import type { Marker } from "~~/shared/types";
+import type { Marker, RollingMarket } from "~~/shared/types";
 import { propertyPath, money, readable, reason } from "~~/shared/format";
 const props = defineProps<{
   points: Marker[];
@@ -20,6 +20,64 @@ const emit = defineEmits<{ select: [number]; area: [string] }>();
 const config = useRuntimeConfig().public;
 const container = ref<HTMLElement>();
 const notice = ref("");
+const marketMetric = ref<
+  | "activity_score"
+  | "residential_turnover"
+  | "standard"
+  | "median_price"
+  | "median_ppsf"
+  | "transactions"
+  | "change_1y"
+  | "change_3y"
+  | "change_5y"
+>("standard");
+const marketEnd = ref("");
+const periods = ref<string[]>([]);
+const annualMetric = computed(
+  () =>
+    marketMetric.value === "activity_score" ||
+    marketMetric.value === "residential_turnover",
+);
+const annualCache = new Map<string, RollingMarket[]>();
+const annualById = ref(new Map<string, RollingMarket>());
+const marketLevel = ref("municipality");
+const mapReady = ref(false);
+const overlayMessage = ref("");
+const areaInfo = ref("");
+const selectedArea = ref<{ code: string; name: string; row?: MarketRow }>();
+type MarketRow = {
+  area_id: string;
+  sale_quarter: string;
+  transactions: number;
+  change_1y: string | null;
+  change_3y: string | null;
+  change_5y: string | null;
+  median_price: string;
+  median_ppsf: string | null;
+};
+const cachedLayers = new Map<string, GeoJSON.FeatureCollection>();
+const cachedMetrics = new Map<string, MarketRow[]>();
+const legend = computed(() =>
+  marketMetric.value === "activity_score"
+    ? [3, 5, 7, 9]
+    : marketMetric.value === "residential_turnover"
+      ? [1, 2, 3, 5]
+      : marketMetric.value.startsWith("change_")
+        ? [-10, 0, 10, 25]
+        : marketMetric.value === "transactions"
+          ? [5, 15, 30, 60]
+          : marketMetric.value === "median_ppsf"
+            ? [50, 100, 175, 250]
+            : [75000, 150000, 250000, 400000],
+);
+const palette = [
+  "#d1d5db",
+  "#eff3ff",
+  "#bdd7e7",
+  "#6baed6",
+  "#2171b5",
+  "#08306b",
+];
 const moved = ref(false);
 const picked = ref<Marker>();
 const route = useRoute();
@@ -199,6 +257,36 @@ onMounted(() => {
         "Some map layers could not load. Property records are available in the list.";
     });
     m.on("load", () => {
+      mapReady.value = true;
+      const describe = (event: maplibregl.MapMouseEvent) => {
+        if (!m.getLayer("market-fill")) return;
+        const p = m.queryRenderedFeatures(event.point, {
+          layers: ["market-fill"],
+        })[0]?.properties;
+        areaInfo.value = p ? p.name + " · " + p.value : "";
+      };
+      m.on("mousemove", describe);
+      m.on("click", (event) => {
+        describe(event);
+        if (
+          !m.getLayer("market-fill") ||
+          m.queryRenderedFeatures(event.point, { layers: ["groups", "dots"] })
+            .length
+        )
+          return;
+        const p = m.queryRenderedFeatures(event.point, {
+          layers: ["market-fill"],
+        })[0]?.properties;
+        selectedArea.value = p
+          ? {
+              code: String(p.code),
+              name: String(p.name),
+              row: cachedMetrics
+                .get(marketLevel.value)
+                ?.find((r) => r.area_id === String(p.code)),
+            }
+          : undefined;
+      });
       m.addSource("parcels", {
         type: "geojson",
         data: data(),
@@ -337,6 +425,103 @@ watch(
   },
 );
 watch(() => props.highlight, setHighlight);
+watch(
+  [mapReady, marketMetric, marketLevel, marketEnd],
+  async (_, __, cleanup) => {
+    const m = map;
+    if (!m || !mapReady.value) return;
+    let active = true;
+    cleanup(() => {
+      active = false;
+    });
+    for (const id of ["market-outline", "market-fill"])
+      if (m.getLayer(id)) m.removeLayer(id);
+    if (m.getSource("market")) m.removeSource("market");
+    areaInfo.value = "";
+    selectedArea.value = undefined;
+    overlayMessage.value = "";
+    const metric = marketMetric.value,
+      level = marketLevel.value;
+    if (metric === "standard") return;
+    overlayMessage.value = "Loading market data…";
+    try {
+      const end = annualMetric.value ? marketEnd.value : "";
+      const cacheKey = level + "-" + end;
+      const [geo, stats, annual, availablePeriods] = await Promise.all([
+        cachedLayers.get(level) ??
+          $fetch<GeoJSON.FeatureCollection>("/market/" + level + ".geojson"),
+        cachedMetrics.get(level) ??
+          $fetch<MarketRow[]>("/api/v1/market-overlay/" + level),
+        annualCache.get(cacheKey) ??
+          $fetch<RollingMarket[]>("/api/v1/rolling-market/" + level, {
+            query: end ? { end } : {},
+          }),
+        periods.value.length
+          ? periods.value
+          : $fetch<string[]>("/api/v1/rolling-periods"),
+      ]);
+      cachedLayers.set(level, geo);
+      cachedMetrics.set(level, stats);
+      if (!active) return;
+      annualCache.set(cacheKey, annual);
+      periods.value = availablePeriods;
+      annualById.value = new Map(annual.map((a) => [a.rolling_area_id, a]));
+      const byId = new Map(stats.map((row) => [row.area_id, row]));
+      const features = geo.features.map((f) => {
+        const row = byId.get(String(f.properties?.code));
+        const value =
+          metric === "activity_score" || metric === "residential_turnover"
+            ? annualById.value.get(String(f.properties?.code))?.[metric]
+            : row?.[metric];
+        const index =
+          value == null
+            ? 0
+            : 1 + legend.value.filter((limit) => Number(value) >= limit).length;
+        return {
+          ...f,
+          properties: {
+            ...f.properties,
+            value:
+              value == null
+                ? "Insufficient data"
+                : Number(value).toLocaleString("en-US", {
+                    maximumFractionDigits: 2,
+                  }),
+            color: palette[index],
+          },
+        };
+      });
+      m.addSource("market", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features },
+      });
+      m.addLayer(
+        {
+          id: "market-fill",
+          type: "fill",
+          source: "market",
+          paint: { "fill-color": ["get", "color"], "fill-opacity": 0.6 },
+        },
+        "groups",
+      );
+      m.addLayer(
+        {
+          id: "market-outline",
+          type: "line",
+          source: "market",
+          paint: { "line-color": "#53657b", "line-width": 0.8 },
+        },
+        "groups",
+      );
+      overlayMessage.value =
+        (annualMetric.value
+          ? annual[0]?.reporting_end + (annual.some(a => a.inventory_status === "Estimated") ? " · Estimated using later inventory" : "")
+          : stats[0]?.sale_quarter) ?? "Insufficient data";
+    } catch {
+      if (active) overlayMessage.value = "Market data could not load.";
+    }
+  },
+);
 onBeforeUnmount(() => {
   clearTimeout(timer);
   observer?.disconnect();
@@ -352,6 +537,107 @@ onBeforeUnmount(() => {
     />
     <div class="map-title">
       <Layers :size="16" /> {{ detail ? "Parcel location" : "Parcel map" }}
+    </div>
+    <div v-if="!detail" class="market-controls">
+      <label
+        >Map layer
+        <select v-model="marketMetric">
+          <option value="standard">Standard property map</option>
+          <option value="activity_score">Market Activity Score</option>
+          <option value="residential_turnover">
+            Annual residential turnover (%)
+          </option>
+          <option value="median_price">Median sale price ($)</option>
+          <option value="median_ppsf">Median price per square foot ($)</option>
+          <option value="transactions">Residential sales volume</option>
+          <option v-for="n in [1, 3, 5]" :key="n" :value="'change_' + n + 'y'">
+            {{ n }}-year price change (same quarter, %)
+          </option>
+        </select></label
+      >
+      <template v-if="marketMetric !== 'standard'">
+        <label v-if="annualMetric"
+          >Annual period<select v-model="marketEnd">
+            <option value="">Latest complete period</option>
+            <option v-for="p in periods.slice(1)" :key="p" :value="p">
+              {{ p }}
+            </option>
+          </select></label
+        >
+        <select v-model="marketLevel" aria-label="Market geography">
+          <option value="municipality">Municipalities</option>
+          <option value="neighborhood">Pittsburgh neighborhoods</option>
+          <option value="tract">Census tracts</option>
+          <option value="zcta">ZIP Code Tabulation Areas</option>
+        </select>
+        <small>{{ overlayMessage }} · {{ areaInfo }}</small>
+        <div v-if="selectedArea" class="market-area-summary">
+          <strong>{{ selectedArea.name }}</strong> · {{ marketLevel }}
+          <template v-if="annualById.get(selectedArea.code)">
+            <p>
+              Score
+              {{
+                annualById.get(selectedArea.code)?.activity_score ??
+                "Insufficient Data"
+              }}
+              · Confidence
+              {{ annualById.get(selectedArea.code)?.data_confidence }}
+            </p>
+            <p>
+              {{
+                annualById.get(selectedArea.code)?.rolling_transactions
+              }}
+              sales · Median
+              {{
+                money(annualById.get(selectedArea.code)?.rolling_median_price)
+              }}
+              · Active listings
+              {{
+                annualById.get(selectedArea.code)?.active_listings ??
+                "Unavailable"
+              }}
+            </p>
+            <p>{{ annualById.get(selectedArea.code)?.inventory_status }} · Inventory {{ annualById.get(selectedArea.code)?.inventory_observed ?? "unavailable" }} · {{ annualById.get(selectedArea.code)?.score_version }}</p>
+            <p>
+              Annual turnover
+              {{ annualById.get(selectedArea.code)?.residential_turnover == null
+                ? "Insufficient Data"
+                : Number(annualById.get(selectedArea.code)?.residential_turnover).toFixed(2) + "%" }}
+            </p>
+            <p>
+              12 months ending
+              {{ annualById.get(selectedArea.code)?.reporting_end }} · Updated
+              {{ annualById.get(selectedArea.code)?.refreshed_at.slice(0, 10) }}
+            </p>
+          </template>
+          <NuxtLink
+            :to="{
+              path: route.path,
+              query: {
+                ...route.query,
+                areaLevel: marketLevel,
+                areaCode: selectedArea.code,
+                page: undefined,
+              },
+            }"
+            >View properties in this area</NuxtLink
+          >
+          <button @click="selectedArea = undefined">Close</button>
+        </div>
+        <small
+          ><span v-for="(color, i) in palette" :key="color" class="market-bin"
+            ><i :style="{ background: color }" />{{
+              i === 0 ? "N/A" : i === 1 ? "<" + legend[0] : legend[i - 2] + "+"
+            }}</span
+          ></small
+        >
+        <small
+          >Boundaries from U.S. Census Bureau and
+          <a href="https://data.wprdc.org/dataset/neighborhoods2"
+            >City of Pittsburgh (CC BY)</a
+          >, simplified.</small
+        >
+      </template>
     </div>
     <button v-if="moved && !detail" class="search-area" @click="area">
       <Crosshair :size="15" />Search this area
@@ -403,3 +689,32 @@ onBeforeUnmount(() => {
     </aside>
   </div>
 </template>
+<style scoped>
+.market-controls {
+  position: absolute;
+  top: 3.4rem;
+  left: 0.65rem;
+  z-index: 2;
+  background: white;
+  color: #162f55;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.4rem;
+  display: grid;
+  gap: 0.35rem;
+  max-width: 78%;
+  box-shadow: 0 2px 8px #182f4930;
+}
+.market-controls select {
+  max-width: 100%;
+}
+.market-bin {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.3rem;
+  gap: 0.15rem;
+}
+.market-bin i {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+</style>

@@ -50,6 +50,9 @@ def test_schema_initialization_and_compatibility(postgres_engine: Engine) -> Non
             "0004_enrichment",
             "0005_transactions",
             "0006_transaction_ingestion",
+            "0007_sale_notice",
+            "0008_market_statistics",
+            "0009_rolling_market",
         )
         with pytest.raises(DatabaseError, match="db upgrade"):
             require_schema(connection)
@@ -408,9 +411,7 @@ def test_move_preserves_data_view_and_sequence(
                 and first.source_counts == first.destination_counts
             )
             require_schema(destination)
-            assert revision_status(destination).current == (
-                "0006_transaction_ingestion",
-            )
+            assert revision_status(destination).current == ("0009_rolling_market",)
             assert (
                 destination.scalar(
                     text(

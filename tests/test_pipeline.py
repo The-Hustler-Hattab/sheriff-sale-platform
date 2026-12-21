@@ -375,3 +375,122 @@ def test_empty_property_extraction_without_native_cells_is_blocking() -> None:
     assert not result.confirmed_property_omissions
     assert result.records == []
     assert any(f.category == FindingCategory.PARSER_FAILURE for f in result.findings)
+
+
+@pytest.mark.parametrize(
+    "description,normalized",
+    [
+        ("Mortgage Foreclosure", "MORTGAGE_FORECLOSURE"),
+        ("Sci Fa Sur Tax Lien", "TAX_LIEN"),
+    ],
+)
+def test_legal_notice(description: str, normalized: str) -> None:
+    """Read aligned role groups, preserve wraps and suppress sensitive remarks."""
+    from sheriff_pipeline.database import SaleRow
+    from sheriff_pipeline.notice_backfill import enrich
+
+    rows = _county_rows()[:-1]
+    rows[9] = (149, 81, "Real Estate Sale - " + description)
+    rows.extend(
+        [
+            (167, 100, "Attorney for the Plaintiff:"),
+            (308, 100, "Defendant(s):"),
+            (17, 113, "Example Bank, N.A.; A"),
+            (17, 125, "Trust"),
+            (167, 113, "Law &"),
+            (167, 125, "Partners"),
+            (308, 113, "Doe, A; Doe, B"),
+            (670, 85, "X"),
+            (17, 144, "Comments: DOB 1/1/1970"),
+            (16, 595, "Printed: 12/8/2026"),
+        ]
+    )
+    parsed = parse_pdf(_pdf([rows]))
+    assert not parsed.has_errors
+    record = parsed.records[0]
+    assert record.sale_type == normalized
+    legal = record.legal
+    assert legal and legal.plaintiffs == ["Example Bank, N.A.", "A Trust"]
+    assert legal.attorneys == ["Law & Partners"] and legal.defendants == [
+        "Doe, A",
+        "Doe, B",
+    ]
+    assert legal.flags == ["Svs"] and legal.review and not legal.comments
+    assert str(legal.printed_on) == "2026-12-08"
+    row = SaleRow(
+        sale_number=record.sale_number,
+        case_number=record.case_number,
+        sale_date=record.sale_date,
+    )
+    assert enrich([row], parsed, False)["enriched"] == 1 and row.legal is None
+    assert enrich([row], parsed, True)["enriched"] == 1
+    assert enrich([row], parsed, True)["unchanged"] == 1
+    row.case_number = "another"
+    assert enrich([row], parsed, True)["failed"] == 1
+
+
+def test_notice_continuation_and_missing_roles() -> None:
+    """Read a wrapped name on the next page without capturing the following case."""
+    first = _county_rows()[:-1] + [
+        (167, 100, "Attorney for the Plaintiff:"),
+        (308, 100, "Defendant(s):"),
+        (17, 113, "Example"),
+        (308, 113, "Estate of Doe"),
+    ]
+    second = [(17, 40, "Date of Sale: Monday, January 4, 2027"), (17, 55, "Bank")] + [
+        (x, y + 40, s) for x, y, s in _county_rows(sale="56DEC19")[1:]
+    ]
+    parsed = parse_pdf(_pdf([first, second]))
+    assert not parsed.has_errors
+    one, two = parsed.records
+    assert (
+        one.legal
+        and one.legal.plaintiffs == ["Example Bank"]
+        and one.legal.attorneys == []
+    )
+    assert two.legal and two.legal.defendants == [] and two.legal.plaintiffs == []
+
+
+@pytest.mark.postgres
+def test_notice_backfill_cli(
+    tmp_path: Path,
+    postgres_database: Database,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Exercise archive selection, preview, committed enrichment and a safe retry."""
+    from datetime import UTC, datetime
+
+    from sheriff_pipeline.domain import Candidate
+    from sheriff_pipeline.notice_backfill import main
+    from sheriff_pipeline.postgres import configured_schema
+    from sheriff_pipeline.storage import content_hash
+
+    data = _pdf([_county_rows()])
+    path = Path("saved.pdf")
+    (tmp_path / path).write_bytes(data)
+    db = postgres_database
+    doc = db.register(
+        Candidate.model_validate({"url": PDF_URL}),
+        content_hash(data),
+        len(data),
+        path,
+        datetime.now(UTC),
+    )
+    parsed = parse_pdf(data)
+    parsed.records[0].legal = None
+    db.save_attempt(doc.id, parsed, path, "1.1.0")
+    monkeypatch.setenv(
+        "POSTGRES_URL", db.engine.url.render_as_string(hide_password=False)
+    )
+    monkeypatch.setenv("POSTGRES_SCHEMA", configured_schema(db.engine))
+    monkeypatch.setenv("SHERIFF_DATA_DIR", str(tmp_path))
+    for args, expected in [
+        (["--month", "2027-01"], '"enriched": 1'),
+        (["--document", str(doc.id), "--apply"], '"enriched": 1'),
+        (["--apply"], '"unchanged": 1'),
+    ]:
+        monkeypatch.setattr("sys.argv", ["notice_backfill", *args])
+        main()
+        assert expected in capsys.readouterr().out
+    assert db.integrity_issues() == []

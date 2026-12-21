@@ -4,8 +4,10 @@ import os
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from datetime import date
+from decimal import Decimal
 from typing import Annotated, Literal
 
+import httpx
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
@@ -14,9 +16,12 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import SQLAlchemyError
 
+from .documents import available_advertisement
 from .exports import ExportRequest, export_response
 from .models import (
     FACETS,
+    AreaOverlay,
+    AreaQuarter,
     Assessment,
     Auction,
     Card,
@@ -29,6 +34,7 @@ from .models import (
     Place,
     ResearchDetail,
     ResearchRow,
+    RollingMarket,
     Search,
     SitemapRecord,
     Valuation,
@@ -44,6 +50,9 @@ from .queries import (
     filters,
     rows,
 )
+
+MARKET_STATISTICS = "sheriff_sale_public.market_quarterly_statistics"
+MARKET_AREAS = "sheriff_sale_public.listing_market_areas"
 
 
 def create_app(engine: Engine | None = None) -> FastAPI:
@@ -109,6 +118,123 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     router = APIRouter(prefix="/api/v1")
     DB = Annotated[Connection, Depends(connection, scope="function")]
     Filters = Annotated[Search, Query()]
+
+    @router.get("/listings/{listing_id}/market")
+    def listing_market(db: DB, listing_id: int) -> list[AreaQuarter]:
+        """Prefer the neighborhood if the latest quarter meets the public sample threshold."""
+        relation = MARKET_STATISTICS
+        return rows(
+            db,
+            AreaQuarter,
+            f"""WITH preferred AS (
+            SELECT s.geography,s.area_id FROM {MARKET_AREAS} l
+            JOIN {relation} s ON ((s.geography='neighborhood' AND s.area_id=l.neighborhood)
+                OR (s.geography='municipality' AND s.area_id=l.municipality))
+            WHERE l.listing_id=:id AND s.sale_quarter=(SELECT max(sale_quarter) FROM {relation} WHERE geography='county')
+            ORDER BY (s.geography='neighborhood') DESC LIMIT 1)
+            SELECT {columns(AreaQuarter)} FROM {relation} JOIN preferred USING(geography,area_id)
+            ORDER BY sale_quarter DESC LIMIT 24""",
+            {"id": listing_id},
+        )
+
+    @router.get("/rolling-periods")
+    def rolling_periods(db: DB) -> list[date]:
+        """Historical annual inventory observations and the latest defensible sales period."""
+        relation = LISTINGS.rsplit(".", 1)[0] + ".rolling_market_history"
+        return [
+            r[0]
+            for r in db.execute(
+                text(f"SELECT DISTINCT reporting_end FROM {relation} ORDER BY 1 DESC")
+            )
+        ]
+
+    @router.get("/rolling-market/{geography}")
+    def rolling_map(
+        db: DB,
+        geography: Literal["county", "municipality", "neighborhood", "tract", "zcta"],
+        end: date | None = None,
+    ) -> list[RollingMarket]:
+        """Read annual observations at one geography and reporting date."""
+        schema = LISTINGS.rsplit(".", 1)[0]
+        source = schema + (
+            ".dashboard_market_current" if end is None else ".rolling_market_history"
+        )
+        where = "geography=:level AND window_months=12"
+        params: dict[str, str | int | float | Decimal | bool | date] = {
+            "level": geography
+        }
+        if end is not None:
+            where += " AND reporting_end=:end"
+            params["end"] = end
+        fields = ", ".join(
+            (
+                {
+                    "inventory_status": "CASE WHEN inventory_observed IS NULL THEN 'Unavailable' ELSE 'Strict' END inventory_status",
+                    "inventory_offset_days": "inventory_observed-reporting_end inventory_offset_days",
+                    "inventory_source": "CASE WHEN inventory_observed IS NOT NULL THEN 'Allegheny County Property Assessments (WPRDC)' END inventory_source",
+                }.get(k, k)
+                if end is not None
+                else k
+            )
+            for k in RollingMarket.model_fields
+            if k not in {"rolling_level", "rolling_area_id", "active_listings"}
+        )
+        active = "active_listings" if end is None else "NULL::integer active_listings"
+        return rows(
+            db,
+            RollingMarket,
+            f"SELECT geography rolling_level,area_id rolling_area_id,{fields},{active} FROM {source} WHERE {where} ORDER BY area_id",
+            params,
+        )
+
+    @router.get("/listings/{listing_id}/rolling-market")
+    def rolling_listing(db: DB, listing_id: int) -> list[RollingMarket]:
+        """Return the defensible annual geography or an empty list for an unmatched parcel."""
+        return rows(
+            db,
+            RollingMarket,
+            f"SELECT {columns(RollingMarket)} FROM {LISTINGS} WHERE listing_id=:id AND rolling_area_id IS NOT NULL",
+            {"id": listing_id},
+        )
+
+    @router.get("/market-overlay/{geography}")
+    def market_overlay(
+        db: DB, geography: Literal["municipality", "neighborhood", "tract", "zcta"]
+    ) -> list[AreaOverlay]:
+        """Compare the latest common quarter with the same quarter of earlier years."""
+        relation = MARKET_STATISTICS
+        return rows(
+            db,
+            AreaOverlay,
+            f"""WITH periods AS MATERIALIZED
+            (SELECT * FROM {relation} WHERE geography=:level), current_period AS
+            (SELECT max(sale_quarter) period FROM {relation} WHERE geography='county')
+            SELECT c.*,
+            CASE WHEN least(c.transactions,p1.transactions)>=20 THEN 100*(c.median_price/nullif(p1.median_price,0)-1) END change_1y,
+            CASE WHEN least(c.transactions,p3.transactions)>=20 THEN 100*(c.median_price/nullif(p3.median_price,0)-1) END change_3y,
+            CASE WHEN least(c.transactions,p5.transactions)>=20 THEN 100*(c.median_price/nullif(p5.median_price,0)-1) END change_5y
+            FROM periods c CROSS JOIN current_period
+            LEFT JOIN periods p1 ON p1.area_id=c.area_id AND p1.sale_quarter=(left(c.sale_quarter,4)::int-1)::text||right(c.sale_quarter,2)
+            LEFT JOIN periods p3 ON p3.area_id=c.area_id AND p3.sale_quarter=(left(c.sale_quarter,4)::int-3)::text||right(c.sale_quarter,2)
+            LEFT JOIN periods p5 ON p5.area_id=c.area_id AND p5.sale_quarter=(left(c.sale_quarter,4)::int-5)::text||right(c.sale_quarter,2)
+            WHERE c.sale_quarter=period ORDER BY c.area_id""",
+            {"level": geography},
+        )
+
+    @router.get("/market/{geography}/{area_id}")
+    def market_history(
+        db: DB,
+        geography: Literal["county", "municipality", "neighborhood", "tract", "zcta"],
+        area_id: str,
+    ) -> list[AreaQuarter]:
+        """Read precomputed quarterly nominal sales for one identified area."""
+        return rows(
+            db,
+            AreaQuarter,
+            f"SELECT {columns(AreaQuarter)} FROM {MARKET_STATISTICS} "
+            "WHERE geography=:level AND area_id=:identifier ORDER BY sale_quarter DESC LIMIT 120",
+            {"level": geography, "identifier": area_id},
+        )
 
     @router.get("/health")
     def health(db: DB, response: Response) -> dict[str, str]:
@@ -211,6 +337,9 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         if not records:
             raise HTTPException(404, "Property record unavailable")
         row = records[0]
+        if row.document_type == "LISTINGS" and row.source_url:
+            with httpx.Client(timeout=3.0) as client:
+                row.source_url = available_advertisement(row.source_url, client)
         navigation = row.navigation()
         return ResearchDetail(
             **row.model_dump(),
@@ -313,7 +442,11 @@ def create_app(engine: Engine | None = None) -> FastAPI:
                     )
                 ).scalars()
             ]
-            for name, col in FACETS.items()
+            for name, col in {
+                **FACETS,
+                "saleType": "sale_type_original",
+                "category": "foreclosure_category",
+            }.items()
         }
 
     @router.get("/municipalities")

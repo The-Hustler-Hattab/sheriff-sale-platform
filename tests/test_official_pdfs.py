@@ -121,7 +121,14 @@ def test_official_pdf(reference: Reference) -> None:
             )
             page.close()
     result = parse_pdf(data, reference.kind)
-    assert result.findings == []
+    assert not result.has_errors
+    assert all(
+        f.reason == "Uncertain or sensitive sheriff notice withheld in part"
+        for f in result.findings
+    )
+    assert sum(bool(r.legal and r.legal.review) for r in result.records) == len(
+        result.findings
+    )
     assert result.kind == reference.kind
     assert result.sale_date == reference.auction
     assert (
@@ -138,6 +145,9 @@ def test_official_pdf(reference: Reference) -> None:
         assert by_key[page_number, sale].properties[0].property_address == address
     if reference.local == "jan27.pdf":
         known = by_key[2, "55DEC19"]
+        assert known.legal and known.legal.plaintiffs == ["Penn Hills Township"]
+        assert known.legal.printed_on == date(2026, 12, 8)
+        assert known.legal.flags == ["3129.2"]
         assert known.case_number == "GD-16-010596"
         assert known.sale_status == SaleStatus.POSTPONED
         assert known.sale_status_original == "Postponed to 2/1/2027"
@@ -188,7 +198,9 @@ def test_january_2026_retains_sale_with_verified_blank_cells() -> None:
     assert sale.cost_and_tax_bid == Decimal("3052.25")
     assert sale.properties == []
     assert key in result.confirmed_property_omissions
-    (finding,) = result.findings
+    (finding,) = [
+        f for f in result.findings if f.category == FindingCategory.SOURCE_OMISSION
+    ]
     assert not finding.blocking
     assert finding.sale_key == key and finding.page == 62
     assert finding.category == FindingCategory.SOURCE_OMISSION
@@ -225,10 +237,18 @@ def test_reprocess_january_2026_from_preserved_pdf(
         assert seed is not None
         pipeline.process(seed, force=True)
         (current,) = db.current_documents()
-        (first_warning,) = db.open_findings()
+        first_ids = {f.id for f in db.open_findings()}
+        (first_warning,) = [
+            f
+            for f in db.open_findings()
+            if f.category == FindingCategory.SOURCE_OMISSION
+        ]
         pipeline.process(current, force=True)
 
-    (warning,) = db.open_findings()
+    assert {f.id for f in db.open_findings()} == first_ids
+    (warning,) = [
+        f for f in db.open_findings() if f.category == FindingCategory.SOURCE_OMISSION
+    ]
     assert (
         warning.id == first_warning.id
         and warning.category == FindingCategory.SOURCE_OMISSION

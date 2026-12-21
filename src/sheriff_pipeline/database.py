@@ -176,6 +176,7 @@ class SaleRow(Base):
     cost_and_tax_bid: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     number_of_tracts: Mapped[int | None]
     sale_price: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    legal: Mapped[dict[str, object] | None] = mapped_column(JSONB(none_as_null=True))
     comments: Mapped[str | None] = mapped_column(Text)
     source_document: Mapped[SourceDocument] = relationship(back_populates="sales")
     properties: Mapped[list[PropertyRow]] = relationship(
@@ -516,6 +517,8 @@ def _record_findings(
     parsed: ParseResult,
     now: datetime,
     version: str,
+    *,
+    resolve_missing: bool = True,
 ) -> None:
     observed = {_finding_fingerprint(finding): finding for finding in parsed.findings}
     unresolved = session.scalars(
@@ -549,7 +552,7 @@ def _record_findings(
             finding = observed.pop(same)
             row.fingerprint = same
             row.category = finding.category
-        elif not parsed.has_errors:
+        elif resolve_missing and not parsed.has_errors:
             row.resolved_at = now
     for key, finding in observed.items():
         session.add(
@@ -726,7 +729,8 @@ def _publish(
     for record in parsed.records:
         key = (record.sale_number, record.case_number)
         row = existing.pop(key, None)
-        values = record.model_dump(exclude={"properties"})
+        values = record.model_dump(exclude={"properties", "legal"})
+        values["legal"] = record.legal.model_dump(mode="json") if record.legal else None
         if row is None:
             row = SaleRow(source_document_id=document.id, **values)
             session.add(row)
@@ -775,9 +779,9 @@ def integrity_issues(connection: Connection) -> list[str]:
     differences = connection.scalar(
         text(f"""
         WITH expected AS (
-            SELECT r.* FROM {sales} r JOIN {sources} d ON d.id = r.source_document_id
+            SELECT to_jsonb(r) - 'legal' FROM {sales} r JOIN {sources} d ON d.id = r.source_document_id
             WHERE d.is_current
-        ), actual AS (SELECT * FROM {current})
+        ), actual AS (SELECT to_jsonb(c) FROM {current} c)
         SELECT (SELECT count(*) FROM (TABLE expected EXCEPT ALL TABLE actual) missing)
              + (SELECT count(*) FROM (TABLE actual EXCEPT ALL TABLE expected) extra)
     """)
