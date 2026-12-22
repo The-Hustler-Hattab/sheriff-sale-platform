@@ -1,0 +1,121 @@
+name: Sheriff UI to Vultr
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'deploy/public-platform/web-vultr.yaml'
+      - '.github/workflows/deploy-sheriff-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sheriff-web-production
+  cancel-in-progress: false
+
+env:
+  IMAGE: ewr.vultrcr.com/hattab484964/sheriff-public-web
+  NS: sheriff-sale
+  APP: sheriff-public-web
+  MANIFEST: deploy/public-platform/web-vultr.yaml
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      ref: ${{ steps.publish.outputs.ref }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build and smoke test under the production memory limit
+        run: |
+          set -euo pipefail
+          docker build -t "$IMAGE:$GITHUB_SHA" apps/web
+          docker run -d --name web-test --memory=256m --memory-swap=256m \
+            --read-only --user 10001:10001 --cap-drop ALL \
+            -p 127.0.0.1:13000:3000 "$IMAGE:$GITHUB_SHA"
+          trap 'docker rm -f web-test >/dev/null' EXIT
+          curl -fsS --retry 15 --retry-delay 2 --retry-all-errors --max-time 8 \
+            http://127.0.0.1:13000/saved -o "$RUNNER_TEMP/saved.html"
+          grep -q 'Saved properties' "$RUNNER_TEMP/saved.html"
+          docker stats --no-stream web-test
+      - name: Push and capture the exact image digest
+        id: publish
+        env:
+          REG_USER: ${{ secrets.VULTR_REGISTRY_USERNAME }}
+          REG_PASS: ${{ secrets.VULTR_REGISTRY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$REG_PASS" | docker login ewr.vultrcr.com -u "$REG_USER" --password-stdin
+          trap 'docker logout ewr.vultrcr.com >/dev/null' EXIT
+          docker push "$IMAGE:$GITHUB_SHA" | tee "$RUNNER_TEMP/push.log"
+          digest=$(awk '/digest: sha256:/ {print $3}' "$RUNNER_TEMP/push.log" | tail -1)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "ref=$IMAGE@$digest" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Configure kubectl
+        env:
+          CONFIG: ${{ secrets.KUBE_CONFIG_B64 }}
+        run: |
+          set -euo pipefail
+          kubectl version --client
+          umask 077
+          test -n "$CONFIG"
+          printf '%s' "$CONFIG" | base64 --decode > "$RUNNER_TEMP/sheriff-config"
+          echo "KUBECONFIG=$RUNNER_TEMP/sheriff-config" >> "$GITHUB_ENV"
+      - name: Deploy UI and verify readiness
+        env:
+          SITE: ${{ vars.SHERIFF_SITE_ORIGIN }}
+          REF: ${{ needs.build.outputs.ref }}
+        run: |
+          set -euo pipefail
+          digest=${REF##*@}
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ && "$REF" == "$IMAGE@$digest" ]]
+          SITE=${SITE:-http://localhost:3000}
+          [[ "$SITE" == 'http://localhost:3000' || "$SITE" =~ ^https://[a-zA-Z0-9.-]+$ ]]
+          kubectl -n "$NS" get service sheriff-public-api
+          sed -e "s|__WEB_IMAGE__|$REF|g" -e "s|__SITE__|$SITE|g" "$MANIFEST" > "$RUNNER_TEMP/web.yaml"
+          kubectl -n "$NS" apply --dry-run=server -f "$RUNNER_TEMP/web.yaml"
+          kubectl -n "$NS" apply -f "$RUNNER_TEMP/web.yaml"
+          kubectl -n "$NS" rollout status deployment/"$APP" --timeout=240s
+          actual=$(kubectl -n "$NS" get deployment "$APP" -o jsonpath='{.spec.template.spec.containers[0].image}')
+          test "$actual" = "$REF"
+          kubectl -n "$NS" get service "$APP"
+          kubectl -n "$NS" get pods -l "app=$APP"
+          kubectl -n "$NS" port-forward service/"$APP" 13000:3000 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 8 --retry-all-errors --retry-delay 2 --max-time 10 \
+            http://127.0.0.1:13000/api/v1/health -o "$RUNNER_TEMP/health.json"
+          jq -e '.status == "ok"' "$RUNNER_TEMP/health.json"
+          curl -fsS --max-time 30 http://127.0.0.1:13000/sheriff-sales -o /dev/null
+      - name: Report pod state without dumping logs or secrets
+        if: failure()
+        run: |
+          if [[ -n "${KUBECONFIG:-}" ]]; then
+            kubectl -n "$NS" get deployment "$APP" || true
+            kubectl -n "$NS" get pods -l "app=$APP" || true
+          fi
+      - name: Remove credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sheriff-config"
+
+
