@@ -1,0 +1,109 @@
+name: Sheriff API to Vultr
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/sheriff_public/**"
+      - "src/sheriff_pipeline/assessments/location.py"
+      - "deploy/public-platform/Dockerfile.api"
+      - "deploy/public-platform/api-vultr.yaml"
+      - ".github/workflows/deploy-sheriff-api.yml"
+      - ".dockerignore"
+      - "pyproject.toml"
+      - "uv.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sheriff-api-production
+  cancel-in-progress: false
+
+env:
+  IMAGE: ewr.vultrcr.com/hattab484964/sheriff-public-api
+  NS: sheriff-sale
+  APP: sheriff-public-api
+  MANIFEST: deploy/public-platform/api-vultr.yaml
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      ref: ${{ steps.publish.outputs.ref }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build API and check the application import
+        run: |
+          set -euo pipefail
+          docker build -f deploy/public-platform/Dockerfile.api -t "$IMAGE:$GITHUB_SHA" .
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,size=256m \
+            "$IMAGE:$GITHUB_SHA" /app/.venv/bin/python -c \
+            'from sheriff_public.api import app; assert app is not None'
+      - name: Push and capture the exact image digest
+        id: publish
+        env:
+          REG_USER: ${{ secrets.VULTR_REGISTRY_USERNAME }}
+          REG_PASS: ${{ secrets.VULTR_REGISTRY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$REG_PASS" | docker login ewr.vultrcr.com -u "$REG_USER" --password-stdin
+          trap 'docker logout ewr.vultrcr.com >/dev/null' EXIT
+          docker push "$IMAGE:$GITHUB_SHA" | tee "$RUNNER_TEMP/push.log"
+          digest=$(awk '/digest: sha256:/ {print $3}' "$RUNNER_TEMP/push.log" | tail -1)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "ref=$IMAGE@$digest" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Configure kubectl
+        env:
+          CONFIG: ${{ secrets.KUBE_CONFIG_B64 }}
+        run: |
+          set -euo pipefail
+          kubectl version --client
+          umask 077
+          test -n "$CONFIG"
+          printf '%s' "$CONFIG" | base64 --decode > "$RUNNER_TEMP/sheriff-config"
+          echo "KUBECONFIG=$RUNNER_TEMP/sheriff-config" >> "$GITHUB_ENV"
+      - name: Apply API and wait for database-backed readiness
+        env:
+          REF: ${{ needs.build.outputs.ref }}
+        run: |
+          set -euo pipefail
+          digest=${REF##*@}
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ && "$REF" == "$IMAGE@$digest" ]]
+          sed "s|__API_IMAGE__|$REF|g" "$MANIFEST" > "$RUNNER_TEMP/api.yaml"
+          kubectl -n "$NS" apply --dry-run=server -f "$RUNNER_TEMP/api.yaml"
+          kubectl -n "$NS" apply -f "$RUNNER_TEMP/api.yaml"
+          kubectl -n "$NS" rollout status deployment/"$APP" --timeout=240s
+          actual=$(kubectl -n "$NS" get deployment "$APP" -o jsonpath='{.spec.template.spec.containers[0].image}')
+          test "$actual" = "$REF"
+          kubectl -n "$NS" get service "$APP"
+          kubectl -n "$NS" get pods -l "app=$APP"
+      - name: Report pod state without dumping logs or secrets
+        if: failure()
+        run: |
+          if [[ -n "${KUBECONFIG:-}" ]]; then
+            kubectl -n "$NS" get deployment "$APP" || true
+            kubectl -n "$NS" get pods -l "app=$APP" || true
+          fi
+      - name: Remove credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sheriff-config"
+
