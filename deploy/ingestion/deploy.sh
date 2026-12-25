@@ -19,7 +19,7 @@ kubectl get namespace "$ns" -o name
   (.spec.volumeMode // "Filesystem")=="Filesystem" and
   (.spec.accessModes|any(.=="ReadWriteOnce" or .=="ReadWriteMany"))' >/dev/null
 sed "s|__INGESTION_IMAGE__|$ref|g" k8s/ingestion.yaml > "$tmp/base.yaml"
-"${k[@]}" create --dry-run=client -f "$tmp/base.yaml" -o json > "$tmp/base.json"
+"${k[@]}" create --dry-run=client -f "$tmp/base.yaml" -o json | jq -s '{items: [ .[] | if (.kind // "" | endswith("List")) then .items[] else . end ]}' > "$tmp/base.json"
 jq '.items[0]' "$tmp/base.json" > "$tmp/config.json"
 names=(sheriff-sale-ingestion sheriff-sale-auction-day)
 for name in "${names[@]}"; do

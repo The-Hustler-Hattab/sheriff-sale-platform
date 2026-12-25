@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sheriff-sync-auth-review
+  namespace: sheriff-sale
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: 90
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  imagePullSecrets: [{name: vultr-regcred}]
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile: {type: RuntimeDefault}
+  containers:
+    - name: verify
+      image: ewr.vultrcr.com/hattab484964/sheriff-sale-ingestion@sha256:688d51a146ce91c8caa48822b1b26ac404ed7fec3862d161472270d992be17fc
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities: {drop: [ALL]}
+      resources:
+        requests: {cpu: 25m, memory: 64Mi}
+        limits: {cpu: 250m, memory: 256Mi}
+      env:
+        - name: POSTGRES_URL
+          valueFrom:
+            secretKeyRef: {name: sheriff-sale-sync-postgres, key: POSTGRES_URL}
+        - {name: CHECK_WORKER_GRANTS, value: "false"}
+      command: [/app/.venv/bin/python, -B, -c]
+      args:
+        - |
+          import os
+          from sqlalchemy import text
+          from sqlalchemy.engine import make_url
+          from sheriff_pipeline.postgres import create_database_engine
+          from sheriff_pipeline.sync_publication import preflight
+
+          stage = "Secret URL format or target"
+          try:
+              url = make_url(os.environ["POSTGRES_URL"])
+              if (url.drivername, url.username, url.host, url.port, url.database) != (
+                  "postgresql+psycopg2", "sheriff_sync",
+                  "postgres-prod-rw.database.svc.cluster.local", 5432, "llc"
+              ) or not url.password or set(url.query) != {"sslmode"} or url.query["sslmode"] not in (
+                  "require", "verify-ca", "verify-full"
+              ):
+                  raise ValueError()
+              stage = "connection (DNS, network, TLS, database or login)"
+              options = "-c default_transaction_read_only=on -c statement_timeout=5000"
+              engine = create_database_engine(url.update_query_dict({"options": options}), "sheriff_sale_platform")
+              with engine.connect() as conn:
+                  stage = "server identity"
+                  identity = conn.execute(text("""SELECT current_database(), session_user, current_user,
+                      current_setting('cluster_name'), pg_is_in_recovery(), current_setting('transaction_read_only')""")).one()
+                  if tuple(identity) != ("llc", "sheriff_sync", "sheriff_sync", "postgres-prod", False, "on"):
+                      raise ValueError()
+                  print("PASS authenticated to the expected primary with a read-only session", flush=True)
+                  if os.environ["CHECK_WORKER_GRANTS"] == "true":
+                      stage = "worker privilege preflight"
+                      preflight(conn, "sheriff_sale_public")
+                      print("PASS worker privilege preflight")
+          except Exception:
+              raise SystemExit("FAIL " + stage) from None
