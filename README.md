@@ -125,13 +125,13 @@ In Streamlit, open **Property Assessments** to discover and archive sources, bro
 
 ## Kubernetes
 
-Build the image from `Dockerfile` and set the image references in `k8s/ingestion.yaml` and `k8s/database-upgrade.yaml`. The manifests read `POSTGRES_URL` from the `sheriff-sale-postgres` Secret and `POSTGRES_SCHEMA` from the `sheriff-sale-ingestion` ConfigMap. Run the separate database upgrade Job before starting ingestion. The ingestion PVC stores originals and reports.
+For production ingestion schedules, installation, archive reconciliation and recovery, see [Production sheriff ingestion](docs/production-sheriff-ingestion.md).
 
-The main CronJob runs at 5:00 a.m. `America/New_York`. For extra auction-day runs, set `SHERIFF_AUCTION_DATES` in the ConfigMap, adjust the second schedule, and set `suspend: false` on that CronJob.
+After activation the regular worker runs at 05:00, 11:00, 17:00 and 23:00 Eastern. The hourly worker checks the published auction calendar.
 
 ## Tests
 
-Set `TEST_POSTGRES_URL` in the shell to a disposable PostgreSQL database for database integration tests. The test role needs permission to create schemas there. The tests create isolated schemas and reject a test URL pointing at the same database as `POSTGRES_URL`.
+Set `TEST_POSTGRES_URL` in the shell to a disposable PostgreSQL database for database integration tests. The test role needs permission to create schemas there. The worker integration test additionally provisions an isolated role and exercises PostgreSQL 17+ MAINTAIN grants. The tests create isolated schemas and reject a test URL pointing at the same database as `POSTGRES_URL`.
 
 Set `SHERIFF_TEST_NETWORK=1` to fetch the official integration PDFs or set `SHERIFF_TEST_PDF_DIR` to a directory containing `jan27.pdf`, `jan25.pdf`, `jan26.pdf`, `feb26.pdf`, and `dec26-results.pdf`. The provided December listing URL returned HTTP 404 during Phase 1 verification. The suite uses the county’s December results for December coverage.
 

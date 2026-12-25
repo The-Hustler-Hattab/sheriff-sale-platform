@@ -1,131 +1,139 @@
 apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: sheriff-sale-data
-spec:
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 10Gi
----
-apiVersion: v1
 kind: ConfigMap
 metadata:
   name: sheriff-sale-ingestion
+  labels: {app.kubernetes.io/name: sheriff-sale-ingestion}
 data:
   SHERIFF_DATA_DIR: /data
   POSTGRES_SCHEMA: sheriff_sale_platform
-  SHERIFF_INCLUDE_ARCHIVE: "true"
-  SHERIFF_AUCTION_DATES: ""
+  SHERIFF_INCLUDE_ARCHIVE: "false"
+  SHERIFF_INTERNAL_DATABASE: "1"
+  OMP_THREAD_LIMIT: "1"
 ---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: sheriff-sale-ingestion
+  labels: &labels
+    app.kubernetes.io/name: sheriff-sale-ingestion
+    app.kubernetes.io/component: sheriff-sale-ingestion
 spec:
-  schedule: "0 5 * * *"
+  schedule: "0 5,11,17,23 * * *"
   timeZone: America/New_York
+  suspend: true
   concurrencyPolicy: Forbid
-  startingDeadlineSeconds: 1800
-  successfulJobsHistoryLimit: 1
+  successfulJobsHistoryLimit: 2
   failedJobsHistoryLimit: 3
+  startingDeadlineSeconds: 1800
   jobTemplate:
+    metadata:
+      labels: *labels
     spec:
+      activeDeadlineSeconds: 3300
       backoffLimit: 1
-      activeDeadlineSeconds: 7200
+      ttlSecondsAfterFinished: 604800
       template:
+        metadata:
+          labels: *labels
         spec:
           restartPolicy: Never
+          automountServiceAccountToken: false
+          imagePullSecrets: [{name: vultr-regcred}]
           securityContext:
             runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
             fsGroup: 10001
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile: {type: RuntimeDefault}
           containers:
             - name: ingestion
-              image: sheriff-sale-pipeline:0.1.0
-              args: ["ingest"]
+              image: __INGESTION_IMAGE__
+              args: ["sync", "sheriff-sales"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              envFrom:
+                - configMapRef: {name: sheriff-sale-ingestion}
               env:
-                - name: POSTGRES_SCHEMA
-                  valueFrom:
-                    configMapKeyRef:
-                      name: sheriff-sale-ingestion
-                      key: POSTGRES_SCHEMA
                 - name: POSTGRES_URL
                   valueFrom:
-                    secretKeyRef:
-                      name: sheriff-sale-postgres
-                      key: POSTGRES_URL
-              envFrom:
-                - configMapRef:
-                    name: sheriff-sale-ingestion
+                    secretKeyRef: {name: sheriff-sale-sync-postgres, key: POSTGRES_URL}
+                - name: HOME
+                  value: /tmp
               resources:
-                requests:
-                  memory: "512Mi"
-                  cpu: "250m"
-                limits:
-                  memory: "2Gi"
-                  cpu: "1000m"
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {cpu: 750m, memory: 1Gi}
               volumeMounts:
-                - name: data
-                  mountPath: /data
+                - {name: data, mountPath: /data}
+                - {name: tmp, mountPath: /tmp}
           volumes:
             - name: data
-              persistentVolumeClaim:
-                claimName: sheriff-sale-data
+              persistentVolumeClaim: {claimName: sheriff-sale-data}
+            - name: tmp
+              emptyDir: {sizeLimit: 256Mi}
 ---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: sheriff-sale-ingestion-auction-day
+  name: sheriff-sale-auction-day
+  labels: &labels
+    app.kubernetes.io/name: sheriff-sale-ingestion
+    app.kubernetes.io/component: sheriff-sale-auction-day
 spec:
-  # Hourly from 8 AM to 6 PM on configured auction dates. Adjust as needed.
   schedule: "0 8-18 * * *"
   timeZone: America/New_York
   suspend: true
   concurrencyPolicy: Forbid
-  startingDeadlineSeconds: 1800
-  successfulJobsHistoryLimit: 1
+  successfulJobsHistoryLimit: 2
   failedJobsHistoryLimit: 3
+  startingDeadlineSeconds: 1800
   jobTemplate:
+    metadata:
+      labels: *labels
     spec:
+      activeDeadlineSeconds: 3300
       backoffLimit: 1
-      activeDeadlineSeconds: 3600
+      ttlSecondsAfterFinished: 604800
       template:
+        metadata:
+          labels: *labels
         spec:
           restartPolicy: Never
+          automountServiceAccountToken: false
+          imagePullSecrets: [{name: vultr-regcred}]
           securityContext:
             runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
             fsGroup: 10001
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile: {type: RuntimeDefault}
           containers:
             - name: ingestion
-              image: sheriff-sale-pipeline:0.1.0
-              args: ["ingest", "--auction-day"]
+              image: __INGESTION_IMAGE__
+              args: ["sync", "sheriff-sales", "--auction-day"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              envFrom:
+                - configMapRef: {name: sheriff-sale-ingestion}
               env:
-                - name: POSTGRES_SCHEMA
-                  valueFrom:
-                    configMapKeyRef:
-                      name: sheriff-sale-ingestion
-                      key: POSTGRES_SCHEMA
                 - name: POSTGRES_URL
                   valueFrom:
-                    secretKeyRef:
-                      name: sheriff-sale-postgres
-                      key: POSTGRES_URL
-              envFrom:
-                - configMapRef:
-                    name: sheriff-sale-ingestion
+                    secretKeyRef: {name: sheriff-sale-sync-postgres, key: POSTGRES_URL}
+                - name: HOME
+                  value: /tmp
               resources:
-                requests:
-                  memory: "512Mi"
-                  cpu: "250m"
-                limits:
-                  memory: "2Gi"
-                  cpu: "1000m"
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {cpu: 750m, memory: 1Gi}
               volumeMounts:
-                - name: data
-                  mountPath: /data
+                - {name: data, mountPath: /data}
+                - {name: tmp, mountPath: /tmp}
           volumes:
             - name: data
-              persistentVolumeClaim:
-                claimName: sheriff-sale-data
-
+              persistentVolumeClaim: {claimName: sheriff-sale-data}
+            - name: tmp
+              emptyDir: {sizeLimit: 256Mi}

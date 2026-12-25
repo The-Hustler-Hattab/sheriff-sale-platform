@@ -5,6 +5,7 @@ services:
       dockerfile: deploy/public-platform/Dockerfile.api
     environment:
       PUBLIC_DATABASE_URL: ${PUBLIC_DATABASE_URL:?Dedicated reader URL required}
+      PUBLIC_EXPERIMENTAL_ESTIMATES: "1"
       RESEARCH_LINKS_ENABLED: "${RESEARCH_LINKS_ENABLED:-true}"
       COUNTY_RECORDS_ENABLED: "${COUNTY_RECORDS_ENABLED:-true}"
       COUNTY_GIS_ENABLED: "${COUNTY_GIS_ENABLED:-true}"

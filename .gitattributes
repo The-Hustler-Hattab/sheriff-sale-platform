@@ -1,3 +1,4 @@
 
 # Frozen artifact digests cover the original bytes across Windows and Unix checkouts.
 src/sheriff_pipeline/valuations/*.json -text
+deploy/ingestion/*.sh text eol=lf

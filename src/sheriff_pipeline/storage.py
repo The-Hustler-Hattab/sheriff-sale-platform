@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import httpx
 
@@ -29,10 +29,24 @@ class Original:
 
 def download_pdf(client: httpx.Client, url: str, origin: str) -> bytes:
     """Fetch bounded content from an official HTTPS URL."""
+    data, _ = fetch_pdf(client, url, origin, {})
+    if data is None:
+        raise ValueError("Unexpected response without PDF bytes")
+    return data
+
+
+def fetch_pdf(
+    client: httpx.Client, url: str, origin: str, headers: dict[str, str]
+) -> tuple[bytes | None, dict[str, str]]:
+    """Stream a size-limited PDF or accept a conditional cache hit."""
     for _ in range(6):
         if not official_url(url, origin):
             raise ValueError(f"Unexpected PDF origin: {url}")
-        with client.stream("GET", url, follow_redirects=False) as response:
+        with client.stream(
+            "GET", url, follow_redirects=False, headers=headers
+        ) as response:
+            if response.status_code == 304 and headers:
+                return None, headers
             if response.next_request is not None:
                 url = str(response.next_request.url)
                 continue
@@ -44,7 +58,14 @@ def download_pdf(client: httpx.Client, url: str, origin: str) -> bytes:
                     raise ValueError(
                         "Source document exceeds the 64 MiB download limit"
                     )
-            return bytes(content)
+            validators = {}
+            for field, condition in (
+                ("etag", "If-None-Match"),
+                ("last-modified", "If-Modified-Since"),
+            ):
+                if value := response.headers.get(field):
+                    validators[condition] = value
+            return bytes(content), validators
     raise ValueError("PDF exceeded the redirect limit")
 
 
@@ -84,9 +105,19 @@ def archive(
     return relative
 
 
+def archive_location(root: Path, relative: Path) -> Path:
+    """Resolve a portable archive key without trusting absolute or escaping DB paths."""
+    if PureWindowsPath(relative).drive or PureWindowsPath(relative).root:
+        raise ValueError("Archive key must be relative to the data directory")
+    target = (root / str(relative).replace(chr(92), "/")).resolve()
+    if not target.is_relative_to(root.resolve()) or target == root.resolve():
+        raise ValueError("Archive key escapes the data directory")
+    return target
+
+
 def restore(root: Path, original: Original, relative: Path) -> None:
     """Write verified original bytes to a previously tracked archive location."""
-    target = root / relative
+    target = archive_location(root, relative)
     target.parent.mkdir(parents=True, exist_ok=True)
     if target == original.path:
         return

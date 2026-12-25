@@ -25,5 +25,5 @@ RUN uv sync --locked --no-default-groups --no-editable \
 
 USER 10001:10001
 ENTRYPOINT ["/usr/bin/tini", "--", "/app/.venv/bin/sheriff-pipeline"]
-CMD ["ingest"]
+CMD ["sync", "sheriff-sales"]
 

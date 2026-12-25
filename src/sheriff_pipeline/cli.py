@@ -44,6 +44,8 @@ class Arguments(AssessmentOptions, transactions.Options):
     archive: bool | None
     ocr: bool | None
     command: str
+    imports: Path | None
+    sync_command: str
     auction_day: bool
     year: int
     file: Path
@@ -64,6 +66,21 @@ def _argument_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--ocr", action=argparse.BooleanOptionalAction, default=None)
     commands = parser.add_subparsers(dest="command", required=True)
+    sync = commands.add_parser(
+        "sync", help="Synchronize and publish current official documents"
+    )
+    sync_commands = sync.add_subparsers(dest="sync_command", required=True)
+    sync_commands.add_parser(
+        "audit-archives",
+        help="Verify original PDF hashes on this volume using PostgreSQL metadata",
+    )
+    sync_commands.add_parser(
+        "restore-archives",
+        help="Restore missing or corrupt tracked files from a staged data tree",
+    ).add_argument("--from-dir", type=Path, required=True, dest="imports")
+    sales = sync_commands.add_parser("sheriff-sales")
+    sales.add_argument("--dry-run", action="store_true")
+    sales.add_argument("--auction-day", action="store_true")
     commands.add_parser("discover", help="List official source links")
     commands.add_parser("download", help="Preserve source PDFs for later processing")
     ingest = commands.add_parser(
@@ -283,6 +300,33 @@ def main(argv: list[str] | None = None) -> int:
             or (settings.include_archive if args.archive is None else args.archive),
             ocr=settings.ocr if args.ocr is None else args.ocr,
         )
+        if args.command == "sync" and args.sync_command in {
+            "audit-archives",
+            "restore-archives",
+        }:
+            from sheriff_pipeline.archive_audit import audit_archives
+
+            engine = create_database_engine(
+                settings.database_url(), settings.database_schema()
+            )
+            try:
+                with (
+                    checked_connection(engine) as connection,
+                    exclusive_run(connection),
+                ):
+                    audit = audit_archives(
+                        connection, root, getattr(args, "imports", None)
+                    )
+                    print(audit.model_dump_json())
+                    return int(audit.verified != audit.registered)
+            finally:
+                engine.dispose()
+        if args.command == "sync":
+            from sheriff_pipeline.sync import synchronize
+
+            return synchronize(
+                settings, config, dry_run=args.dry_run, auction_day=args.auction_day
+            )
         if args.command == "db":
             return run_database_command(
                 settings,

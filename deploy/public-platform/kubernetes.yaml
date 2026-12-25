@@ -25,6 +25,8 @@ spec:
           readOnlyRootFilesystem: true
           capabilities: {drop: [ALL]}
         env:
+        - name: PUBLIC_EXPERIMENTAL_ESTIMATES
+          value: "1"
         - name: PUBLIC_DATABASE_URL
           valueFrom: {secretKeyRef: {name: sheriff-public-reader, key: url}}
         resources:

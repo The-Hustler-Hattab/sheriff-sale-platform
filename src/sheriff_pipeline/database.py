@@ -434,6 +434,14 @@ class Database:
             eligible = prior is not None and (
                 prior.id == document.id or _is_newer(document, prior)
             )
+            if eligible and parsed.printed_on and prior and prior.id != document.id:
+                previous_print = session.scalar(
+                    select(func.max(SaleRow.legal["printed_on"].astext)).where(
+                        SaleRow.source_document_id == prior.id
+                    )
+                )
+                if previous_print and parsed.printed_on.isoformat() < previous_print:
+                    eligible = False
             if (
                 not parsed.has_errors
                 and prior
@@ -473,7 +481,9 @@ class Database:
                 document.records_extracted = len(parsed.records)
             if parsed.has_errors:
                 return Publication()
-            return _publish(session, document, prior, parsed)
+            return _publish(
+                session, document, prior, parsed, promote=prior is None or eligible
+            )
 
 
 def _current(
@@ -709,6 +719,8 @@ def _publish(
     document: SourceDocument,
     prior: SourceDocument | None,
     parsed: ParseResult,
+    *,
+    promote: bool,
 ) -> Publication:
     current_keys: set[tuple[str, str]] = set()
     if prior:
@@ -741,7 +753,7 @@ def _publish(
         _sync_properties(session, row, record.properties)
     for removed in existing.values():
         session.delete(removed)
-    if prior is None or prior.id == document.id or _is_newer(document, prior):
+    if promote:
         if prior and prior.id != document.id:
             prior.is_current = False
             session.flush()

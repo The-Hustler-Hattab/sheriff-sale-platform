@@ -97,18 +97,33 @@ class Candidate:
     neighbors: tuple[Neighbor, ...] = ()
 
 
-def _sheriff(c: Connection) -> list[SheriffProperty]:
+def _sheriff(
+    c: Connection,
+    *,
+    documents: set[int] | None = None,
+    identifiers: set[str] | None = None,
+) -> list[SheriffProperty]:
     p, r, d = (
         application_relation(c, k)
         for k in ("sale_properties", "sale_records", "source_documents")
     )
+    where = ""
+    params: dict[str, list[int] | list[str]] = {}
+    if documents is not None:
+        where = "WHERE d.id = ANY(:documents)"
+        params["documents"] = sorted(documents)
+    elif identifiers is not None:
+        where = """WHERE EXISTS(SELECT FROM jsonb_array_elements_text(p.parcel_ids) AS i(raw)
+                       WHERE upper(trim(i.raw))=ANY(:identifiers))"""
+        params["identifiers"] = sorted(identifiers)
     return [
         SheriffProperty(*row)
         for row in c.execute(
             text(f"""SELECT p.id,d.id,p.property_address,p.municipality,p.zip_code,p.parcel_ids,d.is_current,
       coalesce(d.is_current AND d.document_type='LISTINGS' AND r.sale_status='ACTIVE'
       AND r.sale_date >= (CURRENT_TIMESTAMP AT TIME ZONE 'America/New_York')::date,false), r.id,r.source_page_number,d.content_hash,d.source_url,r.case_number,coalesce(d.sale_date::text,''),r.sale_number
-      FROM {p} p JOIN {r} r ON r.id=p.sale_record_id JOIN {d} d ON d.id=r.source_document_id ORDER BY p.id""")
+      FROM {p} p JOIN {r} r ON r.id=p.sale_record_id JOIN {d} d ON d.id=r.source_document_id {where} ORDER BY p.id"""),
+            params,
         )
     ]
 
@@ -136,8 +151,14 @@ def _candidates(
     }
     if locations:
         statement = text(f"""SELECT county_parid, concat_ws(' ',house_number,house_fraction,street_name),zip_code,unit,class_code,use_description
-            FROM {view}""").execution_options(yield_per=4000)
-        for parid, situs, postal, unit, class_code, use in c.execute(statement):
+            FROM {view}
+            WHERE CASE WHEN trim(zip_code) ~ '^[0-9]{{5}}(-[0-9]{{4}})?$'
+                  THEN left(trim(zip_code),5) ELSE '' END = ANY(:postal)""").execution_options(
+            yield_per=4000
+        )
+        for parid, situs, postal, unit, class_code, use in c.execute(
+            statement, {"postal": sorted({postal for _, postal in locations})}
+        ):
             location = (address(situs).key, zip5(postal))
             if location in locations:
                 locations[location].append(Neighbor(parid, unit, class_code, use))
@@ -636,6 +657,7 @@ def match(
     unmatched_only: bool,
     reevaluate: bool,
     directory: Path | None = None,
+    document_ids: set[int] | None = None,
 ) -> dict[str, object]:
     """Evaluate historical occurrences against one publication inside a serialized transaction."""
     start = perf_counter()
@@ -648,15 +670,31 @@ def match(
             s.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"))
         source_stmt = select(AssessmentSource).where(AssessmentSource.is_current)
         source = s.scalars(
-            source_stmt if dry_run else source_stmt.with_for_update()
+            source_stmt
+            if dry_run or document_ids is not None
+            else source_stmt.with_for_update()
         ).one_or_none()
         if source is None:
             raise ValueError("Publish a complete county assessment before matching.")
-        props = _sheriff(c)
-        repeated = conflicting_identifiers(props)
-        collisions = extended_collisions(
-            {raw for prop in props for raw in prop.parcels}
-        )
+        props = _sheriff(c, documents=document_ids)
+        raw_ids = {raw for prop in props for raw in prop.parcels}
+        if document_ids is None:
+            repeated = conflicting_identifiers(props)
+        else:
+            # Only peers sharing a printed identifier supply recurring situs evidence.
+            repeated = conflicting_identifiers(
+                _sheriff(c, identifiers={raw.strip().upper() for raw in raw_ids})
+            )
+            parcels = application_relation(c, "sale_properties")
+            # Competing extended spellings can come from a different snapshot.
+            raw_ids = set(
+                c.scalars(
+                    text(
+                        f"SELECT DISTINCT jsonb_array_elements_text(parcel_ids) FROM {parcels}"
+                    )
+                )
+            )
+        collisions = extended_collisions(raw_ids)
 
         def collision(raw: str) -> tuple[str, ...]:
             extended = extended_identifier(raw)
@@ -668,6 +706,10 @@ def match(
         query = select(SalePropertyParcel).where(
             SalePropertyParcel.sale_property_id.is_not(None)
         )
+        if document_ids is not None:
+            query = query.where(
+                SalePropertyParcel.sale_property_id.in_([p.id for p in props])
+            )
         existing = {
             (p.sale_property_id, p.source_ordinal): p
             for p in s.scalars(query if dry_run else query.with_for_update())

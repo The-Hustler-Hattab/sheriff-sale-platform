@@ -75,6 +75,7 @@ def test_public_projection(
             + Path(
                 "deploy/public-platform/010-estimated-recent-turnover.sql"
             ).read_text()
+            + Path("deploy/public-platform/011-sheriff-sync.sql").read_text()
         )
         .replace("sheriff_sale_platform", source)
         .replace("sheriff_sale_public", public)

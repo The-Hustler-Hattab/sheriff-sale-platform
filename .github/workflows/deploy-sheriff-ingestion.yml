@@ -1,0 +1,118 @@
+name: Sheriff ingestion to Vultr
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/sheriff_pipeline/**"
+      - "deploy/ingestion/**"
+      - "deploy/public-platform/*.sql"
+      - "tests/**"
+      - "k8s/ingestion*.yaml"
+      - "Dockerfile"
+      - "Dockerfile.dockerignore"
+      - ".github/workflows/deploy-sheriff-ingestion.yml"
+      - ".dockerignore"
+      - "pyproject.toml"
+      - "uv.lock"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Deploy schedules and optionally run one synchronization
+        type: choice
+        required: true
+        default: deploy
+        options: [deploy, dry-run, run]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sheriff-ingestion-production
+  cancel-in-progress: false
+
+env:
+  IMAGE: ewr.vultrcr.com/hattab484964/sheriff-sale-ingestion
+  NS: sheriff-sale
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_POSTGRES_URL: postgresql+psycopg2://postgres@127.0.0.1:5432/postgres
+    outputs:
+      ref: ${{ steps.publish.outputs.ref }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Check worker and exercise disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          id=$(docker create ghcr.io/astral-sh/uv:0.13.14)
+          docker cp "$id:/uv" "$RUNNER_TEMP/uv"
+          docker rm "$id"
+          "$RUNNER_TEMP/uv" sync --locked --group admin --python 3.12
+          .venv/bin/ruff format --check .
+          .venv/bin/ruff check .
+          .venv/bin/mypy --strict src tests
+          .venv/bin/pytest tests/test_sync.py tests/test_pipeline.py tests/test_postgres.py tests/test_assessment_ingestion.py tests/test_public_platform.py -m "not official"
+      - name: Build worker and smoke-test the CLI
+        run: |
+          docker build -t "$IMAGE:$GITHUB_SHA" .
+          docker run --rm --entrypoint /app/.venv/bin/python "$IMAGE:$GITHUB_SHA" -c 'from sheriff_pipeline.sync import synchronize; from sheriff_pipeline.assessments.enrichment import match'
+          docker run --rm --network none --read-only --tmpfs /tmp --memory 1g --cpus .75 "$IMAGE:$GITHUB_SHA" sync sheriff-sales --help
+      - name: Push and capture the exact image digest
+        id: publish
+        env:
+          REG_USER: ${{ secrets.VULTR_REGISTRY_USERNAME }}
+          REG_PASS: ${{ secrets.VULTR_REGISTRY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$REG_PASS" | docker login ewr.vultrcr.com -u "$REG_USER" --password-stdin
+          trap 'docker logout ewr.vultrcr.com >/dev/null' EXIT
+          docker push "$IMAGE:$GITHUB_SHA" | tee "$RUNNER_TEMP/push.log"
+          digest=$(awk '/digest: sha256:/ {print $3}' "$RUNNER_TEMP/push.log" | tail -1)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "ref=$IMAGE@$digest" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    environment: production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Configure kubectl
+        env:
+          CONFIG: ${{ secrets.KUBE_CONFIG_B64 }}
+        run: |
+          set -euo pipefail
+          kubectl version --client
+          umask 077
+          test -n "$CONFIG"
+          printf '%s' "$CONFIG" | base64 --decode > "$RUNNER_TEMP/sheriff-config"
+          echo "KUBECONFIG=$RUNNER_TEMP/sheriff-config" >> "$GITHUB_ENV"
+      - name: Validate resources, deploy and verify both schedules
+        env:
+          REF: ${{ needs.build.outputs.ref }}
+          MODE: ${{ inputs.mode || 'deploy' }}
+        run: bash deploy/ingestion/deploy.sh "$REF" "$MODE"
+      - name: Remove credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sheriff-config"
+

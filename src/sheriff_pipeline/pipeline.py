@@ -25,6 +25,7 @@ from sheriff_pipeline.parsing import PARSER_VERSION, inspect_pdf, parse_pdf
 from sheriff_pipeline.storage import (
     Original,
     archive,
+    archive_location,
     content_hash,
     download_pdf,
     restore,
@@ -88,12 +89,24 @@ class Pipeline:
 
     def _download(self, candidate: Candidate) -> None:
         url = str(candidate.url)
-        observed_at = datetime.now(UTC)
         data = download_pdf(self.client, url, self.config.page_url)
         self.report.documents_downloaded += 1
+        self.accept_download(candidate, data)
+
+    def accept_download(
+        self, candidate: Candidate, data: bytes, *, incremental: bool = False
+    ) -> SourceDocument:
+        """Archive a revision, reusing accepted bytes and preserving snapshot order."""
+        url = str(candidate.url)
+        observed_at = datetime.now(UTC)
         digest = content_hash(data)
         existing = self.db.find(url, digest)
-        if existing and self._original_is_intact(existing):
+        if existing and incremental:
+            if not self.original_is_intact(existing):
+                with stage_original(self.config.data_dir, data) as staged:
+                    restore(self.config.data_dir, staged, Path(existing.storage_path))
+            return existing
+        if existing and self.original_is_intact(existing):
             document = self.db.register(
                 candidate,
                 digest,
@@ -104,7 +117,7 @@ class Pipeline:
             if document.processing_status == ProcessingStatus.PROCESSED:
                 self.db.activate_cached(document.id)
                 self.report.documents_skipped += 1
-            return
+            return document
         with stage_original(self.config.data_dir, data) as staged:
             metadata = inspect_pdf(staged.path, candidate.kind)
             if existing:
@@ -131,7 +144,10 @@ class Pipeline:
             self.report.quality_findings += 1
             self.report.diagnostics.append(f"{url}: {metadata.error}")
 
-    def _original_is_intact(self, document: SourceDocument) -> bool:
+        return document
+
+    def original_is_intact(self, document: SourceDocument) -> bool:
+        """Verify the archived length and digest before reusing a source."""
         try:
             self._read_original(document)
         except (OSError, ValueError):
@@ -139,7 +155,7 @@ class Pipeline:
         return True
 
     def _read_original(self, document: SourceDocument) -> bytes:
-        path = self.config.data_dir / document.storage_path
+        path = archive_location(self.config.data_dir, Path(document.storage_path))
         data = path.read_bytes()
         if (
             len(data) != document.file_size_bytes
@@ -175,7 +191,9 @@ class Pipeline:
             data = self._read_original(document)
             parsed = parse_pdf(data, document.document_type, ocr=self.config.ocr)
             original = Original(
-                self.config.data_dir / relative, document.content_hash, len(data)
+                archive_location(self.config.data_dir, relative),
+                document.content_hash,
+                len(data),
             )
             relative = archive(
                 self.config.data_dir, original, parsed.kind, parsed.sale_date

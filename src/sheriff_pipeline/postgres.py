@@ -53,6 +53,7 @@ APP_TABLES = (
     "market_quarterly_statistics",
     "rolling_market_runs",
     "rolling_market_metrics",
+    "sheriff_sync_publications",
 )
 ASSESSMENT_VIEWS = (
     "historical_enriched_sale_properties",
@@ -68,6 +69,10 @@ ADVISORY_NAMESPACE = 615_699_329
 
 class DatabaseError(RuntimeError):
     """A database failure safe to report without a DSN or query arguments."""
+
+
+class RunBusy(DatabaseError):
+    """Another worker holds the shared schema lock."""
 
 
 def database_error(stage: str, exc: SQLAlchemyError) -> DatabaseError:
@@ -158,7 +163,7 @@ def exclusive_run(connection: Connection, *schemas: str) -> Iterator[None]:
             if not connection.scalar(
                 lock_sql, {"namespace": ADVISORY_NAMESPACE, "schema": name}
             ):
-                raise DatabaseError(
+                raise RunBusy(
                     f"Another ingestion or migration run is active in PostgreSQL schema {name!r}."
                 )
             acquired.append(name)
