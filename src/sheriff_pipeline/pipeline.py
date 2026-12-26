@@ -23,12 +23,11 @@ from sheriff_pipeline.domain import (
 )
 from sheriff_pipeline.parsing import PARSER_VERSION, inspect_pdf, parse_pdf
 from sheriff_pipeline.storage import (
-    Original,
-    archive,
-    archive_location,
+    LocalArchive,
+    PdfArchive,
+    archive_key,
     content_hash,
     download_pdf,
-    restore,
     stage_original,
 )
 
@@ -42,6 +41,7 @@ class Config:
     browser: BrowserMode = BrowserMode.AUTO
     include_archive: bool = False
     ocr: bool = True
+    originals: PdfArchive | None = None
 
 
 class Pipeline:
@@ -57,6 +57,7 @@ class Pipeline:
     ) -> None:
         """Bind the database repository and HTTP client."""
         self.config: Config = config
+        self.originals: PdfArchive = config.originals or LocalArchive(config.data_dir)
         self.client: httpx.Client = client
         self.db: Database = database
         self.report: RunReport = RunReport()
@@ -101,10 +102,11 @@ class Pipeline:
         observed_at = datetime.now(UTC)
         digest = content_hash(data)
         existing = self.db.find(url, digest)
+        if existing and len(data) != existing.file_size_bytes:
+            raise ValueError("Downloaded PDF conflicts with the recorded size")
         if existing and incremental:
             if not self.original_is_intact(existing):
-                with stage_original(self.config.data_dir, data) as staged:
-                    restore(self.config.data_dir, staged, Path(existing.storage_path))
+                self.originals.put(Path(existing.storage_path), data, digest)
             return existing
         if existing and self.original_is_intact(existing):
             document = self.db.register(
@@ -119,14 +121,13 @@ class Pipeline:
                 self.report.documents_skipped += 1
             return document
         with stage_original(self.config.data_dir, data) as staged:
-            metadata = inspect_pdf(staged.path, candidate.kind)
-            if existing:
-                path = Path(existing.storage_path)
-                restore(self.config.data_dir, staged, path)
-            else:
-                path = archive(
-                    self.config.data_dir, staged, metadata.kind, metadata.sale_date
-                )
+            metadata = inspect_pdf(staged, candidate.kind)
+        path = (
+            Path(existing.storage_path)
+            if existing
+            else archive_key(digest, metadata.kind, metadata.sale_date)
+        )
+        self.originals.put(path, data, digest)
         document = self.db.register(
             candidate, digest, len(data), path, observed_at, metadata
         )
@@ -149,22 +150,16 @@ class Pipeline:
     def original_is_intact(self, document: SourceDocument) -> bool:
         """Verify the archived length and digest before reusing a source."""
         try:
-            self._read_original(document)
-        except (OSError, ValueError):
+            self.read_original(document)
+        except (FileNotFoundError, ValueError):
             return False
         return True
 
-    def _read_original(self, document: SourceDocument) -> bytes:
-        path = archive_location(self.config.data_dir, Path(document.storage_path))
-        data = path.read_bytes()
-        if (
-            len(data) != document.file_size_bytes
-            or content_hash(data) != document.content_hash
-        ):
-            raise ValueError(
-                f"Stored PDF size or SHA-256 mismatch for document {document.id}"
-            )
-        return data
+    def read_original(self, document: SourceDocument) -> bytes:
+        """Read and verify the exact original referenced by this database row."""
+        return self.originals.read(
+            Path(document.storage_path), document.content_hash, document.file_size_bytes
+        )
 
     def process_pending(self, *, year: int | None = None) -> None:
         """Process unfinished versions, optionally restricting publication to an auction year."""
@@ -188,22 +183,21 @@ class Pipeline:
             self.progress(f"Extraction · Reading archived document {document.id}")
         relative = Path(document.storage_path)
         try:
-            data = self._read_original(document)
+            data = self.read_original(document)
             parsed = parse_pdf(data, document.document_type, ocr=self.config.ocr)
-            original = Original(
-                archive_location(self.config.data_dir, relative),
-                document.content_hash,
-                len(data),
-            )
-            relative = archive(
-                self.config.data_dir, original, parsed.kind, parsed.sale_date
-            )
-        except (OSError, ValueError) as exc:
+        except (FileNotFoundError, ValueError) as exc:
             parsed = ParseResult(
                 document.document_type,
                 document.sale_date,
                 findings=[Finding(str(exc), category=FindingCategory.DOCUMENT_FAILURE)],
             )
+        else:
+            destination = archive_key(
+                document.content_hash, parsed.kind, parsed.sale_date
+            )
+            if destination != relative:
+                self.originals.put(destination, data, document.content_hash)
+                relative = destination
         if (
             year is not None
             and parsed.sale_date is not None
@@ -252,7 +246,7 @@ class Pipeline:
             )
         for document in self.db.current_documents():
             try:
-                self._read_original(document)
+                self.read_original(document)
             except (OSError, ValueError) as exc:
                 self.report.diagnostics.append(f"Document {document.id}: {exc}")
                 self.report.quality_findings += 1

@@ -1,0 +1,15 @@
+# Strategic merge patch for each ingestion CronJob individually, after separate approval.
+spec:
+  suspend: true
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: ingestion
+              env:
+                - {name: SHERIFF_PDF_ARCHIVE, value: azure}
+                - {name: SHERIFF_BLOB_AUTH, value: sas-connection-string}
+                - name: AZURE_STORAGE_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef: {name: sheriff-blob-ingestion-sas, key: AZURE_STORAGE_CONNECTION_STRING}

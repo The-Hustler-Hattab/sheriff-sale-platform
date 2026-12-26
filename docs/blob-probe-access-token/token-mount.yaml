@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sheriff-blob-cutover-probe
+  namespace: sheriff-sale
+spec:
+  template:
+    spec:
+      serviceAccountName: default
+      containers:
+        - name: probe
+          env:
+            - {name: SHERIFF_BLOB_AUTH, value: access-token-file}
+            - {name: SHERIFF_BLOB_ACCESS_TOKEN_FILE, value: /run/sheriff-blob/access-token}
+            - {name: AZURE_FEDERATED_TOKEN_FILE, $patch: delete}
+            - {name: AZURE_TENANT_ID, $patch: delete}
+            - {name: AZURE_CLIENT_ID, $patch: delete}
+          volumeMounts:
+            - {mountPath: /var/run/secrets/azure, $patch: delete}
+            - {name: access-token, mountPath: /run/sheriff-blob, readOnly: true}
+      volumes:
+        - {name: identity, $patch: delete}
+        - name: access-token
+          secret:
+            secretName: sheriff-blob-access-token
+            defaultMode: 0440
+            items:
+              - {key: access-token, path: access-token}

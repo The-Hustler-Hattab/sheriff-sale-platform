@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 import sys
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -32,7 +32,7 @@ from sheriff_pipeline.postgres import (
 )
 from sheriff_pipeline.profile import publish_profile
 from sheriff_pipeline.reports import publish_report
-from sheriff_pipeline.settings import Settings, load_settings
+from sheriff_pipeline.settings import ArchiveBackend, Settings, load_settings
 from sheriff_pipeline.transactions import commands as transactions
 
 
@@ -44,6 +44,7 @@ class Arguments(AssessmentOptions, transactions.Options):
     archive: bool | None
     ocr: bool | None
     command: str
+    from_blob: bool
     imports: Path | None
     sync_command: str
     auction_day: bool
@@ -72,12 +73,19 @@ def _argument_parser() -> argparse.ArgumentParser:
     sync_commands = sync.add_subparsers(dest="sync_command", required=True)
     sync_commands.add_parser(
         "audit-archives",
-        help="Verify original PDF hashes on this volume using PostgreSQL metadata",
+        help="Verify the selected PDF archive against PostgreSQL sizes and hashes",
     )
-    sync_commands.add_parser(
+    restore = sync_commands.add_parser(
         "restore-archives",
-        help="Restore missing or corrupt tracked files from a staged data tree",
-    ).add_argument("--from-dir", type=Path, required=True, dest="imports")
+        help="Restore verified, database-tracked originals into the selected archive",
+    )
+    sources = restore.add_mutually_exclusive_group(required=True)
+    sources.add_argument("--from-dir", type=Path, dest="imports")
+    sources.add_argument(
+        "--from-blob",
+        action="store_true",
+        help="Restore the local PVC archive from Azure",
+    )
     sales = sync_commands.add_parser("sheriff-sales")
     sales.add_argument("--dry-run", action="store_true")
     sales.add_argument("--auction-day", action="store_true")
@@ -236,6 +244,9 @@ def _run_pipeline(
                     if os.getenv("SHERIFF_ADMIN_PROGRESS") == "1"
                     else None
                 )
+                config = replace(
+                    config, originals=settings.pdf_archive(config.data_dir)
+                )
                 pipeline = Pipeline(config, client, Database(engine), progress=progress)
                 report = pipeline.report
                 stop = _execute_pipeline(args, pipeline)
@@ -314,8 +325,17 @@ def main(argv: list[str] | None = None) -> int:
                     checked_connection(engine) as connection,
                     exclusive_run(connection),
                 ):
+                    source = None
+                    if getattr(args, "from_blob", False):
+                        if settings.archive_backend != ArchiveBackend.LOCAL:
+                            raise ValueError("--from-blob requires a local destination")
+                        source = settings.blob_archive()
                     audit = audit_archives(
-                        connection, root, getattr(args, "imports", None)
+                        connection,
+                        root,
+                        getattr(args, "imports", None),
+                        originals=settings.pdf_archive(root),
+                        source_archive=source,
                     )
                     print(audit.model_dump_json())
                     return int(audit.verified != audit.registered)

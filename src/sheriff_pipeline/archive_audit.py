@@ -1,6 +1,5 @@
-"""Inventory database-tracked archives on the worker volume without downloading files."""
+"""Verify and restore database-tracked sheriff PDF originals."""
 
-from hashlib import file_digest
 from pathlib import Path
 
 from pydantic import BaseModel, Field
@@ -8,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.engine import Connection
 
 from sheriff_pipeline.database import SourceDocument
-from sheriff_pipeline.storage import Original, archive_location, restore
+from sheriff_pipeline.storage import LocalArchive, PdfArchive
 
 
 class ArchiveAudit(BaseModel):
@@ -22,19 +21,18 @@ class ArchiveAudit(BaseModel):
     corrupt_ids: list[int] = Field(default_factory=list)
 
 
-def intact(path: Path, size: int, digest: str) -> bool:
-    """Validate an original using bounded reads."""
-    if path.stat().st_size != size:
-        return False
-    with path.open("rb") as source:
-        return file_digest(source, "sha256").hexdigest() == digest
-
-
 def audit_archives(
-    c: Connection, root: Path, imports: Path | None = None
+    c: Connection,
+    root: Path,
+    imports: Path | None = None,
+    *,
+    originals: PdfArchive | None = None,
+    source_archive: PdfArchive | None = None,
 ) -> ArchiveAudit:
     """Compare immutable original lengths and SHA-256 digests in bounded memory."""
     report = ArchiveAudit()
+    target = originals or LocalArchive(root)
+    source = LocalArchive(imports) if imports is not None else source_archive
     stmt = select(
         SourceDocument.id,
         SourceDocument.storage_path,
@@ -44,22 +42,25 @@ def audit_archives(
     for doc_id, key, size, digest in c.execute(stmt.execution_options(yield_per=100)):
         report.registered += 1
         report.expected_bytes += size
+        relative = Path(key)
         try:
-            path = archive_location(root, Path(key))
-            if path.is_file() and intact(path, size, digest):
+            target.read(relative, digest, size)
+        except FileNotFoundError:
+            issues = report.missing_ids
+        except ValueError:
+            issues = report.corrupt_ids
+        else:
+            report.verified += 1
+            continue
+        if source is not None:
+            try:
+                data = source.read(relative, digest, size)
+                target.put(relative, data, digest)
+            except (FileNotFoundError, ValueError):
+                pass
+            else:
+                report.restored += 1
                 report.verified += 1
                 continue
-            if imports is not None:
-                source = archive_location(imports, Path(key))
-                if source.is_file() and intact(source, size, digest):
-                    restore(root, Original(source, digest, size), Path(key))
-                    report.restored += 1
-                    report.verified += 1
-                    continue
-            if not path.exists():
-                report.missing_ids.append(doc_id)
-                continue
-        except (OSError, ValueError):
-            pass
-        report.corrupt_ids.append(doc_id)
+        issues.append(doc_id)
     return report

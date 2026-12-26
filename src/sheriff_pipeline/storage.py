@@ -9,6 +9,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path, PureWindowsPath
+from typing import Protocol
 
 import httpx
 
@@ -16,15 +17,6 @@ from sheriff_pipeline.discovery import official_url
 from sheriff_pipeline.domain import DocumentType
 
 MAX_PDF_BYTES = 64 * 1024 * 1024
-
-
-@dataclass(frozen=True)
-class Original:
-    """Location and integrity information for preserved bytes."""
-
-    path: Path
-    digest: str
-    size: int
 
 
 def download_pdf(client: httpx.Client, url: str, origin: str) -> bytes:
@@ -75,8 +67,10 @@ def content_hash(data: bytes) -> str:
 
 
 @contextmanager
-def stage_original(root: Path, data: bytes) -> Iterator[Original]:
+def stage_original(root: Path, data: bytes) -> Iterator[Path]:
     """Persist a download before opening it, then clean up its staging copy."""
+    if len(data) > MAX_PDF_BYTES:
+        raise ValueError("Source document exceeds the 64 MiB limit")
     directory = root / "raw" / "sheriff-sales" / "_incoming"
     directory.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=directory) as staging:
@@ -85,24 +79,29 @@ def stage_original(root: Path, data: bytes) -> Iterator[Original]:
             output.write(data)
             output.flush()
             os.fsync(output.fileno())
-        yield Original(path, content_hash(data), len(data))
+        yield path
 
 
-def archive(
-    root: Path,
-    original: Original,
-    kind: DocumentType,
-    sale_date: date | None,
-) -> Path:
-    """Atomically publish an immutable original in its auction month partition."""
+def archive_key(digest: str, kind: DocumentType, sale_date: date | None) -> Path:
+    """Build the portable database key for a parsed auction partition."""
     partition = f"{sale_date:%Y/%m}" if sale_date else "_undated"
-    if not re.fullmatch(r"[0-9a-f]{64}", original.digest):
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
         raise ValueError("Invalid SHA-256 archive key")
-    relative = Path(
-        "raw", "sheriff-sales", partition, kind.value, f"{original.digest}.pdf"
-    )
-    restore(root, original, relative)
-    return relative
+    return Path("raw", "sheriff-sales", partition, kind.value, f"{digest}.pdf")
+
+
+class PdfArchive(Protocol):
+    """Read verified originals and durably publish bytes before database registration."""
+
+    def read(self, key: Path, digest: str, size: int) -> bytes: ...
+    def put(self, key: Path, data: bytes, digest: str) -> None: ...
+
+
+def verify_bytes(data: bytes, digest: str, size: int) -> bytes:
+    """Reject oversized or mismatched originals before accepting a reference."""
+    if len(data) > MAX_PDF_BYTES or len(data) != size or content_hash(data) != digest:
+        raise ValueError("Stored PDF size or SHA-256 mismatch")
+    return data
 
 
 def archive_location(root: Path, relative: Path) -> Path:
@@ -115,21 +114,33 @@ def archive_location(root: Path, relative: Path) -> Path:
     return target
 
 
-def restore(root: Path, original: Original, relative: Path) -> None:
-    """Write verified original bytes to a previously tracked archive location."""
-    target = archive_location(root, relative)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    if target == original.path:
-        return
-    if target.exists() and content_hash(target.read_bytes()) == original.digest:
-        return
-    # A unique temporary destination keeps a partially written file invisible to
-    # other jobs. Concurrent writes for this digest publish identical bytes.
-    with tempfile.TemporaryDirectory(dir=target.parent) as temporary:
-        staged = Path(temporary) / "original.pdf"
-        with original.path.open("rb") as source, staged.open("wb") as output:
-            while chunk := source.read(1024 * 1024):
-                output.write(chunk)
-            output.flush()
-            os.fsync(output.fileno())
-        staged.replace(target)
+@dataclass(frozen=True)
+class LocalArchive:
+    """PVC archive with atomic replacement for repair of damaged local originals."""
+
+    root: Path
+
+    def read(self, key: Path, digest: str, size: int) -> bytes:
+        """Verify both the recorded size and the complete file digest."""
+        with archive_location(self.root, key).open("rb") as source:
+            if size > MAX_PDF_BYTES or os.fstat(source.fileno()).st_size != size:
+                raise ValueError("Stored PDF size or SHA-256 mismatch")
+            return verify_bytes(source.read(size + 1), digest, size)
+
+    def put(self, key: Path, data: bytes, digest: str) -> None:
+        """Publish verified bytes atomically, retaining the local repair behavior."""
+        verify_bytes(data, digest, len(data))
+        target = archive_location(self.root, key)
+        try:
+            self.read(key, digest, len(data))
+            return
+        except (FileNotFoundError, ValueError):
+            pass
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=target.parent) as temporary:
+            staged = Path(temporary) / "original.pdf"
+            with staged.open("wb") as output:
+                output.write(data)
+                output.flush()
+                os.fsync(output.fileno())
+            staged.replace(target)

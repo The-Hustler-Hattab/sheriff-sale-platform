@@ -4,6 +4,8 @@ The K3s worker in namespace `sheriff-sale` connects to `postgres-prod-rw.databas
 
 ## What one run does
 
+PDF originals use the local archive by default. Configuration, verification and recovery for an approved Azure migration are in the [sheriff PDF archive runbook](sheriff-pdf-blob-archive.md).
+
 1. `sheriff-pipeline sync sheriff-sales` opens the PVC report, takes the same session advisory lock used by ingestion and migrations, verifies the Alembic head, effective privileges, projection dependencies and free space. A busy lock or an hourly invocation on a non-auction day produces a successful skip. The hourly gate uses the Eastern date, the public calendar and published continuations.
 2. Discover the current sale-information section on the official county site. Static discovery has a Chromium fallback. Process one URL at a time. Requests have 10-second connect and 45-second read timeouts, pacing, at most three transport attempts and exponential backoff on transient failures. A 304 is usable only with the associated SHA-256-verified archive. Servers without validators require fetching the PDF to detect same-URL revisions. The per-file limit is 64 MiB.
 3. Reuse the existing source, PDF parser, OCR, legal-notice validation, immutable archive and quarantine paths. Previously seen accepted bytes never reactivate an old version during sync. A readable earlier printed date prevents a newly encountered old report from superseding a later printed report. If neither printing nor publication metadata establishes chronology, first observation is the remaining evidence. Missing source links do not delete history. An empty discovery, failed request or blocking finding stops publication.

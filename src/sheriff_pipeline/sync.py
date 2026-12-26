@@ -2,6 +2,7 @@
 
 import os
 import shutil
+from dataclasses import replace
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -32,7 +33,6 @@ from sheriff_pipeline.postgres import (
 from sheriff_pipeline.settings import Settings
 from sheriff_pipeline.storage import (
     MAX_PDF_BYTES,
-    archive_location,
     content_hash,
     fetch_pdf,
 )
@@ -170,12 +170,12 @@ def sync_document(
         report.unchanged_documents += 1
     elif report.dry_run:
         parsed = parse_pdf(
-            archive_location(
-                pipeline.config.data_dir, Path(doc.storage_path)
-            ).read_bytes(),
+            pipeline.read_original(doc),
             doc.document_type,
             ocr=pipeline.config.ocr,
         )
+        report.records_detected += parsed.records_detected
+        report.quality_findings += sum(f.blocking for f in parsed.findings)
         report.documents_failed += int(parsed.has_errors)
     elif not report.documents_failed:
         pipeline.process(doc)
@@ -255,6 +255,10 @@ def synchronize(
                         transport=CountyTransport(),
                         headers={"User-Agent": "AlleghenySheriffSalePipeline/1"},
                     ) as default:
+                        if config.originals is None:
+                            config = replace(
+                                config, originals=settings.pdf_archive(root)
+                            )
                         pipe = Pipeline(config, client or default, Database(engine))
                         pipe.report = report
                         run_locked(c, pipe, report, public, order, prior)

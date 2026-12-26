@@ -1,13 +1,37 @@
 """Typed environment configuration shared by ingestion and migrations."""
 
+from enum import StrEnum
 from pathlib import Path
+from uuid import UUID
 
 from pydantic import Field, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import ArgumentError
 
+from sheriff_pipeline.blob_archive import (
+    AccessTokenFile,
+    BlobArchive,
+    FederatedIdentity,
+)
+from sheriff_pipeline.blob_sas import SasTransport
 from sheriff_pipeline.discovery import BrowserMode
+from sheriff_pipeline.storage import LocalArchive, PdfArchive
+
+
+class ArchiveBackend(StrEnum):
+    """Authoritative storage for sheriff PDF originals."""
+
+    LOCAL = "local"
+    AZURE = "azure"
+
+
+class BlobAuthMode(StrEnum):
+    """Explicit Azure archive authentication selection."""
+
+    SAS_CONNECTION_STRING = "sas-connection-string"
+    FEDERATED = "federated"
+    ACCESS_TOKEN_FILE = "access-token-file"
 
 
 class ConfigurationError(ValueError):
@@ -28,6 +52,26 @@ class Settings(BaseSettings):
         default=None, validation_alias="POSTGRES_SCHEMA"
     )
     data_dir: Path = Field(default=Path("data"), validation_alias="SHERIFF_DATA_DIR")
+    archive_backend: ArchiveBackend = Field(
+        default=ArchiveBackend.LOCAL, validation_alias="SHERIFF_PDF_ARCHIVE"
+    )
+    blob_account: str = Field(
+        default="sheriffsaleingest2026", validation_alias="SHERIFF_BLOB_ACCOUNT"
+    )
+    blob_container: str = Field(
+        default="ingestion", validation_alias="SHERIFF_BLOB_CONTAINER"
+    )
+    blob_auth: BlobAuthMode = Field(
+        default=BlobAuthMode.FEDERATED, validation_alias="SHERIFF_BLOB_AUTH"
+    )
+    access_token_file: Path | None = Field(
+        default=None, validation_alias="SHERIFF_BLOB_ACCESS_TOKEN_FILE"
+    )
+    azure_tenant: str | None = Field(default=None, validation_alias="AZURE_TENANT_ID")
+    azure_client: str | None = Field(default=None, validation_alias="AZURE_CLIENT_ID")
+    assertion_file: Path | None = Field(
+        default=None, validation_alias="AZURE_FEDERATED_TOKEN_FILE"
+    )
     browser: BrowserMode = Field(
         default=BrowserMode.AUTO, validation_alias="SHERIFF_BROWSER"
     )
@@ -51,6 +95,50 @@ class Settings(BaseSettings):
     assessment_threads: int = Field(
         default=2, ge=1, le=16, validation_alias="SHERIFF_ASSESSMENT_THREADS"
     )
+
+    def pdf_archive(self, root: Path) -> PdfArchive:
+        """Select PDF storage without contacting a service or reading a credential."""
+        if self.archive_backend == ArchiveBackend.LOCAL:
+            return LocalArchive(root)
+        return self.blob_archive()
+
+    def blob_archive(self) -> BlobArchive:
+        """Build the configured Azure client without opening either credential file."""
+        if self.blob_auth == BlobAuthMode.SAS_CONNECTION_STRING:
+            return BlobArchive(
+                self.blob_account, self.blob_container, SasTransport(self.blob_account)
+            )
+        if self.blob_auth == BlobAuthMode.ACCESS_TOKEN_FILE:
+            if (
+                self.access_token_file is None
+                or not self.access_token_file.is_absolute()
+            ):
+                raise ConfigurationError(
+                    "Access-token-file mode requires an absolute SHERIFF_BLOB_ACCESS_TOKEN_FILE path"
+                )
+            return BlobArchive(
+                self.blob_account,
+                self.blob_container,
+                AccessTokenFile(self.access_token_file),
+            )
+        if not (self.azure_tenant and self.azure_client and self.assertion_file):
+            raise ConfigurationError(
+                "Azure PDF archive requires workload tenant, client and token file"
+            )
+        try:
+            return BlobArchive(
+                self.blob_account,
+                self.blob_container,
+                FederatedIdentity(
+                    UUID(self.azure_tenant),
+                    UUID(self.azure_client),
+                    self.assertion_file,
+                ),
+            )
+        except ValueError:
+            raise ConfigurationError(
+                "Invalid Azure PDF archive configuration"
+            ) from None
 
     def database_url(self) -> URL:
         """Return the validated synchronous URL without exposing its credentials."""
