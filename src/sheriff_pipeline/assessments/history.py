@@ -233,7 +233,8 @@ def observe_assessment(
             )
             session.add(version)
     if session.get(AssessmentObservation, (source_id, property_id)) is None:
-        parcel.last_seen_at = datetime.now(UTC)
+        # The database initializes first/last seen; a worker clock may lag it.
+        parcel.last_seen_at = max(parcel.last_seen_at, datetime.now(UTC))
         session.add(
             AssessmentObservation(
                 assessment_source_document_id=source_id, property_id=property_id

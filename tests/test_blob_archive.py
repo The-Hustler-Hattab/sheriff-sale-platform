@@ -7,6 +7,7 @@ from uuid import UUID
 
 import httpx
 import pytest
+from sqlalchemy import text
 from test_pipeline import PDF_URL, _county_rows, _pdf
 
 from sheriff_pipeline.archive_audit import audit_archives
@@ -14,6 +15,7 @@ from sheriff_pipeline.blob_archive import BlobArchive, FederatedIdentity
 from sheriff_pipeline.database import Database, SourceDocument
 from sheriff_pipeline.domain import Candidate, DocumentType
 from sheriff_pipeline.pipeline import Config, Pipeline
+from sheriff_pipeline.postgres import application_relation
 from sheriff_pipeline.settings import ConfigurationError, Settings
 from sheriff_pipeline.storage import (
     MAX_PDF_BYTES,
@@ -21,7 +23,7 @@ from sheriff_pipeline.storage import (
     archive_key,
     content_hash,
 )
-from sheriff_pipeline.sync import SyncReport, Validator, save, sync_document
+from sheriff_pipeline.sync import SyncReport, save, sync_document
 
 
 class StorageService:
@@ -159,13 +161,14 @@ def test_remote_sync_reparse_and_rekey(
             Config(tmp_path, ocr=False, originals=archive), client, postgres_database
         )
 
-        save(
-            tmp_path
-            / "sync"
-            / "validators"
-            / (content_hash(PDF_URL.encode()) + ".json"),
-            Validator(digest=digest, headers={"If-None-Match": "v1"}).model_dump_json(),
-        )
+        with postgres_database.engine.begin() as c:
+            validators = application_relation(c, "sheriff_http_validators")
+            c.execute(
+                text(
+                    f"INSERT INTO {validators}(source_url,document_id,etag) VALUES (:url,:id,'v1')"
+                ),
+                {"url": PDF_URL, "id": doc.id},
+            )
         preview = SyncReport(dry_run=True)
         assert sync_document(pipe, candidate, preview) == doc.id
         assert preview.records_detected == 1 and not preview.documents_failed
@@ -197,11 +200,25 @@ def test_remote_sync_reparse_and_rekey(
             ).missing_ids == [doc.id]
             imports = tmp_path / "imports"
             LocalArchive(imports).put(Path(current.storage_path), data, digest)
+            preview_migration = audit_archives(
+                connection, tmp_path, imports, originals=archive, dry_run=True
+            )
+            assert (
+                preview_migration.ready_to_upload == 1
+                and not preview_migration.restored
+            )
+            assert current.storage_path not in service.objects
             assert (
                 audit_archives(
                     connection, tmp_path, imports, originals=archive
                 ).restored
                 == 1
+            )
+            assert (
+                audit_archives(
+                    connection, tmp_path, imports, originals=archive
+                ).restored
+                == 0
             )
             rollback_root = tmp_path / "rollback"
             assert (
@@ -368,7 +385,9 @@ def test_token_denial_and_report_redaction(
     with httpx.Client(transport=archive.transport) as client:
         pipeline = Pipeline(Config(tmp_path, originals=archive), client, db)
         pipeline.validate()
-    assert pipeline.report.diagnostics == ["Document 7: Archive read failed (HTTP 403)"]
+    assert pipeline.report.diagnostics == [
+        "Document 7: Archive authorization denied (HTTP 403). Check signed container and permissions"
+    ]
     report = tmp_path / "report.json"
     save(report, pipeline.report.model_dump_json())
     for op in (

@@ -39,14 +39,14 @@ echo
 export PGPASSWORD
 revision=$(psql -XAt -v ON_ERROR_STOP=1 -c 'SELECT version_num FROM sheriff_sale_platform.sheriff_alembic_version')
 case "$revision" in
-  0009_rolling_market)
+  0009_rolling_market|0010_sheriff_sync)
     export POSTGRES_SCHEMA=sheriff_sale_platform
     POSTGRES_URL=$(python3 -c 'import os; from urllib.parse import quote; print("postgresql+psycopg2://app:"+quote(os.environ["PGPASSWORD"],safe="")+"@127.0.0.1:15432/llc?sslmode=require")')
     export POSTGRES_URL
     uv run --locked --no-default-groups --python 3.12 sheriff-pipeline db upgrade
     unset POSTGRES_URL
     ;;
-  0010_sheriff_sync) ;;
+  0011_blob_sync) ;;
   *) echo "Unexpected starting revision $revision" >&2; exit 1 ;;
 esac
 installed=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT to_regclass('sheriff_sale_public.supplemental_postponements') IS NOT NULL")

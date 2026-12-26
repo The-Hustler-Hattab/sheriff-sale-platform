@@ -73,6 +73,8 @@ def _revision_relations(revisions: tuple[str, ...]) -> set[str]:
     if revisions in {(), ("0001_postgresql",), ("0002_quality_findings",)}:
         return {*SHERIFF_TABLES, VERSION_TABLE, CURRENT_VIEW}
     required = set(KINDS)
+    if revisions and revisions[0] < "0011_blob_sync":
+        required.difference_update(("sheriff_http_validators", "sheriff_sync_reports"))
     if revisions and revisions[0] < "0010_sheriff_sync":
         required.discard("sheriff_sync_publications")
     if revisions and revisions[0] <= "0008_market_statistics":

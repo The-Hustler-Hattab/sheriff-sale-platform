@@ -1,5 +1,8 @@
 # Dedicated ingestion SAS
 
+**Production cutover:** Follow the [disposable-worker runbook](../azure-blob-production-cutover.md) for the current branch. The PVC deployment, inventory counts and installation sequence below describe the preceding release.
+
+
 The worker and probe select the same adapter with SHERIFF_PDF_ARCHIVE=azure and SHERIFF_BLOB_AUTH=sas-connection-string. The account and container default to sheriffsaleingest2026/ingestion. The base deployment still uses local storage. The only credential reference here is sheriff-sale/sheriff-blob-ingestion-sas, key AZURE_STORAGE_CONNECTION_STRING. The SAS authorizes whoever holds it.
 
 The [prepared one-shot Job and approval steps](prepared/README.md) use a fresh synthetic PDF for the production container.

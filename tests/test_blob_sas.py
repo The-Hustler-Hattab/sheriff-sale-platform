@@ -9,6 +9,7 @@ from urllib.parse import parse_qsl, urlsplit
 import httpx
 import pytest
 
+from sheriff_pipeline.blob_sas import credential_health
 from sheriff_pipeline.domain import DocumentType
 from sheriff_pipeline.settings import Settings
 from sheriff_pipeline.storage import (
@@ -136,3 +137,23 @@ def test_sas_invalid_fails_before_connection(
         )
     connection.assert_not_called()
     assert "private-marker" not in str(exc.value)
+
+
+@pytest.mark.parametrize(
+    ("field", "replacement", "message"),
+    [
+        ("sheriffsaleingest2026", "anotheraccount", "storage account"),
+        ("2099", "2000", "expired"),
+        ("&sig=", "&st=2098-01-01T00%3A00%3A00Z&sig=", "not yet valid"),
+        ("sp=rc", "sp=rcl", "permissions"),
+    ],
+)
+def test_credential_diagnostics(
+    monkeypatch: pytest.MonkeyPatch, field: str, replacement: str, message: str
+) -> None:
+    """Health checks expose safe, actionable reasons without making an HTTP request."""
+    value = ENDPOINT + "SharedAccessSignature=" + QUERY + "sensitive-marker"
+    monkeypatch.setenv(ENV, value.replace(field, replacement))
+    with pytest.raises(OSError, match=message) as failure:
+        credential_health("sheriffsaleingest2026")
+    assert "sensitive-marker" not in str(failure.value)

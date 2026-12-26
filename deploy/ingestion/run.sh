@@ -3,6 +3,10 @@ set -euo pipefail
 mode=${1:?Use dry-run or run}
 case "$mode" in dry-run|run) ;; *) exit 2 ;; esac
 k=(kubectl -n sheriff-sale)
+# An operator records a full inventory reconciliation before manual or scheduled work.
+"${k[@]}" get cronjob sheriff-sale-ingestion -o json | jq -e '
+ (.metadata.annotations["sheriff-sale/archive-audited-image"] == .spec.jobTemplate.spec.template.spec.containers[0].image) and all(.spec.jobTemplate.spec.template.spec.volumes[]; has("persistentVolumeClaim")|not)' >/dev/null ||
+ { echo "Reconcile the archive for this digest before running synchronization."; exit 1; }
 job="sheriff-sync-$(date -u +%y%m%d%H%M%S)-$RANDOM"
 "${k[@]}" create job --from=cronjob/sheriff-sale-ingestion "$job" --dry-run=client -o json |
   jq --arg mode "$mode" '.metadata.labels["sheriff-sale/manual-mode"]=$mode | if $mode=="dry-run" then .spec.template.spec.containers[0].args+=["--dry-run"] else . end' |
@@ -21,7 +25,7 @@ while (( SECONDS < deadline )); do
     report=$("${k[@]}" logs "$pod" --tail=1)
     printf '%s\n' "$report"
     # A skipped concurrent manual run cannot verify an initial installation.
-    jq -e --arg mode "$mode" 'if $mode=="dry-run" then .status=="preview" else .status=="success" end' <<< "$report" >/dev/null
+    jq -e --arg mode "$mode" '(.report_upload_status=="delivered") and (if $mode=="dry-run" then .status=="preview" else .status=="success" end)' <<< "$report" >/dev/null
     exit 0
   fi
   sleep 10

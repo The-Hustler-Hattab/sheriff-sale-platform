@@ -272,10 +272,12 @@ class Pipeline:
 class RunMetrics:
     """Track elapsed time and sampled peak RSS of the job and its subprocesses."""
 
-    def __init__(self) -> None:
+    def __init__(self, scratch: Path | None = None) -> None:
         """Start a lightweight memory sampler for this invocation."""
         self.started: float = perf_counter()
         self.stopped: Event = Event()
+        self.scratch: Path | None = scratch
+        self.peak_disk_bytes: int = 0
         self.peak_bytes: int = 0
         self.process: psutil.Process = psutil.Process(os.getpid())
         self.thread: Thread = Thread(target=self._measure, daemon=True)
@@ -293,6 +295,14 @@ class RunMetrics:
                 self.peak_bytes = max(self.peak_bytes, size)
             except psutil.Error:
                 pass
+            if self.scratch:
+                try:
+                    total = sum(
+                        p.stat().st_size for p in self.scratch.rglob("*") if p.is_file()
+                    )
+                    self.peak_disk_bytes = max(total, self.peak_disk_bytes)
+                except OSError:
+                    pass
             if self.stopped.wait(0.1):
                 return
 

@@ -11,9 +11,7 @@ from pathlib import Path
 from uuid import UUID
 
 from sheriff_pipeline.blob_archive import BlobArchive
-from sheriff_pipeline.domain import DocumentType
 from sheriff_pipeline.settings import ArchiveBackend, Settings
-from sheriff_pipeline.storage import archive_key
 
 ACCOUNT = "sheriffsaleingest2026"
 CONTAINER = "ingestion"
@@ -72,7 +70,7 @@ def main() -> int:
     args = parser.parse_args()
     data = synthetic_pdf(args.run_id)
     digest = hashlib.sha256(data).hexdigest()
-    key = archive_key(digest, DocumentType.UNKNOWN, None)
+    key = Path("probes", "sheriff-sync", str(args.run_id), f"{digest}.pdf")
     print(
         json.dumps(
             {

@@ -1,5 +1,8 @@
 # Sheriff PDF originals on Azure Blob Storage
 
+**Production cutover:** Follow the [disposable-worker runbook](azure-blob-production-cutover.md) for the current branch. The PVC deployment, inventory counts and installation sequence below describe the preceding release.
+
+
 The default archive is local. A worker can select one authoritative archive for sheriff PDF originals. PostgreSQL continues to store the relative key, SHA-256 and length. The PVC remains mounted for /data/sync/reports, conditional HTTP validators and temporary PDF inspection. Keep both CronJobs suspended throughout the migration and rollback rehearsal.
 
 ## Configuration

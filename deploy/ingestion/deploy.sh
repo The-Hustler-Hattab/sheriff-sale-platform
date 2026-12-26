@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply a digest-pinned worker while preserving each managed schedule's activation.
+# Apply a digest-pinned worker with both schedules suspended.
 set -euo pipefail
 ref=${1:?Pass the ingestion repository@sha256 digest}
 mode=${2:-deploy}
@@ -14,25 +14,21 @@ trap 'rm -rf "$tmp"' EXIT
 kubectl get namespace "$ns" -o name
 "${k[@]}" get secret vultr-regcred -o json | jq -e '.type=="kubernetes.io/dockerconfigjson" and (.data[".dockerconfigjson"]|length>0)' >/dev/null
 "${k[@]}" get secret sheriff-sale-sync-postgres -o json | jq -e '.data.POSTGRES_URL|length>0' >/dev/null
-"${k[@]}" get pvc sheriff-sale-data -o json | jq -e '
-  (.status.phase=="Bound" or .status.phase=="Pending") and
-  (.spec.volumeMode // "Filesystem")=="Filesystem" and
-  (.spec.accessModes|any(.=="ReadWriteOnce" or .=="ReadWriteMany"))' >/dev/null
+"${k[@]}" get secret sheriff-blob-ingestion-sas -o go-template='{{if index .data "AZURE_STORAGE_CONNECTION_STRING"}}present{{end}}' | grep -qx present
+bash deploy/ingestion/prepare-storage.sh
 sed "s|__INGESTION_IMAGE__|$ref|g" k8s/ingestion.yaml > "$tmp/base.yaml"
 "${k[@]}" create --dry-run=client -f "$tmp/base.yaml" -o json | jq -s '{items: [ .[] | if (.kind // "" | endswith("List")) then .items[] else . end ]}' > "$tmp/base.json"
 jq '.items[0]' "$tmp/base.json" > "$tmp/config.json"
 names=(sheriff-sale-ingestion sheriff-sale-auction-day)
 for name in "${names[@]}"; do
   existing=$("${k[@]}" get cronjob "$name" --ignore-not-found -o json)
-  state=true
   version=""
   if [[ -n $existing ]]; then
-    state=$(jq 'if .metadata.annotations["sheriff-sale/managed-sync"]=="phase1" then .spec.suspend else true end' <<< "$existing")
     version=$(jq -r '.metadata.resourceVersion' <<< "$existing")
   fi
-  jq --arg n "$name" --argjson s "$state" --arg v "$version" '
+  jq --arg n "$name" --arg v "$version" '
     .items[]|select(.metadata.name==$n and .kind=="CronJob")|
-    .metadata.annotations["sheriff-sale/managed-sync"]="phase1"|.spec.suspend=$s|
+    .metadata.annotations["sheriff-sale/managed-sync"]="azure-blob"|.spec.suspend=true|
     if $v!="" then .metadata.resourceVersion=$v else . end' "$tmp/base.json" > "$tmp/$name.json"
 done
 files=(-f "$tmp/config.json" -f "$tmp/${names[0]}.json" -f "$tmp/${names[1]}.json")

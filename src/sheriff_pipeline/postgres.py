@@ -54,6 +54,8 @@ APP_TABLES = (
     "rolling_market_runs",
     "rolling_market_metrics",
     "sheriff_sync_publications",
+    "sheriff_http_validators",
+    "sheriff_sync_reports",
 )
 ASSESSMENT_VIEWS = (
     "historical_enriched_sale_properties",

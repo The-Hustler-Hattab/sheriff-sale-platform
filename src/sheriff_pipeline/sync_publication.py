@@ -107,6 +107,8 @@ def preflight(c: Connection, public: str) -> list[str]:
         "parcel_match_history": "SELECT INSERT",
         "assessment_source_documents": "SELECT",
         "current_property_assessments": "SELECT",
+        "sheriff_http_validators": "SELECT INSERT UPDATE",
+        "sheriff_sync_reports": "SELECT INSERT UPDATE",
         "sheriff_sync_publications": "SELECT INSERT",
     }.items():
         for right in rights.split():

@@ -1,5 +1,8 @@
 # Production sheriff sale synchronization
 
+**Production cutover:** Follow the [disposable-worker runbook](azure-blob-production-cutover.md) for the current branch. The PVC deployment, inventory counts and installation sequence below describe the preceding release.
+
+
 The K3s worker in namespace `sheriff-sale` connects to `postgres-prod-rw.database.svc.cluster.local:5432/llc` as `sheriff_sync`. The encrypted connection, public API reader and migration owner use separate credentials. GitHub Actions builds and deploys immutable images. Kubernetes runs the jobs.
 
 ## What one run does

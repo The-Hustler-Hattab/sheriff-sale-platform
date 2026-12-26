@@ -89,6 +89,17 @@ class BlobArchive:
     auth: FederatedIdentity | AccessTokenFile | SasTransport = field(repr=False)
     transport: httpx.BaseTransport | None = field(default=None, repr=False)
 
+    requests: int = field(default=0, init=False)
+    objects_uploaded: int = field(default=0, init=False)
+    objects_reused: int = field(default=0, init=False)
+    objects_downloaded: int = field(default=0, init=False)
+    bytes_uploaded: int = field(default=0, init=False)
+    bytes_downloaded: int = field(default=0, init=False)
+    verification_failures: int = field(default=0, init=False)
+    authentication_failures: int = field(default=0, init=False)
+    verified_etag: str | None = field(default=None, init=False)
+    verified_key: Path | None = field(default=None, init=False)
+
     def __post_init__(self) -> None:
         if not re.fullmatch(r"[a-z0-9]{3,24}", self.account) or not (
             re.fullmatch(r"[a-z0-9][a-z0-9-]{1,61}[a-z0-9]", self.container)
@@ -96,9 +107,20 @@ class BlobArchive:
         ):
             raise ValueError("Invalid Azure archive account or container")
 
-    def _url(self, key: Path, digest: str) -> str:
+    def object_uri(self, key: Path, digest: str) -> str:
+        """Return the unsigned URI of an allowed immutable object."""
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("Invalid SHA-256")
         name = key.as_posix().replace(chr(92), "/")
         parts = name.split("/")
+        if re.fullmatch(
+            r"reports/sheriff-sync/\d{4}/\d{2}/\d{2}/[0-9a-f-]{36}\.json", name
+        ) or re.fullmatch(
+            r"probes/sheriff-sync/[0-9a-f-]{36}/" + re.escape(digest) + r"\.pdf", name
+        ):
+            return (
+                f"https://{self.account}.blob.core.windows.net/{self.container}/{name}"
+            )
         if not (
             re.fullmatch(r"[0-9a-f]{64}", digest)
             and parts[:2] == ["raw", "sheriff-sales"]
@@ -113,6 +135,7 @@ class BlobArchive:
         return f"https://{self.account}.blob.core.windows.net/{self.container}/{name}"
 
     def _headers(self, client: httpx.Client) -> dict[str, str]:
+        self.requests += 1
         headers = {
             "x-ms-version": "2023-11-03",
             "x-ms-date": format_datetime(datetime.now(UTC), usegmt=True),
@@ -131,12 +154,13 @@ class BlobArchive:
 
     def head(self, key: Path, digest: str) -> tuple[str, str | None]:
         """Get a known blob's ETag and service request ID for probe evidence."""
-        url = self._url(key, digest)
+        url = self.object_uri(key, digest)
         try:
             with self._client() as client:
                 response = client.head(url, headers=self._headers(client))
         except httpx.HTTPError:
             raise OSError("Archive metadata transport failure") from None
+        self._check_status(response)
         if response.status_code != 200:
             raise OSError(f"Archive metadata failed (HTTP {response.status_code})")
         etag = response.headers.get("etag")
@@ -144,9 +168,21 @@ class BlobArchive:
             raise ValueError("Missing archive ETag")
         return etag, response.headers.get("x-ms-request-id")
 
+    def _check_status(self, response: httpx.Response) -> None:
+        if response.status_code in (401, 403):
+            self.authentication_failures += 1
+            raise OSError(
+                f"Archive authorization denied (HTTP {response.status_code}). Check signed container and permissions"
+            )
+        if response.status_code == 404:
+            if response.headers.get("x-ms-error-code") == "BlobNotFound":
+                raise FileNotFoundError("Archive blob is missing")
+            if response.headers.get("x-ms-error-code") == "ContainerNotFound":
+                raise OSError("Archive container does not exist")
+
     def read(self, key: Path, digest: str, size: int) -> bytes:
         """Stream bounded original bytes and compare both database integrity fields."""
-        url = self._url(key, digest)
+        url = self.object_uri(key, digest)
         if not 0 <= size <= MAX_PDF_BYTES:
             raise ValueError("Invalid tracked PDF size")
         try:
@@ -154,30 +190,37 @@ class BlobArchive:
                 self._client() as client,
                 client.stream("GET", url, headers=self._headers(client)) as response,
             ):
-                if (
-                    response.status_code == 404
-                    and response.headers.get("x-ms-error-code") == "BlobNotFound"
-                ):
-                    raise FileNotFoundError("Archive blob is missing")
+                self._check_status(response)
                 if response.status_code != 200:
                     raise OSError(f"Archive read failed (HTTP {response.status_code})")
                 length = response.headers.get("content-length")
                 if (length is not None and int(length) != size) or response.headers.get(
                     "content-encoding", "identity"
                 ) != "identity":
+                    self.verification_failures += 1
                     raise ValueError("Stored PDF size or encoding mismatch")
                 data = bytearray()
                 for chunk in response.iter_bytes(chunk_size=65536):
                     if len(data) + len(chunk) > size:
+                        self.verification_failures += 1
                         raise ValueError("Stored PDF exceeds expected size")
                     data.extend(chunk)
-                return verify_bytes(bytes(data), digest, size)
+                self.objects_downloaded += 1
+                self.bytes_downloaded += len(data)
+                try:
+                    verified = verify_bytes(bytes(data), digest, size)
+                except ValueError:
+                    self.verification_failures += 1
+                    raise
+                self.verified_etag = response.headers.get("etag")
+                self.verified_key = key
+                return verified
         except httpx.HTTPError:
             raise OSError("Archive read transport failure") from None
 
     def put(self, key: Path, data: bytes, digest: str) -> None:
         """Create conditionally; verify the stored bytes after success or a race."""
-        url = self._url(key, digest)
+        url = self.object_uri(key, digest)
         verify_bytes(data, digest, len(data))
         if isinstance(self.auth, SasTransport):
             # Create-only SAS can be denied a PUT on an existing name.
@@ -186,6 +229,7 @@ class BlobArchive:
             except FileNotFoundError:
                 pass
             else:
+                self.objects_reused += 1
                 return
         try:
             with self._client() as client:
@@ -194,14 +238,22 @@ class BlobArchive:
                     {
                         "If-None-Match": "*",
                         "x-ms-blob-type": "BlockBlob",
-                        "Content-Type": "application/pdf",
+                        "Content-Type": "application/json"
+                        if key.suffix == ".json"
+                        else "application/pdf",
                     }
                 )
                 response = client.put(url, headers=headers, content=data)
+                self._check_status(response)
                 existing = (
                     response.status_code,
                     response.headers.get("x-ms-error-code"),
                 ) in {(409, "BlobAlreadyExists"), (412, "ConditionNotMet")}
+                if response.status_code == 201:
+                    self.objects_uploaded += 1
+                    self.bytes_uploaded += len(data)
+                elif existing:
+                    self.objects_reused += 1
                 if response.status_code != 201 and not existing:
                     raise OSError(
                         f"Archive create failed (HTTP {response.status_code})"
