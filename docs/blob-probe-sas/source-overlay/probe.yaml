@@ -1,0 +1,1402 @@
+apiVersion: v1
+data:
+  __init__.py: |
+    """Allegheny County sheriff sale document ingestion."""
+  blob_archive.py: |
+    """Create-only Azure Block Blob storage with explicit authentication."""
+
+    import re
+    from dataclasses import dataclass, field
+    from datetime import UTC, datetime
+    from email.utils import format_datetime
+    from pathlib import Path
+    from time import monotonic
+    from uuid import UUID
+
+    import httpx
+    from pydantic import BaseModel, Field, SecretStr, ValidationError
+
+    from sheriff_pipeline.blob_sas import SasTransport
+    from sheriff_pipeline.domain import DocumentType
+    from sheriff_pipeline.storage import MAX_PDF_BYTES, verify_bytes
+
+
+    class _AccessToken(BaseModel):
+        access_token: SecretStr = Field(min_length=1)
+        expires_in: int = Field(gt=0)
+
+
+    @dataclass(frozen=True)
+    class AccessTokenFile:
+        """Read one raw bearer token per request, including the verification GET."""
+
+        path: Path
+
+        def token(self, client: httpx.Client) -> SecretStr:
+            """Read a bounded ASCII bearer value without echoing malformed input."""
+            try:
+                with self.path.open("rb") as source:
+                    raw = source.read(65537)
+            except OSError:
+                raise OSError("Archive access-token file unavailable") from None
+            value = raw.removesuffix(b"\n").removesuffix(b"\r")
+            if len(raw) > 65536 or not re.fullmatch(rb"[A-Za-z0-9._~+/-]+=*", value):
+                raise OSError("Invalid archive access-token file")
+            return SecretStr(value.decode("ascii"))
+
+
+    @dataclass
+    class FederatedIdentity:
+        """Acquire Azure Storage access tokens from a projected workload identity."""
+
+        tenant: UUID
+        client_id: UUID
+        assertion_file: Path
+        _token: SecretStr | None = field(default=None, init=False, repr=False)
+        _refresh_at: float = field(default=0, init=False, repr=False)
+
+        def token(self, client: httpx.Client) -> SecretStr:
+            """Exchange the projected assertion and cache the expiring access token."""
+            if self._token is None or monotonic() >= self._refresh_at:
+                try:
+                    assertion = self.assertion_file.read_text(encoding="ascii").strip()
+                except (OSError, UnicodeError):
+                    raise OSError("Archive workload assertion unavailable") from None
+                response = client.post(
+                    f"https://login.microsoftonline.com/{self.tenant}/oauth2/v2.0/token",
+                    data={
+                        "grant_type": "client_credentials",
+                        "client_id": str(self.client_id),
+                        "scope": "https://storage.azure.com/.default",
+                        "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+                        "client_assertion": assertion,
+                    },
+                )
+                if response.status_code != 200:
+                    raise OSError(
+                        f"Archive token exchange failed (HTTP {response.status_code})"
+                    )
+                try:
+                    token = _AccessToken.model_validate_json(response.content)
+                except ValidationError:
+                    raise OSError("Invalid archive token response") from None
+                self._token = token.access_token
+                self._refresh_at = monotonic() + max(0, token.expires_in - 60)
+            return self._token
+
+
+    @dataclass
+    class BlobArchive:
+        """Store portable PDF keys in one private Azure public-cloud container."""
+
+        account: str
+        container: str
+        auth: FederatedIdentity | AccessTokenFile | SasTransport = field(repr=False)
+        transport: httpx.BaseTransport | None = field(default=None, repr=False)
+
+        def __post_init__(self) -> None:
+            if not re.fullmatch(r"[a-z0-9]{3,24}", self.account) or not (
+                re.fullmatch(r"[a-z0-9][a-z0-9-]{1,61}[a-z0-9]", self.container)
+                and "--" not in self.container
+            ):
+                raise ValueError("Invalid Azure archive account or container")
+
+        def _url(self, key: Path, digest: str) -> str:
+            name = key.as_posix().replace(chr(92), "/")
+            parts = name.split("/")
+            if not (
+                re.fullmatch(r"[0-9a-f]{64}", digest)
+                and parts[:2] == ["raw", "sheriff-sales"]
+                and (
+                    parts[2:-2] == ["_undated"]
+                    or re.fullmatch(r"[0-9]{4}/(?:0[1-9]|1[0-2])", "/".join(parts[2:-2]))
+                )
+                and parts[-2] in set(DocumentType)
+                and parts[-1] == f"{digest}.pdf"
+            ):
+                raise ValueError("Blob key must be a content-addressed sheriff PDF path")
+            return f"https://{self.account}.blob.core.windows.net/{self.container}/{name}"
+
+        def _headers(self, client: httpx.Client) -> dict[str, str]:
+            headers = {
+                "x-ms-version": "2023-11-03",
+                "x-ms-date": format_datetime(datetime.now(UTC), usegmt=True),
+                "Accept-Encoding": "identity",
+            }
+
+            if not isinstance(self.auth, SasTransport):
+                headers["Authorization"] = (
+                    f"Bearer {self.auth.token(client).get_secret_value()}"
+                )
+            return headers
+
+        def _client(self) -> httpx.Client:
+            transport = self.auth if isinstance(self.auth, SasTransport) else self.transport
+            return httpx.Client(transport=transport, timeout=60)
+
+        def head(self, key: Path, digest: str) -> tuple[str, str | None]:
+            """Get a known blob's ETag and service request ID for probe evidence."""
+            url = self._url(key, digest)
+            try:
+                with self._client() as client:
+                    response = client.head(url, headers=self._headers(client))
+            except httpx.HTTPError:
+                raise OSError("Archive metadata transport failure") from None
+            if response.status_code != 200:
+                raise OSError(f"Archive metadata failed (HTTP {response.status_code})")
+            etag = response.headers.get("etag")
+            if not isinstance(etag, str) or not etag:
+                raise ValueError("Missing archive ETag")
+            return etag, response.headers.get("x-ms-request-id")
+
+        def read(self, key: Path, digest: str, size: int) -> bytes:
+            """Stream bounded original bytes and compare both database integrity fields."""
+            url = self._url(key, digest)
+            if not 0 <= size <= MAX_PDF_BYTES:
+                raise ValueError("Invalid tracked PDF size")
+            try:
+                with (
+                    self._client() as client,
+                    client.stream("GET", url, headers=self._headers(client)) as response,
+                ):
+                    if (
+                        response.status_code == 404
+                        and response.headers.get("x-ms-error-code") == "BlobNotFound"
+                    ):
+                        raise FileNotFoundError("Archive blob is missing")
+                    if response.status_code != 200:
+                        raise OSError(f"Archive read failed (HTTP {response.status_code})")
+                    length = response.headers.get("content-length")
+                    if (length is not None and int(length) != size) or response.headers.get(
+                        "content-encoding", "identity"
+                    ) != "identity":
+                        raise ValueError("Stored PDF size or encoding mismatch")
+                    data = bytearray()
+                    for chunk in response.iter_bytes(chunk_size=65536):
+                        if len(data) + len(chunk) > size:
+                            raise ValueError("Stored PDF exceeds expected size")
+                        data.extend(chunk)
+                    return verify_bytes(bytes(data), digest, size)
+            except httpx.HTTPError:
+                raise OSError("Archive read transport failure") from None
+
+        def put(self, key: Path, data: bytes, digest: str) -> None:
+            """Create conditionally; verify the stored bytes after success or a race."""
+            url = self._url(key, digest)
+            verify_bytes(data, digest, len(data))
+            if isinstance(self.auth, SasTransport):
+                # Create-only SAS can be denied a PUT on an existing name.
+                try:
+                    self.read(key, digest, len(data))
+                except FileNotFoundError:
+                    pass
+                else:
+                    return
+            try:
+                with self._client() as client:
+                    headers = self._headers(client)
+                    headers.update(
+                        {
+                            "If-None-Match": "*",
+                            "x-ms-blob-type": "BlockBlob",
+                            "Content-Type": "application/pdf",
+                        }
+                    )
+                    response = client.put(url, headers=headers, content=data)
+                    existing = (
+                        response.status_code,
+                        response.headers.get("x-ms-error-code"),
+                    ) in {(409, "BlobAlreadyExists"), (412, "ConditionNotMet")}
+                    if response.status_code != 201 and not existing:
+                        raise OSError(
+                            f"Archive create failed (HTTP {response.status_code})"
+                        )
+            except httpx.HTTPError:
+                raise OSError("Archive write transport failure") from None
+            self.read(key, digest, len(data))
+  blob_sas.py: |
+    """Send container SAS requests over direct TLS without putting signed URLs in HTTPX logs."""
+
+    import http.client
+    import os
+    import re
+    from collections.abc import Iterator
+    from datetime import UTC, datetime
+    from urllib.parse import parse_qsl
+
+    import httpx
+
+
+    def _query(account: str) -> str:
+        """Validate the supported explicit SAS profile and preserve its wire encoding."""
+        value = os.environ.get("AZURE_STORAGE_CONNECTION_STRING", "")
+        try:
+            if len(value) > 16384 or not re.fullmatch(r"[!-~]+", value):
+                raise ValueError
+            fields = dict(pair.split("=", 1) for pair in value.removesuffix(";").split(";"))
+            if value.removesuffix(";").count(";") != 1 or fields.keys() != {
+                "BlobEndpoint",
+                "SharedAccessSignature",
+            }:
+                raise ValueError
+            if (
+                fields["BlobEndpoint"].removesuffix("/")
+                != f"https://{account}.blob.core.windows.net"
+            ):
+                raise ValueError
+            query = fields["SharedAccessSignature"]
+            if re.search(r"[?#]|%(?![0-9A-Fa-f]{2})", query):
+                raise ValueError
+            pairs = parse_qsl(
+                query, strict_parsing=True, keep_blank_values=True, max_num_fields=32
+            )
+            sas = dict(pairs)
+            allowed = {
+                "sv",
+                "sr",
+                "sp",
+                "st",
+                "se",
+                "spr",
+                "sig",
+                "sip",
+                "skoid",
+                "sktid",
+                "skt",
+                "ske",
+                "sks",
+                "skv",
+            }
+            if (
+                len(sas) != len(pairs)
+                or not sas.keys() <= allowed
+                or not all(v.isascii() and v.isprintable() and v for v in sas.values())
+                or (sas["sr"], sas["sp"], sas["spr"]) != ("c", "rc", "https")
+                or not sas["sig"]
+                or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", sas["sv"])
+                or sas["sv"] < "2023-11-03"
+            ):
+                raise ValueError
+            now = datetime.now(UTC)
+            end = datetime.fromisoformat(sas["se"])
+            if end.tzinfo is None or now >= end:
+                raise ValueError
+            if "st" in sas:
+                start = datetime.fromisoformat(sas["st"])
+                if start.tzinfo is None or now < start:
+                    raise ValueError
+            return query
+        except (KeyError, ValueError):
+            raise OSError(
+                "Missing, invalid or inactive archive SAS connection string"
+            ) from None
+
+
+    class _Body(httpx.SyncByteStream):
+        def __init__(
+            self,
+            connection: http.client.HTTPSConnection,
+            response: http.client.HTTPResponse,
+        ) -> None:
+            self.connection: http.client.HTTPSConnection = connection
+            self.response: http.client.HTTPResponse = response
+
+        def __iter__(self) -> Iterator[bytes]:
+            try:
+                while chunk := self.response.read(65536):
+                    yield chunk
+            except (http.client.HTTPException, OSError, ValueError):
+                raise OSError("Archive SAS response interrupted") from None
+
+        def close(self) -> None:
+            try:
+                self.response.close()
+            finally:
+                self.connection.close()
+
+
+    class SasTransport(httpx.BaseTransport):
+        """Sign only the direct TLS request. HTTPX sees an unsigned URL and safe metadata."""
+
+        def __init__(self, account: str) -> None:
+            self.account: str = account
+
+        def handle_request(self, request: httpx.Request) -> httpx.Response:
+            """Issue one non-redirecting request to the configured account."""
+            host = f"{self.account}.blob.core.windows.net"
+            if (
+                request.url.host != host
+                or request.url.scheme != "https"
+                or request.url.query
+            ):
+                raise OSError("Unexpected SAS destination")
+            query = _query(self.account)
+            connection = http.client.HTTPSConnection(host, timeout=60)
+            connection.set_debuglevel(0)
+            try:
+                connection.request(
+                    request.method,
+                    request.url.raw_path.decode("ascii")
+                    + "?"
+                    + query
+                    + "&api-version="
+                    + request.headers["x-ms-version"],
+                    body=request.read() if request.method == "PUT" else None,
+                    headers=dict(request.headers),
+                )
+                response = connection.getresponse()
+                # Neither redirects, service error bodies nor arbitrary metadata go to logs.
+                headers: dict[str, str] = {}
+                for name, pattern in {
+                    "etag": r'"?(?:0x)?[a-fA-F0-9]+"?',
+                    "x-ms-request-id": r"[0-9a-fA-F-]{36}",
+                    "x-ms-error-code": r"[A-Za-z]{1,80}",
+                    "content-length": r"[0-9]{1,20}",
+                    "content-encoding": r"[a-zA-Z0-9-]{1,32}",
+                }.items():
+                    value = response.getheader(name)
+                    if value is not None and re.fullmatch(pattern, value):
+                        headers[name] = value
+                    elif value is not None:
+                        raise ValueError
+                if request.method != "GET" or response.status != 200:
+                    response.close()
+                    connection.close()
+                    return httpx.Response(response.status, headers=headers)
+                return httpx.Response(
+                    response.status, headers=headers, stream=_Body(connection, response)
+                )
+            except (http.client.HTTPException, OSError, ValueError):
+                connection.close()
+                raise OSError("Archive SAS transport failure") from None
+  discovery.py: |
+    """Discover public PDF links from the sheriff's page and WordPress media API."""
+
+    import re
+    from dataclasses import dataclass, field
+    from datetime import UTC, datetime
+    from enum import StrEnum
+    from urllib.parse import unquote, urljoin, urlsplit
+
+    import httpx
+    from bs4 import BeautifulSoup, Tag
+    from playwright.sync_api import Error as PlaywrightError
+    from playwright.sync_api import sync_playwright
+    from pydantic import BaseModel, TypeAdapter, ValidationError
+
+    from sheriff_pipeline.domain import Candidate, DocumentType
+
+    SALE_PAGE = "https://sheriffalleghenycounty.com/sheriffs-sales/"
+    MEDIA_ENDPOINT = "/wp-json/wp/v2/media"
+    HEADINGS = ("h2", "h3", "h4", "h5", "h6")
+    MONTH = r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?"
+
+
+    class BrowserMode(StrEnum):
+        """When rendered HTML should be fetched."""
+
+        AUTO = "auto"
+        ALWAYS = "always"
+        NEVER = "never"
+
+
+    @dataclass
+    class Discovery:
+        """Successful candidates and recoverable source errors."""
+
+        candidates: dict[str, Candidate] = field(default_factory=dict)
+        diagnostics: list[str] = field(default_factory=list)
+        archive_available: bool | None = None
+
+        def add(self, candidate: Candidate) -> None:
+            """Merge hints and publication metadata for the same URL."""
+            url = str(candidate.url)
+            previous = self.candidates.get(url)
+            if previous is not None:
+                if candidate.kind == DocumentType.UNKNOWN:
+                    candidate.kind = previous.kind
+                if candidate.published_at is None:
+                    candidate.published_at = previous.published_at
+            self.candidates[url] = candidate
+
+
+    class MediaTitle(BaseModel):
+        """WordPress public title response."""
+
+        rendered: str
+
+
+    class MediaAttachment(BaseModel):
+        """Public fields needed for archive discovery."""
+
+        source_url: str
+        title: MediaTitle
+        slug: str
+        date_gmt: datetime | None = None
+
+
+    MEDIA_PAGE = TypeAdapter(list[MediaAttachment])
+
+
+    def classify_label(label: str) -> DocumentType:
+        """Identify report categories in a link label or attachment title."""
+        label = " ".join(re.sub(r"[_–—-]", " ", label.casefold()).split())
+        if re.search(
+            r"\b(?:motion|form|packet|instructions?|order|rules|notice of)\b", label
+        ):
+            return DocumentType.UNKNOWN
+        if re.search(r"\b(?:bid\s*lists?|bid\s+results|bidding\s+lists?)\b", label):
+            return DocumentType.BID_LISTS
+        if re.search(r"\bpostponements?\b|\bpostponed\s+sales?\b", label):
+            return DocumentType.POSTPONEMENTS
+        if re.search(r"\b(?:sales?\b.*\bresults?|results?\s+of\s+sales?)\b", label) or (
+            re.search(rf"\b(?:{MONTH})\b", label) and re.search(r"\bresults?\b", label)
+        ):
+            return DocumentType.RESULTS
+        if re.search(r"\bsales?\s+(?:lists?|listings?)\b", label):
+            return DocumentType.LISTINGS
+        return DocumentType.UNKNOWN
+
+
+    def official_url(url: str, base: str) -> bool:
+        """Accept HTTPS URLs on the county origin used for discovery."""
+        target, origin = urlsplit(url), urlsplit(base)
+        return (
+            target.scheme == origin.scheme == "https"
+            and target.hostname == origin.hostname
+            and target.port == origin.port
+            and target.username is None
+            and target.password is None
+        )
+
+
+    def _pdf_candidate(href: str, base: str, kind: DocumentType) -> Candidate | None:
+        url = urljoin(base, href.strip()).split("#", 1)[0]
+        try:
+            if official_url(url, base) and unquote(urlsplit(url).path).lower().endswith(
+                ".pdf"
+            ):
+                return Candidate.model_validate({"url": url, "kind": kind})
+        except ValueError:
+            return None
+        return None
+
+
+    def section_candidates(html: str, base: str) -> list[Candidate]:
+        """Find PDF links under the sale information heading in static or rendered HTML."""
+        soup = BeautifulSoup(html, "html.parser")
+        heading_level: int | None = None
+        kind = DocumentType.UNKNOWN
+        candidates: list[Candidate] = []
+        for tag in soup.find_all((*HEADINGS, "a")):
+            if heading_level is None:
+                if tag.name in HEADINGS and re.fullmatch(
+                    r"Results\s*&\s*Sale Information", tag.get_text(" ", strip=True), re.I
+                ):
+                    heading_level = int(tag.name[1])
+                continue
+            if tag.name in HEADINGS:
+                if int(tag.name[1]) <= heading_level:
+                    break
+                kind = classify_label(tag.get_text(" ", strip=True))
+                continue
+            href = tag.get("href")
+            if not isinstance(href, str):
+                continue
+            label = classify_label(tag.get_text(" ", strip=True))
+            module = tag.find_parent(class_="et_pb_blurb")
+            if isinstance(module, Tag) and (
+                module_title := module.select_one(".et_pb_module_header")
+            ):
+                kind_hint = classify_label(module_title.get_text(" ", strip=True))
+            else:
+                kind_hint = kind
+            candidate = _pdf_candidate(
+                href, base, label if label != DocumentType.UNKNOWN else kind_hint
+            )
+            if candidate is not None:
+                candidates.append(candidate)
+        return candidates
+
+
+    def _render(page_url: str) -> str:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            try:
+                page = browser.new_page()
+                page.goto(page_url, wait_until="domcontentloaded", timeout=30_000)
+                page.locator("a[href*='.pdf' i]").first.wait_for(
+                    state="attached", timeout=10_000
+                )
+                return page.content()
+            finally:
+                browser.close()
+
+
+    def _walk_media(client: httpx.Client, base: str, result: Discovery) -> None:
+        endpoint = urljoin(base, MEDIA_ENDPOINT)
+        page = 1
+        while True:
+            response = client.get(
+                endpoint,
+                params={
+                    "mime_type": "application/pdf",
+                    "per_page": 100,
+                    "page": page,
+                    "_fields": "source_url,title,slug,date_gmt",
+                },
+            )
+            response.raise_for_status()
+            for attachment in MEDIA_PAGE.validate_json(response.content):
+                title = BeautifulSoup(attachment.title.rendered, "html.parser").get_text(
+                    " ", strip=True
+                )
+                kind = classify_label(title)
+                if kind == DocumentType.UNKNOWN:
+                    kind = classify_label(attachment.slug)
+                if kind == DocumentType.UNKNOWN:
+                    continue
+                candidate = _pdf_candidate(attachment.source_url, base, kind)
+                if candidate is None:
+                    continue
+                if attachment.date_gmt is not None:
+                    candidate.published_at = attachment.date_gmt.replace(tzinfo=UTC)
+                result.add(candidate)
+            if page >= int(response.headers.get("X-WP-TotalPages", "1")):
+                return
+            page += 1
+
+
+    def discover(
+        client: httpx.Client,
+        page_url: str = SALE_PAGE,
+        *,
+        browser: BrowserMode = BrowserMode.AUTO,
+        historical: bool = False,
+    ) -> Discovery:
+        """Discover current reports and optionally enumerate the public media archive."""
+        result = Discovery()
+        try:
+            response = client.get(page_url)
+            response.raise_for_status()
+            for candidate in section_candidates(response.text, page_url):
+                result.add(candidate)
+        except httpx.HTTPError as exc:
+            result.diagnostics.append(f"Sale page: {exc}")
+
+        if browser == BrowserMode.ALWAYS or (
+            browser == BrowserMode.AUTO and not result.candidates
+        ):
+            try:
+                for candidate in section_candidates(_render(page_url), page_url):
+                    result.add(candidate)
+            except PlaywrightError as exc:
+                result.diagnostics.append(f"Chromium discovery: {exc}")
+
+        if historical:
+            try:
+                _walk_media(client, page_url, result)
+                result.archive_available = True
+            except (httpx.HTTPError, ValidationError, ValueError) as exc:
+                result.archive_available = False
+                result.diagnostics.append(f"WordPress media archive unavailable: {exc}")
+        if not result.candidates:
+            result.diagnostics.append("No public sale report PDF links were discovered.")
+        return result
+  domain.py: |
+    """Domain values for source documents, extracted records and quality findings."""
+
+    from dataclasses import dataclass, field
+    from datetime import date, datetime
+    from decimal import Decimal
+    from enum import StrEnum
+
+    from pydantic import BaseModel, Field, FiniteFloat, HttpUrl
+
+
+    class DocumentType(StrEnum):
+        """Kind of sheriff sale report."""
+
+        LISTINGS = "listings"
+        RESULTS = "results"
+        BID_LISTS = "bid-lists"
+        POSTPONEMENTS = "postponements"
+        UNKNOWN = "unknown"
+
+
+    class ProcessingStatus(StrEnum):
+        """Outcome of the latest processing attempt."""
+
+        DOWNLOADED = "downloaded"
+        PROCESSED = "processed"
+        FAILED = "failed"
+
+
+    class SaleStatus(StrEnum):
+        """Normalized status printed by the sheriff."""
+
+        ACTIVE = "ACTIVE"
+        POSTPONED = "POSTPONED"
+        CANCELED = "CANCELED"
+        COMPLETED = "COMPLETED"
+        STAYED = "STAYED"
+        FORFEITED = "FORFEITED"
+        WITHDRAWN = "WITHDRAWN"
+        UNSOLD = "UNSOLD"
+
+
+    class SaleType(StrEnum):
+        """Normalized sheriff sale or lien type."""
+
+        TAX_LIEN = "TAX_LIEN"
+        MUNICIPAL_LIEN = "MUNICIPAL_LIEN"
+        EXECUTION = "EXECUTION"
+        MORTGAGE_FORECLOSURE = "MORTGAGE_FORECLOSURE"
+        OTHER = "OTHER"
+
+
+    class FindingCategory(StrEnum):
+        """Origin of a quality finding."""
+
+        LEGACY = "legacy"
+        SOURCE_OMISSION = "source_omission"
+        PARSER_FAILURE = "parser_failure"
+        VALIDATION_FAILURE = "validation_failure"
+        DOCUMENT_FAILURE = "document_failure"
+
+
+    type SaleKey = tuple[str, str]
+
+
+    class Candidate(BaseModel):
+        """Public source link and optional attachment publication time."""
+
+        url: HttpUrl
+        kind: DocumentType = DocumentType.UNKNOWN
+        published_at: datetime | None = None
+
+
+    @dataclass(frozen=True)
+    class DocumentMetadata:
+        """Classification and date established during preliminary PDF validation."""
+
+        kind: DocumentType
+        sale_date: date | None = None
+        page_count: int | None = None
+        error: str | None = None
+
+
+    class Property(BaseModel):
+        """One address and its identifiers as printed in the PDF."""
+
+        property_address: str | None = None
+        city: str | None = None
+        state: str | None = None
+        zip_code: str | None = None
+        municipality: str | None = None
+        parcel_ids: list[str] = Field(default_factory=list)
+
+
+    class LegalNotice(BaseModel):
+        """Published role groups within one immutable source sale."""
+
+        plaintiffs: list[str] = Field(default_factory=list)
+        defendants: list[str] = Field(default_factory=list)
+        attorneys: list[str] = Field(default_factory=list)
+        law_firm: str | None = None
+        original_auction_date: date | None = None
+        flags: list[str] = Field(default_factory=list)
+        comments: str | None = None
+        printed_on: date | None = None
+        parser_version: str
+        review: bool = False
+
+
+    class SaleRecord(BaseModel):
+        """Validated representation of a single sale block."""
+
+        sale_number: str = Field(min_length=1)
+        case_number: str = Field(min_length=1)
+        sale_date: date
+        sale_type: SaleType | None = None
+        sale_type_original: str | None = None
+        sale_status: SaleStatus | None = None
+        sale_status_original: str | None = None
+        postponed_to_date: date | None = None
+        properties: list[Property] = Field(default_factory=list)
+        cost_and_tax_bid: Decimal | None = Field(
+            default=None, ge=0, max_digits=14, decimal_places=2
+        )
+        number_of_tracts: int | None = Field(default=None, ge=0)
+        sale_price: Decimal | None = Field(
+            default=None, ge=0, max_digits=14, decimal_places=2
+        )
+        comments: str | None = None
+        legal: LegalNotice | None = None
+        source_page_number: int = Field(ge=1)
+        source_end_page_number: int = Field(ge=1)
+
+
+    @dataclass(frozen=True)
+    class Finding:
+        """Evidence for a failed row, page, or document check."""
+
+        reason: str
+        payload: str = ""
+        page: int | None = None
+        record_index: int | None = None
+        blocking: bool = True
+        category: FindingCategory = FindingCategory.VALIDATION_FAILURE
+        sale_key: SaleKey | None = None
+
+
+    @dataclass
+    class ParseResult:
+        """Extracted candidates and quality findings for one immutable PDF."""
+
+        kind: DocumentType = DocumentType.UNKNOWN
+        sale_date: date | None = None
+        page_count: int = 0
+        printed_on: date | None = None
+        pages_processed: int = 0
+        records_detected: int = 0
+        records: list[SaleRecord] = field(default_factory=list)
+        findings: list[Finding] = field(default_factory=list)
+        confirmed_property_omissions: set[SaleKey] = field(default_factory=set)
+
+        @property
+        def has_errors(self) -> bool:
+            """Whether publication must be withheld."""
+            return any(finding.blocking for finding in self.findings)
+
+
+    class RunReport(BaseModel):
+        """Counters emitted for every ingestion run."""
+
+        documents_discovered: int = 0
+        documents_downloaded: int = 0
+        documents_skipped: int = 0
+        documents_processed: int = 0
+        documents_failed: int = 0
+        archive_available: bool | None = None
+        pages_processed: int = 0
+        records_detected: int = 0
+        records_successfully_extracted: int = 0
+        records_quarantined: int = 0
+        quality_findings: int = 0
+        quality_warnings: int = 0
+        records_inserted: int = 0
+        records_updated: int = 0
+        extraction_success_percentage: FiniteFloat | None = None
+        execution_duration_seconds: FiniteFloat = 0
+        peak_memory_bytes: int = 0
+        diagnostics: list[str] = Field(default_factory=list)
+  probe.py: |
+    """Describe one synthetic PDF offline or verify it from the approved worker pod."""
+
+    import argparse
+    import hashlib
+    import json
+    import os
+    import re
+    import subprocess
+    import sys
+    from pathlib import Path
+    from uuid import UUID
+
+    from sheriff_pipeline.blob_archive import BlobArchive
+    from sheriff_pipeline.domain import DocumentType
+    from sheriff_pipeline.settings import ArchiveBackend, Settings
+    from sheriff_pipeline.storage import archive_key
+
+    ACCOUNT = "sheriffsaleingest2026"
+    CONTAINER = "ingestion"
+
+
+    def synthetic_pdf(run_id: UUID) -> bytes:
+        """Build a one-page PDF containing only the public probe identifier."""
+        stream = f"BT /F1 10 Tf 10 40 Td (Sheriff archive probe {run_id}) Tj ET".encode()
+        objects = [
+            b"<< /Type /Catalog /Pages 2 0 R >>",
+            b"<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 80] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+            f"<< /Length {len(stream)} >>\nstream\n".encode() + stream + b"\nendstream",
+        ]
+        pdf = bytearray(b"%PDF-1.4\n")
+        offsets: list[int] = []
+        for i, obj in enumerate(objects, start=1):
+            offsets.append(len(pdf))
+            pdf.extend(f"{i} 0 obj\n".encode() + obj + b"\nendobj\n")
+        start = len(pdf)
+        pdf.extend(f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n".encode())
+        for offset in offsets:
+            pdf.extend(f"{offset:010} 00000 n \n".encode())
+        pdf.extend(
+            f"trailer\n<< /Root 1 0 R /Size {len(objects) + 1} >>\nstartxref\n{start}\n%%EOF\n".encode()
+        )
+        return bytes(pdf)
+
+
+    def etag(archive: BlobArchive, key: Path, digest: str) -> str:
+        """Observe the service ETag using the adapter's authenticated GET endpoint."""
+        value, request_id = archive.head(key, digest)
+        print(
+            json.dumps(
+                {
+                    "operation": "HEAD",
+                    "status": 200,
+                    "request_id": request_id,
+                    "etag": value,
+                }
+            ),
+            flush=True,
+        )
+        return value
+
+
+    def main() -> int:
+        """Default to a local description. Remote phases require an approved digest."""
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("run_id", type=UUID)
+        parser.add_argument(
+            "--phase", choices=("describe", "create", "duplicate"), default="describe"
+        )
+        parser.add_argument("--prior-etag")
+        args = parser.parse_args()
+        data = synthetic_pdf(args.run_id)
+        digest = hashlib.sha256(data).hexdigest()
+        key = archive_key(digest, DocumentType.UNKNOWN, None)
+        print(
+            json.dumps(
+                {
+                    "phase": args.phase,
+                    "run_id": str(args.run_id),
+                    "account": ACCOUNT,
+                    "container": CONTAINER,
+                    "key": key.as_posix(),
+                    "size": len(data),
+                    "sha256": digest,
+                }
+            ),
+            flush=True,
+        )
+        if args.phase == "describe":
+            return 0
+        if (
+            os.environ.get("APPROVED_PROBE_SHA256") != digest
+            or os.environ.get("POD_NAMESPACE") != "sheriff-sale"
+        ):
+            raise ValueError("Unapproved probe target")
+        settings = Settings()
+        if settings.archive_backend != ArchiveBackend.AZURE or (
+            settings.blob_account,
+            settings.blob_container,
+        ) != (ACCOUNT, CONTAINER):
+            raise ValueError("Unexpected archive backend or probe target")
+        archive = settings.blob_archive()
+        if args.phase == "create":
+            try:
+                archive.read(key, digest, len(data))
+            except FileNotFoundError:
+                print("PASS initial GET returned BlobNotFound", flush=True)
+            else:
+                raise ValueError("Initial key already exists")
+        else:
+            if not args.prior_etag or etag(archive, key, digest) != args.prior_etag:
+                raise ValueError("Object changed before duplicate")
+        print("BEGIN archive put and integrity verification", flush=True)
+        archive.put(key, data, digest)
+        if archive.read(key, digest, len(data)) != data:
+            raise ValueError("Readback mismatch")
+        observed = etag(archive, key, digest)
+        if args.phase == "create":
+            return subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    __file__,
+                    str(args.run_id),
+                    "--phase",
+                    "duplicate",
+                    "--prior-etag",
+                    observed,
+                ],
+                check=False,
+            ).returncode
+        if observed != args.prior_etag:
+            raise ValueError("Duplicate changed the object")
+        print(
+            "PASS production-scope create, verified readback and fresh-process duplicate",
+            flush=True,
+        )
+        return 0
+
+
+    if __name__ == "__main__":
+        try:
+            sys.exit(main())
+        except Exception as exc:
+            # Never include a token, service response body, environment or traceback.
+            status = re.search(r"\(HTTP ([1-5][0-9]{2})\)", str(exc))
+            detail = f" HTTP {status[1]}" if status else ""
+            print(
+                f"FAIL {type(exc).__name__}{detail}; inspect the last completed phase",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+  settings.py: |
+    """Typed environment configuration shared by ingestion and migrations."""
+
+    from enum import StrEnum
+    from pathlib import Path
+    from uuid import UUID
+
+    from pydantic import Field, SecretStr, ValidationError
+    from pydantic_settings import BaseSettings, SettingsConfigDict
+    from sqlalchemy.engine import URL, make_url
+    from sqlalchemy.exc import ArgumentError
+
+    from sheriff_pipeline.blob_archive import (
+        AccessTokenFile,
+        BlobArchive,
+        FederatedIdentity,
+    )
+    from sheriff_pipeline.blob_sas import SasTransport
+    from sheriff_pipeline.discovery import BrowserMode
+    from sheriff_pipeline.storage import LocalArchive, PdfArchive
+
+
+    class ArchiveBackend(StrEnum):
+        """Authoritative storage for sheriff PDF originals."""
+
+        LOCAL = "local"
+        AZURE = "azure"
+
+
+    class BlobAuthMode(StrEnum):
+        """Explicit Azure archive authentication selection."""
+
+        SAS_CONNECTION_STRING = "sas-connection-string"
+        FEDERATED = "federated"
+        ACCESS_TOKEN_FILE = "access-token-file"
+
+
+    class ConfigurationError(ValueError):
+        """A safe message about an invalid or missing setting."""
+
+
+    class Settings(BaseSettings):
+        """Environment variables take precedence over the project's dotenv file."""
+
+        model_config = SettingsConfigDict(
+            extra="ignore", env_file_encoding="utf-8", hide_input_in_errors=True
+        )
+
+        postgres_url: SecretStr | None = Field(
+            default=None, validation_alias="POSTGRES_URL"
+        )
+        postgres_schema: str | None = Field(
+            default=None, validation_alias="POSTGRES_SCHEMA"
+        )
+        data_dir: Path = Field(default=Path("data"), validation_alias="SHERIFF_DATA_DIR")
+        archive_backend: ArchiveBackend = Field(
+            default=ArchiveBackend.LOCAL, validation_alias="SHERIFF_PDF_ARCHIVE"
+        )
+        blob_account: str = Field(
+            default="sheriffsaleingest2026", validation_alias="SHERIFF_BLOB_ACCOUNT"
+        )
+        blob_container: str = Field(
+            default="ingestion", validation_alias="SHERIFF_BLOB_CONTAINER"
+        )
+        blob_auth: BlobAuthMode = Field(
+            default=BlobAuthMode.FEDERATED, validation_alias="SHERIFF_BLOB_AUTH"
+        )
+        access_token_file: Path | None = Field(
+            default=None, validation_alias="SHERIFF_BLOB_ACCESS_TOKEN_FILE"
+        )
+        azure_tenant: str | None = Field(default=None, validation_alias="AZURE_TENANT_ID")
+        azure_client: str | None = Field(default=None, validation_alias="AZURE_CLIENT_ID")
+        assertion_file: Path | None = Field(
+            default=None, validation_alias="AZURE_FEDERATED_TOKEN_FILE"
+        )
+        browser: BrowserMode = Field(
+            default=BrowserMode.AUTO, validation_alias="SHERIFF_BROWSER"
+        )
+        include_archive: bool = Field(
+            default=False, validation_alias="SHERIFF_INCLUDE_ARCHIVE"
+        )
+        ocr: bool = Field(default=True, validation_alias="SHERIFF_OCR")
+        auction_dates: str = Field(default="", validation_alias="SHERIFF_AUCTION_DATES")
+        assessment_resource_id: str | None = Field(
+            default=None, validation_alias="SHERIFF_ASSESSMENT_RESOURCE_ID"
+        )
+        assessment_timeout: float = Field(
+            default=60, ge=5, le=600, validation_alias="SHERIFF_ASSESSMENT_TIMEOUT"
+        )
+        assessment_retries: int = Field(
+            default=2, ge=0, le=5, validation_alias="SHERIFF_ASSESSMENT_RETRIES"
+        )
+        assessment_memory_mb: int = Field(
+            default=768, ge=128, le=16384, validation_alias="SHERIFF_ASSESSMENT_MEMORY_MB"
+        )
+        assessment_threads: int = Field(
+            default=2, ge=1, le=16, validation_alias="SHERIFF_ASSESSMENT_THREADS"
+        )
+
+        def pdf_archive(self, root: Path) -> PdfArchive:
+            """Select PDF storage without contacting a service or reading a credential."""
+            if self.archive_backend == ArchiveBackend.LOCAL:
+                return LocalArchive(root)
+            return self.blob_archive()
+
+        def blob_archive(self) -> BlobArchive:
+            """Build the configured Azure client without opening either credential file."""
+            if self.blob_auth == BlobAuthMode.SAS_CONNECTION_STRING:
+                return BlobArchive(
+                    self.blob_account, self.blob_container, SasTransport(self.blob_account)
+                )
+            if self.blob_auth == BlobAuthMode.ACCESS_TOKEN_FILE:
+                if (
+                    self.access_token_file is None
+                    or not self.access_token_file.is_absolute()
+                ):
+                    raise ConfigurationError(
+                        "Access-token-file mode requires an absolute SHERIFF_BLOB_ACCESS_TOKEN_FILE path"
+                    )
+                return BlobArchive(
+                    self.blob_account,
+                    self.blob_container,
+                    AccessTokenFile(self.access_token_file),
+                )
+            if not (self.azure_tenant and self.azure_client and self.assertion_file):
+                raise ConfigurationError(
+                    "Azure PDF archive requires workload tenant, client and token file"
+                )
+            try:
+                return BlobArchive(
+                    self.blob_account,
+                    self.blob_container,
+                    FederatedIdentity(
+                        UUID(self.azure_tenant),
+                        UUID(self.azure_client),
+                        self.assertion_file,
+                    ),
+                )
+            except ValueError:
+                raise ConfigurationError(
+                    "Invalid Azure PDF archive configuration"
+                ) from None
+
+        def database_url(self) -> URL:
+            """Return the validated synchronous URL without exposing its credentials."""
+            if (
+                self.postgres_url is None
+                or not self.postgres_url.get_secret_value().strip()
+            ):
+                raise ConfigurationError(
+                    "POSTGRES_URL is required. Set it in the environment or the project .env file."
+                )
+            return postgres_url(self.postgres_url.get_secret_value())
+
+        def database_schema(self) -> str:
+            """Require an explicit schema for every database command."""
+            return postgres_schema(self.postgres_schema)
+
+
+    def load_settings() -> Settings:
+        """Find the dotenv file from the project root, or the working directory in an installed image."""
+        module = Path(__file__).resolve()
+        project = next(
+            (parent for parent in module.parents if (parent / "pyproject.toml").is_file()),
+            Path.cwd(),
+        )
+        try:
+            return Settings(_env_file=project / ".env")
+        except ValidationError as exc:
+            fields = ", ".join(
+                str(error["loc"][0])
+                for error in exc.errors(include_input=False)
+                if error["loc"]
+            )
+            raise ConfigurationError(f"Invalid configuration for {fields}") from None
+
+
+    def postgres_url(value: str) -> URL:
+        """Parse and require an explicit PostgreSQL database using psycopg2."""
+        try:
+            url = make_url(value)
+            if url.drivername != "postgresql+psycopg2" or not url.database:
+                raise ValueError
+            return url
+        except (ArgumentError, ValueError):
+            raise ConfigurationError(
+                "Use a valid POSTGRES_URL in postgresql+psycopg2://user:password@host:port/database format."
+            ) from None
+
+
+    def postgres_schema(value: str | None) -> str:
+        """Validate a PostgreSQL schema identifier before SQLAlchemy quotes it."""
+        name = value.strip() if value else ""
+        if not name:
+            raise ConfigurationError(
+                "POSTGRES_SCHEMA is required. Set it in the environment or project .env file."
+            )
+        if len(name.encode("utf-8")) > 63 or "\x00" in name:
+            raise ConfigurationError(
+                "A PostgreSQL schema name must fit in 63 UTF-8 bytes and contain no NUL characters."
+            )
+        if name.startswith("pg_") or name == "information_schema":
+            raise ConfigurationError(
+                "Choose an application schema outside the PostgreSQL system schemas."
+            )
+        return name
+  storage.py: |
+    """Validate network downloads and preserve versioned original documents."""
+
+    import hashlib
+    import os
+    import re
+    import tempfile
+    from collections.abc import Iterator
+    from contextlib import contextmanager
+    from dataclasses import dataclass
+    from datetime import date
+    from pathlib import Path, PureWindowsPath
+    from typing import Protocol
+
+    import httpx
+
+    from sheriff_pipeline.discovery import official_url
+    from sheriff_pipeline.domain import DocumentType
+
+    MAX_PDF_BYTES = 64 * 1024 * 1024
+
+
+    def download_pdf(client: httpx.Client, url: str, origin: str) -> bytes:
+        """Fetch bounded content from an official HTTPS URL."""
+        data, _ = fetch_pdf(client, url, origin, {})
+        if data is None:
+            raise ValueError("Unexpected response without PDF bytes")
+        return data
+
+
+    def fetch_pdf(
+        client: httpx.Client, url: str, origin: str, headers: dict[str, str]
+    ) -> tuple[bytes | None, dict[str, str]]:
+        """Stream a size-limited PDF or accept a conditional cache hit."""
+        for _ in range(6):
+            if not official_url(url, origin):
+                raise ValueError(f"Unexpected PDF origin: {url}")
+            with client.stream(
+                "GET", url, follow_redirects=False, headers=headers
+            ) as response:
+                if response.status_code == 304 and headers:
+                    return None, headers
+                if response.next_request is not None:
+                    url = str(response.next_request.url)
+                    continue
+                response.raise_for_status()
+                content = bytearray()
+                for chunk in response.iter_bytes():
+                    content.extend(chunk)
+                    if len(content) > MAX_PDF_BYTES:
+                        raise ValueError(
+                            "Source document exceeds the 64 MiB download limit"
+                        )
+                validators = {}
+                for field, condition in (
+                    ("etag", "If-None-Match"),
+                    ("last-modified", "If-Modified-Since"),
+                ):
+                    if value := response.headers.get(field):
+                        validators[condition] = value
+                return bytes(content), validators
+        raise ValueError("PDF exceeded the redirect limit")
+
+
+    def content_hash(data: bytes) -> str:
+        """Return the hex SHA-256 used for version identity."""
+        return hashlib.sha256(data).hexdigest()
+
+
+    @contextmanager
+    def stage_original(root: Path, data: bytes) -> Iterator[Path]:
+        """Persist a download before opening it, then clean up its staging copy."""
+        if len(data) > MAX_PDF_BYTES:
+            raise ValueError("Source document exceeds the 64 MiB limit")
+        directory = root / "raw" / "sheriff-sales" / "_incoming"
+        directory.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=directory) as staging:
+            path = Path(staging) / "original.pdf"
+            with path.open("wb") as output:
+                output.write(data)
+                output.flush()
+                os.fsync(output.fileno())
+            yield path
+
+
+    def archive_key(digest: str, kind: DocumentType, sale_date: date | None) -> Path:
+        """Build the portable database key for a parsed auction partition."""
+        partition = f"{sale_date:%Y/%m}" if sale_date else "_undated"
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("Invalid SHA-256 archive key")
+        return Path("raw", "sheriff-sales", partition, kind.value, f"{digest}.pdf")
+
+
+    class PdfArchive(Protocol):
+        """Read verified originals and durably publish bytes before database registration."""
+
+        def read(self, key: Path, digest: str, size: int) -> bytes: ...
+        def put(self, key: Path, data: bytes, digest: str) -> None: ...
+
+
+    def verify_bytes(data: bytes, digest: str, size: int) -> bytes:
+        """Reject oversized or mismatched originals before accepting a reference."""
+        if len(data) > MAX_PDF_BYTES or len(data) != size or content_hash(data) != digest:
+            raise ValueError("Stored PDF size or SHA-256 mismatch")
+        return data
+
+
+    def archive_location(root: Path, relative: Path) -> Path:
+        """Resolve a portable archive key without trusting absolute or escaping DB paths."""
+        if PureWindowsPath(relative).drive or PureWindowsPath(relative).root:
+            raise ValueError("Archive key must be relative to the data directory")
+        target = (root / str(relative).replace(chr(92), "/")).resolve()
+        if not target.is_relative_to(root.resolve()) or target == root.resolve():
+            raise ValueError("Archive key escapes the data directory")
+        return target
+
+
+    @dataclass(frozen=True)
+    class LocalArchive:
+        """PVC archive with atomic replacement for repair of damaged local originals."""
+
+        root: Path
+
+        def read(self, key: Path, digest: str, size: int) -> bytes:
+            """Verify both the recorded size and the complete file digest."""
+            with archive_location(self.root, key).open("rb") as source:
+                if size > MAX_PDF_BYTES or os.fstat(source.fileno()).st_size != size:
+                    raise ValueError("Stored PDF size or SHA-256 mismatch")
+                return verify_bytes(source.read(size + 1), digest, size)
+
+        def put(self, key: Path, data: bytes, digest: str) -> None:
+            """Publish verified bytes atomically, retaining the local repair behavior."""
+            verify_bytes(data, digest, len(data))
+            target = archive_location(self.root, key)
+            try:
+                self.read(key, digest, len(data))
+                return
+            except (FileNotFoundError, ValueError):
+                pass
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=target.parent) as temporary:
+                staged = Path(temporary) / "original.pdf"
+                with staged.open("wb") as output:
+                    output.write(data)
+                    output.flush()
+                    os.fsync(output.fileno())
+                staged.replace(target)
+immutable: true
+kind: ConfigMap
+metadata:
+  name: sheriff-blob-overlay-src-b424bde7-hhh92hg58f
+  namespace: sheriff-sale
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sheriff-blob-overlay-b424bde7
+  namespace: sheriff-sale
+spec:
+  activeDeadlineSeconds: 300
+  backoffLimit: 0
+  suspend: true
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: sheriff-sale-ingestion
+        app.kubernetes.io/name: sheriff-sale-ingestion
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - args:
+        - b424bde7-f9eb-40cf-b0a2-65388ed55960
+        - --phase
+        - create
+        command:
+        - /app/.venv/bin/python
+        - -B
+        - /probe/probe.py
+        env:
+        - name: PYTHONPATH
+          value: /probe
+        - name: SHERIFF_BLOB_AUTH
+          value: sas-connection-string
+        - name: AZURE_STORAGE_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              key: AZURE_STORAGE_CONNECTION_STRING
+              name: sheriff-blob-ingestion-sas
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: APPROVED_PROBE_SHA256
+          value: 9744a823a838b70648908c3df76ecac2dde2936f6d17a4f9e61b68e940171b3e
+        - name: SHERIFF_PDF_ARCHIVE
+          value: azure
+        image: ewr.vultrcr.com/hattab484964/sheriff-sale-ingestion@sha256:688d51a146ce91c8caa48822b1b26ac404ed7fec3862d161472270d992be17fc
+        imagePullPolicy: Never
+        name: probe
+        resources:
+          limits:
+            cpu: 750m
+            memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /probe
+          name: code
+          readOnly: true
+      imagePullSecrets:
+      - name: vultr-regcred
+      restartPolicy: Never
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: default
+      volumes:
+      - configMap:
+          defaultMode: 292
+          items:
+          - key: probe.py
+            path: probe.py
+          - key: __init__.py
+            path: sheriff_pipeline/__init__.py
+          - key: blob_archive.py
+            path: sheriff_pipeline/blob_archive.py
+          - key: blob_sas.py
+            path: sheriff_pipeline/blob_sas.py
+          - key: settings.py
+            path: sheriff_pipeline/settings.py
+          - key: storage.py
+            path: sheriff_pipeline/storage.py
+          - key: domain.py
+            path: sheriff_pipeline/domain.py
+          - key: discovery.py
+            path: sheriff_pipeline/discovery.py
+          name: sheriff-blob-overlay-src-b424bde7-hhh92hg58f
+        name: code

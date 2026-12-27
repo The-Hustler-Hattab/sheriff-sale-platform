@@ -4,9 +4,10 @@ import argparse
 import json
 import os
 import sys
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime
 from pathlib import Path
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -32,7 +33,7 @@ from sheriff_pipeline.postgres import (
 )
 from sheriff_pipeline.profile import publish_profile
 from sheriff_pipeline.reports import publish_report
-from sheriff_pipeline.settings import Settings, load_settings
+from sheriff_pipeline.settings import ArchiveBackend, Settings, load_settings
 from sheriff_pipeline.transactions import commands as transactions
 
 
@@ -44,6 +45,11 @@ class Arguments(AssessmentOptions, transactions.Options):
     archive: bool | None
     ocr: bool | None
     command: str
+    execution_id: UUID
+    digest: str
+    size: int
+    key: Path
+    from_blob: bool
     imports: Path | None
     sync_command: str
     auction_day: bool
@@ -72,12 +78,32 @@ def _argument_parser() -> argparse.ArgumentParser:
     sync_commands = sync.add_subparsers(dest="sync_command", required=True)
     sync_commands.add_parser(
         "audit-archives",
-        help="Verify original PDF hashes on this volume using PostgreSQL metadata",
+        help="Verify the selected PDF archive against PostgreSQL sizes and hashes",
     )
-    sync_commands.add_parser(
+    sync_commands.add_parser("archive-inventory")
+    sync_commands.add_parser("credential-health")
+    read = sync_commands.add_parser("check-object")
+    read.add_argument("key", type=Path)
+    read.add_argument("digest")
+    read.add_argument("size", type=int)
+    retry = sync_commands.add_parser("retry-report")
+    retry.add_argument("execution_id", type=UUID)
+    migrate = sync_commands.add_parser("migrate-archives")
+    migrate.add_argument("--from-dir", type=Path, required=True, dest="imports")
+    modes = migrate.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--dry-run", action="store_true")
+    modes.add_argument("--apply", action="store_true")
+    restore = sync_commands.add_parser(
         "restore-archives",
-        help="Restore missing or corrupt tracked files from a staged data tree",
-    ).add_argument("--from-dir", type=Path, required=True, dest="imports")
+        help="Restore verified, database-tracked originals into the selected archive",
+    )
+    sources = restore.add_mutually_exclusive_group(required=True)
+    sources.add_argument("--from-dir", type=Path, dest="imports")
+    sources.add_argument(
+        "--from-blob",
+        action="store_true",
+        help="Restore the local PVC archive from Azure",
+    )
     sales = sync_commands.add_parser("sheriff-sales")
     sales.add_argument("--dry-run", action="store_true")
     sales.add_argument("--auction-day", action="store_true")
@@ -236,6 +262,9 @@ def _run_pipeline(
                     if os.getenv("SHERIFF_ADMIN_PROGRESS") == "1"
                     else None
                 )
+                config = replace(
+                    config, originals=settings.pdf_archive(config.data_dir)
+                )
                 pipeline = Pipeline(config, client, Database(engine), progress=progress)
                 report = pipeline.report
                 stop = _execute_pipeline(args, pipeline)
@@ -300,11 +329,27 @@ def main(argv: list[str] | None = None) -> int:
             or (settings.include_archive if args.archive is None else args.archive),
             ocr=settings.ocr if args.ocr is None else args.ocr,
         )
+        if args.command == "sync" and args.sync_command == "credential-health":
+            from sheriff_pipeline.blob_sas import credential_health
+            from sheriff_pipeline.settings import BlobAuthMode
+
+            if settings.blob_auth == BlobAuthMode.SAS_CONNECTION_STRING:
+                print(json.dumps(credential_health(settings.blob_account, 3300)))
+            else:
+                print(json.dumps({"auth_mode": settings.blob_auth}))
+            return 0
+        if args.command == "sync" and args.sync_command == "check-object":
+            settings.blob_archive().read(args.key, args.digest, args.size)
+            print(json.dumps({"verified": True}))
+            return 0
         if args.command == "sync" and args.sync_command in {
+            "archive-inventory",
+            "migrate-archives",
+            "retry-report",
             "audit-archives",
             "restore-archives",
         }:
-            from sheriff_pipeline.archive_audit import audit_archives
+            from sheriff_pipeline.archive_audit import archive_inventory, audit_archives
 
             engine = create_database_engine(
                 settings.database_url(), settings.database_schema()
@@ -314,11 +359,46 @@ def main(argv: list[str] | None = None) -> int:
                     checked_connection(engine) as connection,
                     exclusive_run(connection),
                 ):
+                    if args.sync_command == "retry-report":
+                        from sheriff_pipeline.sync import deliver_report
+
+                        deliver_report(
+                            engine, settings.blob_archive(), args.execution_id
+                        )
+                        print(
+                            json.dumps(
+                                {
+                                    "execution_id": str(args.execution_id),
+                                    "report_upload_status": "delivered",
+                                }
+                            )
+                        )
+                        return 0
+                    if args.sync_command == "archive-inventory":
+                        print(json.dumps(archive_inventory(connection)))
+                        return 0
+                    if (
+                        args.sync_command == "migrate-archives"
+                        and settings.archive_backend != ArchiveBackend.AZURE
+                    ):
+                        raise ValueError("Archive migration requires the Azure backend")
+                    source = None
+                    if getattr(args, "from_blob", False):
+                        if settings.archive_backend != ArchiveBackend.LOCAL:
+                            raise ValueError("--from-blob requires a local destination")
+                        source = settings.blob_archive()
                     audit = audit_archives(
-                        connection, root, getattr(args, "imports", None)
+                        connection,
+                        root,
+                        getattr(args, "imports", None),
+                        originals=settings.pdf_archive(root),
+                        source_archive=source,
+                        dry_run=getattr(args, "dry_run", False),
                     )
                     print(audit.model_dump_json())
-                    return int(audit.verified != audit.registered)
+                    return int(
+                        audit.verified + audit.ready_to_upload != audit.registered
+                    )
             finally:
                 engine.dispose()
         if args.command == "sync":

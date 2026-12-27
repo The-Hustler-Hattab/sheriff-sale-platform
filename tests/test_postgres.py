@@ -54,6 +54,7 @@ def test_schema_initialization_and_compatibility(postgres_engine: Engine) -> Non
             "0008_market_statistics",
             "0009_rolling_market",
             "0010_sheriff_sync",
+            "0011_blob_sync",
         )
         with pytest.raises(DatabaseError, match="db upgrade"):
             require_schema(connection)
@@ -412,7 +413,7 @@ def test_move_preserves_data_view_and_sequence(
                 and first.source_counts == first.destination_counts
             )
             require_schema(destination)
-            assert revision_status(destination).current == ("0010_sheriff_sync",)
+            assert revision_status(destination).current == ("0011_blob_sync",)
             assert (
                 destination.scalar(
                     text(

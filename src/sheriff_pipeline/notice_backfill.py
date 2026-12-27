@@ -1,10 +1,10 @@
 """Enrich archived sale rows without rerunning property matching or publication."""
 
 import argparse
-import hashlib
 import json
 from collections import Counter
 from datetime import UTC, datetime
+from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -18,6 +18,7 @@ from sheriff_pipeline.postgres import (
     require_schema,
 )
 from sheriff_pipeline.settings import load_settings
+from sheriff_pipeline.storage import LocalArchive
 
 
 def coverage(row: SaleRow, notice: LegalNotice | None) -> Counter[str]:
@@ -78,9 +79,15 @@ def main() -> None:
     args = parser.parse_args()
     settings = load_settings()
     engine = create_database_engine(settings.database_url(), settings.database_schema())
-    archive = {
-        p.stem: p for p in (settings.data_dir / "raw" / "sheriff-sales").rglob("*.pdf")
-    }
+    originals = settings.pdf_archive(settings.data_dir)
+    archive = (
+        {
+            p.stem: p.relative_to(settings.data_dir)
+            for p in (settings.data_dir / "raw" / "sheriff-sales").rglob("*.pdf")
+        }
+        if isinstance(originals, LocalArchive)
+        else {}
+    )
     total: Counter[str] = Counter(
         examined=0, failed=0, unavailable=0, enriched=0, unchanged=0
     )
@@ -102,25 +109,29 @@ def main() -> None:
                 )
                 if not rows:
                     continue
-                root = settings.data_dir.resolve()
-                stored = (root / doc.storage_path).resolve()
-                path = (
-                    stored
-                    if stored.is_relative_to(root)
-                    and stored.is_file()
-                    and stored.suffix.lower() == ".pdf"
-                    else archive.get(doc.content_hash)
-                )
+                key = Path(doc.storage_path)
+                selected: Path | None = key
+                if isinstance(originals, LocalArchive):
+                    # Older notices may have an absolute path or only a digest match.
+                    root = settings.data_dir.resolve()
+                    stored = (root / doc.storage_path.replace(chr(92), "/")).resolve()
+                    selected = (
+                        stored.relative_to(root)
+                        if stored.is_relative_to(root)
+                        and stored.is_file()
+                        and stored.suffix.lower() == ".pdf"
+                        else archive.get(doc.content_hash)
+                    )
                 parsed = None
-                if path:
+                if selected is not None:
                     try:
-                        data = path.read_bytes()
-                        parsed = (
-                            parse_pdf(data, doc.document_type, ocr=settings.ocr)
-                            if hashlib.sha256(data).hexdigest() == doc.content_hash
-                            else ParseResult()
+                        data = originals.read(
+                            selected, doc.content_hash, doc.file_size_bytes
                         )
-                    except OSError:
+                        parsed = parse_pdf(data, doc.document_type, ocr=settings.ocr)
+                    except FileNotFoundError:
+                        pass
+                    except ValueError:
                         parsed = ParseResult()
                 stats = enrich(rows, parsed, args.apply)
                 if args.apply and parsed and not stats["failed"] and stats["enriched"]:

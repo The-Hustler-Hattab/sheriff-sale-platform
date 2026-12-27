@@ -40,7 +40,7 @@ defaults:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/azure-blob')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     services:
@@ -68,12 +68,13 @@ jobs:
           .venv/bin/ruff format --check .
           .venv/bin/ruff check .
           .venv/bin/mypy --strict src tests
-          .venv/bin/pytest tests/test_sync.py tests/test_pipeline.py tests/test_postgres.py tests/test_assessment_ingestion.py tests/test_public_platform.py -m "not official"
+          .venv/bin/pytest -m "not official"
       - name: Build worker and smoke-test the CLI
         run: |
           docker build -t "$IMAGE:$GITHUB_SHA" .
-          docker run --rm --entrypoint /app/.venv/bin/python "$IMAGE:$GITHUB_SHA" -c 'from sheriff_pipeline.sync import synchronize; from sheriff_pipeline.assessments.enrichment import match'
+          docker run --rm --entrypoint /app/.venv/bin/python "$IMAGE:$GITHUB_SHA" -c 'from sheriff_pipeline.blob_archive import BlobArchive; from sheriff_pipeline.blob_sas import SasTransport; from sheriff_pipeline.sync import synchronize; from sheriff_pipeline.assessments.enrichment import match'
           docker run --rm --network none --read-only --tmpfs /tmp --memory 1g --cpus .75 "$IMAGE:$GITHUB_SHA" sync sheriff-sales --help
+          TEST_SHERIFF_IMAGE="$IMAGE:$GITHUB_SHA" .venv/bin/pytest tests/test_sync.py::test_independent_worker_containers
       - name: Push and capture the exact image digest
         id: publish
         env:

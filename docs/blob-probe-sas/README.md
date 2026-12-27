@@ -1,0 +1,38 @@
+# Dedicated ingestion SAS
+
+**Production cutover:** Follow the [disposable-worker runbook](../azure-blob-production-cutover.md) for the current branch. The PVC deployment, inventory counts and installation sequence below describe the preceding release.
+
+
+The worker and probe select the same adapter with SHERIFF_PDF_ARCHIVE=azure and SHERIFF_BLOB_AUTH=sas-connection-string. The account and container default to sheriffsaleingest2026/ingestion. The base deployment still uses local storage. The only credential reference here is sheriff-sale/sheriff-blob-ingestion-sas, key AZURE_STORAGE_CONNECTION_STRING. The SAS authorizes whoever holds it.
+
+The [prepared one-shot Job and approval steps](prepared/README.md) use a fresh synthetic PDF for the production container.
+
+## Which credential can work?
+
+| Operator choice | Prerequisites and lifetime |
+|---|---|
+| User delegation SAS under current account settings | An authorized Entra principal obtains a delegation key with Microsoft.Storage/storageAccounts/blobServices/generateUserDelegationKey/action at account scope or above, and has effective read/create data access to ingestion. The worker receives only the resulting container SAS. Expiry is at most seven days and ends sooner if the signing key expires. Renew before scheduled use. |
+| About five years | An explicitly dated, account-key-signed service SAS can express this interval. The operator reports Shared Key enabled after approval and the SAS expiry-interval upper limit disabled. The operator reports that the dedicated Secret exists and that its connection-string key has 224 bytes. Its contents, signing type, permissions and expiry are unverified. An authorized issuer with access to an account signing key can now sign the container SAS with explicit UTC start and expiry dates roughly five years apart, subject to effective policies. Only the SAS goes to the worker. Record its owner, expiry, rotation date and signing-key recovery procedure. A five-year bearer credential also extends the exposure window. |
+ 
+For this implementation, use an explicitly scoped, ad hoc SAS with a signed expiry. A later account expiration policy can require a signed start and log or block out-of-policy intervals. Revoking an ad hoc service SAS before expiry generally requires rotating the signing account key or disabling Shared Key, with consequences for other clients. Removing the Kubernetes Secret alone leaves other copies valid. The adapter excludes stored-policy identifiers, account SAS, raw account keys and opaque policy-derived permissions. [SAS expiration policy](https://learn.microsoft.com/en-us/azure/storage/common/sas-expiration-policy) · [Service SAS fields](https://learn.microsoft.com/en-us/rest/api/storageservices/create-service-sas) · [User delegation SAS](https://learn.microsoft.com/en-us/rest/api/storageservices/create-user-delegation-sas)
+
+## Operation and version contract
+
+County responses may arrive in chunks. The worker collects at most 64 MiB, checks SHA-256 and sends one fixed-length Put Blob with x-ms-blob-type=BlockBlob and If-None-Match: *. Its x-ms-version is 2023-11-03. SAS requests explicitly set api-version to the same value for protocol behavior. The SAS sv controls authorization and this profile requires 2023-11-03 or later. No size threshold selects Put Block or Put Block List. GET and HEAD on a known key use Read (r). Single Put Blob of a new object uses Create (c). Require exactly sp=rc on sr=c with spr=https. This covers the whole signed container, including known keys outside the archive prefix. Azure verifies the actual signed container and signature. [Put Blob](https://learn.microsoft.com/en-us/rest/api/storageservices/put-blob) · [Versioning SAS requests](https://learn.microsoft.com/en-us/rest/api/storageservices/versioning-for-the-azure-storage-services)
+
+The SAS path first verifies an existing object by size and hash. Only an explicit BlobNotFound leads to conditional creation and full readback. A race reporting BlobAlreadyExists or ConditionNotMet also requires verified readback. Denial, ambiguous missing responses, and corrupt contents fail the operation. After an ambiguous write, retry by the same key. If uploads ever stage blocks, review the versions and rerun a staged-block canary first. Microsoft requires version 2026-04-06 or later for Create on Put Block and Put Block List. Overwriting requires Write. The adapter rejects a SAS containing w. [Put Block](https://learn.microsoft.com/en-us/rest/api/storageservices/put-block) · [Put Block List](https://learn.microsoft.com/en-us/rest/api/storageservices/put-block-list)
+
+## Operator handoff and approval gates
+
+1. Choose a signing path above and an operator responsible for renewal. In your private credential workflow, assemble exactly the two fields below using the unmodified, URL-encoded SAS query without a leading question mark. Include explicit se, sv, sig, sr=c, sp=rc and spr=https. Use UTC dates and allow for clock skew and the whole Job duration. The worker supports optional st and sip and the standard six delegation-key fields. Avoid exporting service endpoints for other services.
+   
+       BlobEndpoint=https://sheriffsaleingest2026.blob.core.windows.net;SharedAccessSignature=<signed-query>
+
+2. For initial setup or subsequent rotation, have the operator deliver that single value to the dedicated namespace, Secret and key above through the approved secret-management channel. Keep it out of chat, source, rendered YAML, command lines, transcripts, debug dumps and tracing. Limit access to the Secret and Pods that can consume it. Leave the backup Secret alone. Secret-backed environment variables are snapshots at Pod creation. For rotation, replace the Secret in the approved channel, start a fresh probe Pod, validate it and retire the previous credential. Running Pods retain the old value.
+3. Locally describe a fresh UUID with the command below. In a review copy of the base probe Job, pin the intended worker image digest, UUID and synthetic hash. Render the SAS overlay. Confirm the output uses the dedicated secretKeyRef, disables token automount, has the worker network placement and carries no DB or PVC. Confirm direct outbound DNS/TLS to the storage endpoint (the SAS transport uses direct HTTPS). An isolated container or a portal listing cannot establish access to ingestion.
+
+       .venv/Scripts/python.exe -B docs/blob-probe/probe.py <new-uuid>
+       kubectl kustomize docs/blob-probe-sas
+
+4. Only with separate approval, deploy that rendered, one-shot probe to sheriff-sale. Use the exact intended credential, network path, worker image and production container. Require explicit initial BlobNotFound, conditional creation of the approved synthetic bytes, hash/size readback, HEAD and stable ETag after the fresh-process duplicate. Keep the synthetic object for agreed retention. Record only the key, hash, size, safe request IDs, ETags and exit status. On any denial stop for diagnosis. Keep both schedules suspended.
+5. After separately approved inventory reconciliation, backfill, hash verification and reverse-restore rehearsal, review worker-patch.yaml as a **strategic merge patch** separately for sheriff-sale-ingestion and sheriff-sale-auction-day in namespace sheriff-sale. Use the verified image digest. Render against both full CronJobs, verify the PVC mounts, database references, other environment and suspend flags survive, then seek deployment approval. For rollback, reconcile any Blob-only keys to the PVC, verify them, restore the previous suspended Pod templates and run the local audit. Retire the probe and credential through the approved process. [Archive cutover and rollback](../sheriff-pdf-blob-archive.md)

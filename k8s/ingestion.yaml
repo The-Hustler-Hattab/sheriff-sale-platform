@@ -4,6 +4,11 @@ metadata:
   name: sheriff-sale-ingestion
   labels: {app.kubernetes.io/name: sheriff-sale-ingestion}
 data:
+  SHERIFF_PDF_ARCHIVE: azure
+  SHERIFF_BLOB_ACCOUNT: sheriffsaleingest2026
+  SHERIFF_BLOB_CONTAINER: ingestion
+  SHERIFF_BLOB_AUTH: sas-connection-string
+  TMPDIR: /data
   SHERIFF_DATA_DIR: /data
   POSTGRES_SCHEMA: sheriff_sale_platform
   SHERIFF_INCLUDE_ARCHIVE: "false"
@@ -30,7 +35,7 @@ spec:
       labels: *labels
     spec:
       activeDeadlineSeconds: 3300
-      backoffLimit: 1
+      backoffLimit: 0
       ttlSecondsAfterFinished: 604800
       template:
         metadata:
@@ -57,20 +62,23 @@ spec:
               envFrom:
                 - configMapRef: {name: sheriff-sale-ingestion}
               env:
+                - name: AZURE_STORAGE_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef: {name: sheriff-blob-ingestion-sas, key: AZURE_STORAGE_CONNECTION_STRING}
                 - name: POSTGRES_URL
                   valueFrom:
                     secretKeyRef: {name: sheriff-sale-sync-postgres, key: POSTGRES_URL}
                 - name: HOME
                   value: /tmp
               resources:
-                requests: {cpu: 100m, memory: 256Mi}
-                limits: {cpu: 750m, memory: 1Gi}
+                requests: {cpu: 100m, memory: 256Mi, ephemeral-storage: 512Mi}
+                limits: {cpu: 750m, memory: 1Gi, ephemeral-storage: 1Gi}
               volumeMounts:
                 - {name: data, mountPath: /data}
                 - {name: tmp, mountPath: /tmp}
           volumes:
             - name: data
-              persistentVolumeClaim: {claimName: sheriff-sale-data}
+              emptyDir: {sizeLimit: 512Mi}
             - name: tmp
               emptyDir: {sizeLimit: 256Mi}
 ---
@@ -94,7 +102,7 @@ spec:
       labels: *labels
     spec:
       activeDeadlineSeconds: 3300
-      backoffLimit: 1
+      backoffLimit: 0
       ttlSecondsAfterFinished: 604800
       template:
         metadata:
@@ -121,19 +129,22 @@ spec:
               envFrom:
                 - configMapRef: {name: sheriff-sale-ingestion}
               env:
+                - name: AZURE_STORAGE_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef: {name: sheriff-blob-ingestion-sas, key: AZURE_STORAGE_CONNECTION_STRING}
                 - name: POSTGRES_URL
                   valueFrom:
                     secretKeyRef: {name: sheriff-sale-sync-postgres, key: POSTGRES_URL}
                 - name: HOME
                   value: /tmp
               resources:
-                requests: {cpu: 100m, memory: 256Mi}
-                limits: {cpu: 750m, memory: 1Gi}
+                requests: {cpu: 100m, memory: 256Mi, ephemeral-storage: 512Mi}
+                limits: {cpu: 750m, memory: 1Gi, ephemeral-storage: 1Gi}
               volumeMounts:
                 - {name: data, mountPath: /data}
                 - {name: tmp, mountPath: /tmp}
           volumes:
             - name: data
-              persistentVolumeClaim: {claimName: sheriff-sale-data}
+              emptyDir: {sizeLimit: 512Mi}
             - name: tmp
               emptyDir: {sizeLimit: 256Mi}

@@ -1,8 +1,13 @@
 # Production sheriff sale synchronization
 
+**Production cutover:** Follow the [disposable-worker runbook](azure-blob-production-cutover.md) for the current branch. The PVC deployment, inventory counts and installation sequence below describe the preceding release.
+
+
 The K3s worker in namespace `sheriff-sale` connects to `postgres-prod-rw.database.svc.cluster.local:5432/llc` as `sheriff_sync`. The encrypted connection, public API reader and migration owner use separate credentials. GitHub Actions builds and deploys immutable images. Kubernetes runs the jobs.
 
 ## What one run does
+
+PDF originals use the local archive by default. Configuration, verification and recovery for an approved Azure migration are in the [sheriff PDF archive runbook](sheriff-pdf-blob-archive.md).
 
 1. `sheriff-pipeline sync sheriff-sales` opens the PVC report, takes the same session advisory lock used by ingestion and migrations, verifies the Alembic head, effective privileges, projection dependencies and free space. A busy lock or an hourly invocation on a non-auction day produces a successful skip. The hourly gate uses the Eastern date, the public calendar and published continuations.
 2. Discover the current sale-information section on the official county site. Static discovery has a Chromium fallback. Process one URL at a time. Requests have 10-second connect and 45-second read timeouts, pacing, at most three transport attempts and exponential backoff on transient failures. A 304 is usable only with the associated SHA-256-verified archive. Servers without validators require fetching the PDF to detect same-URL revisions. The per-file limit is 64 MiB.

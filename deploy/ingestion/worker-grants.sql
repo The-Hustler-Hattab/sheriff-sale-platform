@@ -12,6 +12,8 @@ GRANT USAGE ON SCHEMA sheriff_sale_platform, sheriff_sale_public TO sheriff_sync
 GRANT SELECT ON sheriff_sale_platform.sheriff_alembic_version,
  sheriff_sale_platform.current_property_assessments,
  sheriff_sale_platform.assessment_source_documents TO sheriff_sync;
+GRANT SELECT, INSERT, UPDATE ON sheriff_sale_platform.sheriff_http_validators,
+ sheriff_sale_platform.sheriff_sync_reports TO sheriff_sync;
 GRANT SELECT, INSERT, UPDATE ON sheriff_sale_platform.source_documents,
  sheriff_sale_platform.quarantine_records, sheriff_sale_platform.sale_property_parcels TO sheriff_sync;
 GRANT SELECT, INSERT, UPDATE, DELETE ON sheriff_sale_platform.sale_records,

@@ -1,5 +1,9 @@
 """End-to-end worker regression tests with isolated PostgreSQL and official-format PDFs."""
 
+import base64
+import os
+import subprocess
+import sys
 from collections.abc import Callable, Iterator
 from datetime import date
 from pathlib import Path
@@ -19,7 +23,11 @@ from sheriff_pipeline.assessments.ingestion import ingest
 from sheriff_pipeline.database import Database
 from sheriff_pipeline.discovery import SALE_PAGE, BrowserMode
 from sheriff_pipeline.pipeline import Config
-from sheriff_pipeline.postgres import configured_schema, exclusive_run
+from sheriff_pipeline.postgres import (
+    application_relation,
+    configured_schema,
+    exclusive_run,
+)
 from sheriff_pipeline.settings import Settings
 from sheriff_pipeline.sync import SyncReport, synchronize
 from sheriff_pipeline.sync_publication import SyncError, auction_today, publish
@@ -250,3 +258,96 @@ def test_sync_database_failure_redacted(
         SyncReport.model_validate_json(output.strip().splitlines()[-1]).status
         == "failed"
     )
+
+
+@pytest.mark.postgres
+def test_independent_worker_containers(
+    worker: tuple[Settings, str], postgres_database: Database
+) -> None:
+    """Two clean containers reuse verified remote state and recover a report-only failure."""
+    image = os.getenv("TEST_SHERIFF_IMAGE")
+    if not image:
+        pytest.skip("Set TEST_SHERIFF_IMAGE to the locally built worker image")
+    settings, public = worker
+    url = settings.database_url()
+    assert url.host in {"localhost", "127.0.0.1"}
+    linux = sys.platform == "linux"
+    host = "127.0.0.1" if linux else "host.docker.internal"
+    role = url.query["options"]
+    assert isinstance(role, str) and role.startswith("-c role=sync_test_")
+    with postgres_database.engine.begin() as c:
+        table = application_relation(c, "fixture_objects")
+        c.exec_driver_sql(
+            f"CREATE TABLE {table}(key text primary key,body bytea not null)"
+        )
+        c.exec_driver_sql(
+            f"GRANT SELECT,INSERT ON {table} TO "
+            + c.dialect.identifier_preparer.quote_identifier(
+                role.removeprefix("-c role=")
+            )
+        )
+    env = {
+        **os.environ,
+        "POSTGRES_URL": url.set(host=host).render_as_string(hide_password=False),
+        "POSTGRES_SCHEMA": settings.database_schema(),
+        "FIXTURE_PUBLIC": public,
+    }
+    script = Path("tests/fixtures/blob_container_worker.py").resolve()
+    cmd = [
+        "docker",
+        "run",
+        "--rm",
+        "-i",
+        "--read-only",
+        "--tmpfs",
+        "/data:uid=10001,gid=10001",
+        "--tmpfs",
+        "/tmp",
+        *(["--network", "host"] if linux else []),
+        "-v",
+        f"{script}:/fixture.py:ro",
+        "-e",
+        "POSTGRES_URL",
+        "-e",
+        "POSTGRES_SCHEMA",
+        "-e",
+        "FIXTURE_PUBLIC",
+        "-e",
+        "FAIL_REPORT",
+        "-e",
+        "RETRY_REPORT",
+        "--entrypoint",
+        "/app/.venv/bin/python",
+        image,
+        "/fixture.py",
+    ]
+    pdf = base64.b64encode(_pdf([_county_rows()]))
+
+    def run(**extra: str) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.run(
+            cmd,
+            input=pdf,
+            capture_output=True,
+            env={**env, **extra},
+            timeout=90,
+            check=False,
+        )
+
+    first = run(FAIL_REPORT="1")
+    assert first.returncode == 1, first.stderr
+    changed = SyncReport.model_validate_json(first.stdout.splitlines()[-1])
+    assert (
+        changed.publication_status == "published"
+        and changed.report_upload_status == "failed"
+    ), changed
+    assert run(RETRY_REPORT=str(changed.execution_id)).returncode == 0
+    second = run()
+    assert second.returncode == 0, second.stdout + second.stderr
+    same = SyncReport.model_validate_json(second.stdout.splitlines()[-1])
+    assert same.report_upload_status == "delivered" and same.unchanged_documents == 1
+    assert (
+        same.objects_downloaded == 0
+        and same.documents_downloaded == 0
+        and same.azure_requests == 1
+    )
+    print("changed", changed.model_dump_json(), "unchanged", same.model_dump_json())
