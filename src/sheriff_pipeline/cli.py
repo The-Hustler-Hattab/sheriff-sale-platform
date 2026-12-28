@@ -305,6 +305,10 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 1
     if arguments[:1] == ["valuations"]:
+        if arguments[1:2] == ["ml"]:
+            from sheriff_pipeline.valuations.ml.commands import main as ml_main
+
+            return ml_main(arguments[2:])
         from sheriff_pipeline.valuations import commands as valuation_commands
 
         try:
