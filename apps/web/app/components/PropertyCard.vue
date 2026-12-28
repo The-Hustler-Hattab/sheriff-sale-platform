@@ -47,9 +47,7 @@ const { toggle, contains } = useFavorites();
       /></NuxtLink>
     </h3>
     <p class="case-line">
-      {{
-        readable(item.sale_type?.replaceAll("_", " ")) || "Type unavailable"
-      }}
+      {{ readable(item.sale_type?.replaceAll("_", " ")) || "Type unavailable" }}
       ·
       <NuxtLink :to="'/listing/' + item.listing_id"
         >Case {{ item.case_number }}</NuxtLink
@@ -85,13 +83,17 @@ const { toggle, contains } = useFavorites();
       <div>
         <small>{{
           item.estimate_channel === "experimental"
-            ? "Experimental benchmark · " + item.price_basis + " dollars"
+            ? item.evidence_quality
+              ? "Experimental market value"
+              : "Experimental benchmark · " + item.price_basis + " dollars"
             : item.estimate != null
               ? "Estimated market value"
               : "County assessed value"
         }}</small><strong>{{
           item.estimate_channel === "experimental"
-            ? benchmarkMoney(item.estimate)
+            ? item.evidence_quality
+              ? money(item.estimate)
+              : benchmarkMoney(item.estimate)
             : money(item.estimate ?? item.assessed_value)
         }}</strong>
       </div>
@@ -103,7 +105,9 @@ const { toggle, contains } = useFavorites();
     <small v-if="item.lower_bound != null" class="muted"
       >{{
         item.estimate_channel === "experimental"
-          ? "Historical error range"
+          ? item.evidence_quality
+            ? "Experimental range"
+            : "Historical error range"
           : "Estimate range"
       }}
       {{ money(item.lower_bound) }} – {{ money(item.upper_bound) }}</small
@@ -119,6 +123,7 @@ const { toggle, contains } = useFavorites();
         >How to interpret this estimate</NuxtLink
       ></small
     >
+    <AvmEvidence :item="item" />
     <ResearchMenu :listing-id="item.listing_id" />
   </article>
 </template>

@@ -3,6 +3,8 @@ export default defineNuxtConfig({
   modules: ["@nuxt/ui"],
   ui: { fonts: false, colorMode: false },
   devtools: { enabled: false },
+  // Rolldown fails to decode the map chunk in Nuxt's stable-entry hook on Linux.
+  experimental: { entryImportMap: false },
   css: ["~/assets/main.css"],
   typescript: { strict: true },
   vite: { ssr: { noExternal: ["lucide-vue-next"] } },

@@ -334,12 +334,21 @@ const entries = computed(() =>
             {{
               item.estimate != null
                 ? item.estimate_channel === "experimental"
-                  ? benchmarkMoney(item.estimate)
+                  ? item.evidence_quality
+                    ? money(item.estimate)
+                    : benchmarkMoney(item.estimate)
                   : money(item.estimate)
                 : "Market value estimate unavailable"
             }}
           </h2>
-          <template v-if="item.estimate_channel === 'experimental'">
+          <template v-if="item.evidence_quality && item.estimate != null">
+            <p>
+              Experimental model-derived range {{ money(item.lower_bound) }} –
+              {{ money(item.upper_bound) }}
+            </p>
+            <AvmEvidence :item="item" />
+          </template>
+          <template v-else-if="item.estimate_channel === 'experimental'">
             <p>
               {{ item.price_basis }} dollars · retrospective ordinary
               residential market sale

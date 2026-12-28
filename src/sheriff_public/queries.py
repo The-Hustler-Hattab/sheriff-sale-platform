@@ -1,5 +1,6 @@
 """Parameterized, bounded reads from the publication schema."""
 
+import os
 from datetime import date
 from decimal import Decimal
 
@@ -12,7 +13,16 @@ from .models import FACETS, RANGES, Search, Sort
 type Param = str | int | float | Decimal | bool | date
 type Params = dict[str, Param]
 LISTINGS = "sheriff_sale_public.rolling_market_listings"
-RESEARCH_LISTINGS = "sheriff_sale_public.rolling_market_listings"
+LOCAL_AVM = os.getenv("PUBLIC_AVM_LOCAL") == "1"
+RELEASE_AVM = os.getenv("PUBLIC_AVM_RELEASE") == "1"
+if LOCAL_AVM and RELEASE_AVM:
+    raise RuntimeError("Choose one AVM source")
+AVM = LOCAL_AVM or RELEASE_AVM
+if LOCAL_AVM:
+    LISTINGS = "sheriff_sale_public.avm_listings"
+elif RELEASE_AVM:
+    LISTINGS = "sheriff_sale_public.avm_release_listings"
+RESEARCH_LISTINGS = LISTINGS
 CALENDAR = "sheriff_sale_public.calendar"
 DEEDS = "sheriff_sale_public.deeds"
 ASSESSMENTS = "sheriff_sale_public.assessments"
@@ -27,7 +37,11 @@ ORDER = {
 
 def columns(model: type[BaseModel]) -> str:
     """Build a select list solely from the static response contract."""
-    return ", ".join(model.model_fields)
+    return ", ".join(
+        k
+        for k in model.model_fields
+        if AVM or k not in {"comp_count", "evidence_quality"}
+    )
 
 
 def rows[T: BaseModel](

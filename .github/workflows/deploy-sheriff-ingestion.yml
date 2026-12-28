@@ -76,6 +76,7 @@ jobs:
           docker run --rm --network none --read-only --tmpfs /tmp --memory 1g --cpus .75 "$IMAGE:$GITHUB_SHA" sync sheriff-sales --help
           TEST_SHERIFF_IMAGE="$IMAGE:$GITHUB_SHA" .venv/bin/pytest tests/test_sync.py::test_independent_worker_containers
       - name: Push and capture the exact image digest
+        if: github.event_name == 'workflow_dispatch'
         id: publish
         env:
           REG_USER: ${{ secrets.VULTR_REGISTRY_USERNAME }}
@@ -90,6 +91,7 @@ jobs:
           echo "ref=$IMAGE@$digest" >> "$GITHUB_OUTPUT"
 
   deploy:
+    if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 65

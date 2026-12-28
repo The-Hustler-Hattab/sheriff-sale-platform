@@ -6,8 +6,9 @@ services:
       dockerfile: deploy/public-platform/Dockerfile.api
     restart: unless-stopped
     environment:
-      PUBLIC_DATABASE_URL: ${PUBLIC_DATABASE_URL:-${POSTGRES_URL:?Set PUBLIC_DATABASE_URL for the dedicated reader}}
+      PUBLIC_DATABASE_URL: ${PUBLIC_DATABASE_URL:-${POSTGRES_URL:-}}
       PUBLIC_EXPERIMENTAL_ESTIMATES: "1"
+      PUBLIC_AVM_LOCAL: ${PUBLIC_AVM_LOCAL:-0}
       PUBLIC_SITE_ORIGIN: http://localhost:3000
   web:
     build: ../../apps/web

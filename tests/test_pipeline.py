@@ -484,6 +484,8 @@ def test_notice_backfill_cli(
         "POSTGRES_URL", db.engine.url.render_as_string(hide_password=False)
     )
     monkeypatch.setenv("POSTGRES_SCHEMA", configured_schema(db.engine))
+    # This test's saved.pdf lives in tmp_path even when the operator uses Azure.
+    monkeypatch.setenv("SHERIFF_PDF_ARCHIVE", "local")
     monkeypatch.setenv("SHERIFF_DATA_DIR", str(tmp_path))
     for args, expected in [
         (["--month", "2027-01"], '"enriched": 1'),

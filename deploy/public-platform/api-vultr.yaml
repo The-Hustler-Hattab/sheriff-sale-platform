@@ -32,6 +32,8 @@ spec:
         env:
         - name: PUBLIC_EXPERIMENTAL_ESTIMATES
           value: "1"
+        - name: PUBLIC_AVM_RELEASE
+          value: "0"
         - name: PUBLIC_DATABASE_URL
           valueFrom: {secretKeyRef: {name: sheriff-public-reader, key: url}}
         resources:
