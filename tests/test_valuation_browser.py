@@ -36,22 +36,29 @@ def test_browser_downloads(tmp_path: Path) -> None:
         page.goto(root + "/sheriff-sales")
         expect(page.get_by_label("Auction month")).to_be_enabled()
         card = page.locator("#record-1")
-        expect(card).to_contain_text("$371,000")
         detail = Detail.model_validate(client.get("/api/v1/listings/1").json())
         assert detail.estimate and detail.lower_bound and detail.upper_bound
+        avm = os.getenv("AVM_BROWSER") == "1"
+        expect(card).to_contain_text(f"${detail.estimate:,.0f}" if avm else "$371,000")
+        if avm:
+            expect(card).to_contain_text(detail.model_version or "missing model")
+            page.screenshot(path=destination / "desktop.png")
         card.get_by_role("link", name="6 Michigan Rd", exact=True).click()
         section = page.locator(".value-box")
-        expect(section).to_contain_text("Historical error range")
-        expect(section).to_contain_text("$101,629")
+        expect(section).to_contain_text(
+            "Experimental model-derived range" if avm else "Historical error range"
+        )
+        expect(section).to_contain_text(
+            f"${detail.lower_bound:,.0f}" if avm else "$101,629"
+        )
         section.scroll_into_view_if_needed()
         section.screenshot(path=str(destination / "supported-benchmark.png"))
         missing = Detail.model_validate(client.get("/api/v1/listings/35").json())
-        assert (
-            missing.estimate is None
-            and missing.estimate_reason == "missing_living_area"
+        assert missing.estimate is None and missing.estimate_reason == (
+            "invalid_area" if avm else "missing_living_area"
         )
         page.goto(root + "/listing/35")
-        expect(page.locator(".value-box")).to_contain_text("no finished living area")
+        expect(page.locator(".value-box")).to_contain_text("finished living area")
         page.goto(root + "/sheriff-sales")
         page.get_by_label("Auction month").select_option("2026-12")
         page.get_by_label("Minimum bedrooms").select_option("3")

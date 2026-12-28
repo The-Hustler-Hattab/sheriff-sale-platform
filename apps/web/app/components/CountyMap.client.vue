@@ -515,7 +515,10 @@ watch(
       );
       overlayMessage.value =
         (annualMetric.value
-          ? annual[0]?.reporting_end + (annual.some(a => a.inventory_status === "Estimated") ? " · Estimated using later inventory" : "")
+          ? annual[0]?.reporting_end +
+            (annual.some((a) => a.inventory_status === "Estimated")
+              ? " · Estimated using later inventory"
+              : "")
           : stats[0]?.sale_quarter) ?? "Insufficient data";
     } catch {
       if (active) overlayMessage.value = "Market data could not load.";
@@ -584,9 +587,7 @@ onBeforeUnmount(() => {
               {{ annualById.get(selectedArea.code)?.data_confidence }}
             </p>
             <p>
-              {{
-                annualById.get(selectedArea.code)?.rolling_transactions
-              }}
+              {{ annualById.get(selectedArea.code)?.rolling_transactions }}
               sales · Median
               {{
                 money(annualById.get(selectedArea.code)?.rolling_median_price)
@@ -597,12 +598,24 @@ onBeforeUnmount(() => {
                 "Unavailable"
               }}
             </p>
-            <p>{{ annualById.get(selectedArea.code)?.inventory_status }} · Inventory {{ annualById.get(selectedArea.code)?.inventory_observed ?? "unavailable" }} · {{ annualById.get(selectedArea.code)?.score_version }}</p>
+            <p>
+              {{ annualById.get(selectedArea.code)?.inventory_status }} ·
+              Inventory
+              {{
+                annualById.get(selectedArea.code)?.inventory_observed ??
+                "unavailable"
+              }}
+              · {{ annualById.get(selectedArea.code)?.score_version }}
+            </p>
             <p>
               Annual turnover
-              {{ annualById.get(selectedArea.code)?.residential_turnover == null
-                ? "Insufficient Data"
-                : Number(annualById.get(selectedArea.code)?.residential_turnover).toFixed(2) + "%" }}
+              {{
+                annualById.get(selectedArea.code)?.residential_turnover == null
+                  ? "Insufficient Data"
+                  : Number(
+                      annualById.get(selectedArea.code)?.residential_turnover,
+                    ).toFixed(2) + "%"
+              }}
             </p>
             <p>
               12 months ending
@@ -685,6 +698,7 @@ onBeforeUnmount(() => {
       <small v-if="picked.estimate_reason || picked.range_reason">{{
         reason(picked.estimate_reason || picked.range_reason)
       }}</small>
+      <AvmEvidence :item="picked" />
       <ResearchMenu :listing-id="picked.listing_id" />
     </aside>
   </div>

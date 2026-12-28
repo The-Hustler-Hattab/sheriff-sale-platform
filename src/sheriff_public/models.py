@@ -190,6 +190,8 @@ class BenchmarkFields(BaseModel):
         """Availability of bounds from the same release as the point."""
         return "available" if self.lower_bound is not None else "unavailable"
 
+    evidence_quality: str | None = None
+    comp_count: int | None = None
     estimate_channel: Literal["validated", "experimental"] | None = None
     price_basis: str | None = None
     range_method: str | None = None

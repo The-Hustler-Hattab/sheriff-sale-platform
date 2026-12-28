@@ -839,6 +839,33 @@ footer nav a {
   height: 280px;
   position: relative;
 }
+.map-preview:has(.avm) {
+  z-index: 5;
+  max-width: min(340px, calc(100% - 32px));
+  max-height: calc(100% - 100px);
+  overflow: auto;
+}
+.detail-map:has(.map-preview .avm) {
+  height: auto;
+}
+.detail-map .county-map:has(.map-preview .avm) {
+  position: relative;
+  padding-top: 290px;
+}
+.detail-map .county-map .map-canvas {
+  height: 280px;
+  bottom: auto;
+}
+.detail-map .map-preview:has(.avm) {
+  position: static;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+}
+.detail-map .county-map:has(.avm) .map-key {
+  bottom: auto;
+  top: 212px;
+}
 .chart {
   margin: 12px 0;
   color: var(--muted);

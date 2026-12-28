@@ -1,4 +1,7 @@
 export interface BenchmarkMetadata {
+  evidence_quality?: string | null;
+  comp_count?: number | null;
+  valued_at?: string | null;
   estimate_channel?: "validated" | "experimental" | null;
   price_basis?: string | null;
   estimate_reason?: string | null;
