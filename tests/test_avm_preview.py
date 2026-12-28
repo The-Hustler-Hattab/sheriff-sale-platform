@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx
 import pytest
 from playwright.sync_api import expect, sync_playwright
+from sqlalchemy import create_engine
 
 from sheriff_pipeline.valuations.ml.local_copy import local
 from sheriff_public.models import Detail
@@ -17,12 +18,20 @@ from sheriff_public.models import Detail
 )
 def test_avm_preview() -> None:
     """Check 24 cards, detail pages, database values, suppressed records and map popup."""
-    root = "http://localhost:3000"
-    folder = Path("data/avm/screens")
+    release = os.getenv("AVM_RELEASE_TEST") == "1"
+    root = "http://127.0.0.1:3054" if release else "http://localhost:3000"
+    folder = Path("data/avm/screens54" if release else "data/avm/screens")
     folder.mkdir(exist_ok=True)
-    with local("avm_local").connect() as db:
-        rows = db.exec_driver_sql("""select listing_id,property_id,estimate,lower_bound,upper_bound,model_version,evidence_quality,comp_count,estimate_reason,municipality,living_area
-        from sheriff_sale_public.avm_listings where auction_date=(select max(auction_date) from sheriff_sale_public.calendar where advertised)
+    engine = (
+        create_engine("postgresql+psycopg2://sheriff_web@127.0.0.1:55497/postgres")
+        if release
+        else local("avm_local")
+    )
+    view = "avm_release_listings" if release else "avm_listings"
+    with engine.connect() as db:
+        db.exec_driver_sql("set local sheriff.experimental='on'")
+        rows = db.exec_driver_sql(f"""select listing_id,property_id,estimate,lower_bound,upper_bound,model_version,evidence_quality,comp_count,estimate_reason,municipality,living_area
+        from sheriff_sale_public.{view} where auction_date=(select max(auction_date) from sheriff_sale_public.calendar where advertised)
         order by listing_id limit 24""").all()
     assert len(rows) == 24 and len({r.municipality for r in rows}) > 3
     assert len({r.living_area for r in rows}) > 10

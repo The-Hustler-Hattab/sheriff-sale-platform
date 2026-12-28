@@ -61,6 +61,9 @@ def test_public_projection(
     public = postgres_engine.dialect.identifier_preparer.quote_identifier(
         configured_schema(schema_engines())
     )
+    private = postgres_engine.dialect.identifier_preparer.quote_identifier(
+        configured_schema(schema_engines())
+    )
     script = (
         (
             Path("deploy/public-platform/001-publication.sql").read_text()
@@ -100,6 +103,32 @@ def test_public_projection(
         c.commit()
         c.exec_driver_sql(script, execution_options={"no_parameters": True})
         c.commit()
+        # Exercise the real 001–011 dependency chain. Use the disposable test
+        # principal for DDL compatibility. Role isolation has its own fixture.
+        upgrade = (
+            (
+                Path("deploy/valuation/012-avm.sql").read_text()
+                + "\n"
+                + Path("deploy/valuation/013-avm-cache.sql").read_text()
+            )
+            .replace("sheriff_sale_public", public)
+            .replace("sheriff_avm_private", private)
+            .replace("TO sheriff_web", "TO CURRENT_USER")
+            .replace("TO sheriff_avm", "TO CURRENT_USER")
+            .replace(
+                f"CREATE SCHEMA {private};", f"CREATE SCHEMA IF NOT EXISTS {private};"
+            )
+        )
+        c.exec_driver_sql(upgrade, execution_options={"no_parameters": True})
+        c.commit()
+        assert (
+            c.exec_driver_sql(
+                f"SELECT count(*) FROM {public}.avm_release_listings"
+            ).scalar_one()
+            == c.exec_driver_sql(
+                f"SELECT count(*) FROM {public}.rolling_market_listings"
+            ).scalar_one()
+        )
     for module in [api, queries, exports]:
         for name in [
             "LISTINGS",

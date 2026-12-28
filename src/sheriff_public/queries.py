@@ -13,9 +13,15 @@ from .models import FACETS, RANGES, Search, Sort
 type Param = str | int | float | Decimal | bool | date
 type Params = dict[str, Param]
 LISTINGS = "sheriff_sale_public.rolling_market_listings"
-AVM = os.getenv("PUBLIC_AVM_LOCAL") == "1"
-if AVM:
+LOCAL_AVM = os.getenv("PUBLIC_AVM_LOCAL") == "1"
+RELEASE_AVM = os.getenv("PUBLIC_AVM_RELEASE") == "1"
+if LOCAL_AVM and RELEASE_AVM:
+    raise RuntimeError("Choose one AVM source")
+AVM = LOCAL_AVM or RELEASE_AVM
+if LOCAL_AVM:
     LISTINGS = "sheriff_sale_public.avm_listings"
+elif RELEASE_AVM:
+    LISTINGS = "sheriff_sale_public.avm_release_listings"
 RESEARCH_LISTINGS = LISTINGS
 CALENDAR = "sheriff_sale_public.calendar"
 DEEDS = "sheriff_sale_public.deeds"

@@ -1,0 +1,69 @@
+name: Sheriff valuation worker
+on:
+  pull_request:
+    paths: ['src/sheriff_avm/**', 'k8s/valuation.yaml', 'deploy/valuation/**', '.github/workflows/deploy-sheriff-valuation.yml']
+  workflow_dispatch:
+    inputs:
+      deploy_suspended:
+        description: Publish and deploy only the suspended schedule
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: sheriff-valuation-production
+  cancel-in-progress: false
+env:
+  IMAGE: ewr.vultrcr.com/hattab484964/sheriff-sale-valuation
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      ref: ${{ steps.push.outputs.ref }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Build and test isolated image
+        run: |
+          docker build -f deploy/valuation/Dockerfile -t "$IMAGE:$GITHUB_SHA" .
+          docker run --rm --read-only --tmpfs /tmp --network none --memory 1g --cpus 1 "$IMAGE:$GITHUB_SHA" --help
+          docker run --rm --network none --entrypoint python "$IMAGE:$GITHUB_SHA" -c 'import xgboost, duckdb, psycopg2'
+      - name: Push approved image
+        id: push
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy_suspended
+        env:
+          REG_USER: ${{ secrets.VULTR_REGISTRY_USERNAME }}
+          REG_PASS: ${{ secrets.VULTR_REGISTRY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$REG_PASS" | docker login ewr.vultrcr.com -u "$REG_USER" --password-stdin
+          trap 'docker logout ewr.vultrcr.com >/dev/null' EXIT
+          docker push "$IMAGE:$GITHUB_SHA" | tee "$RUNNER_TEMP/push.log"
+          digest=$(awk '/digest: sha256:/ {print $3}' "$RUNNER_TEMP/push.log" | tail -1)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "ref=$IMAGE@$digest" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy_suspended
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Apply suspended CronJob only
+        env:
+          CONFIG: ${{ secrets.KUBE_CONFIG_B64 }}
+          REF: ${{ needs.build.outputs.ref }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export KUBECONFIG="$RUNNER_TEMP/config"
+          trap 'rm -f "$KUBECONFIG"' EXIT
+          printf '%s' "$CONFIG" | base64 --decode > "$KUBECONFIG"
+          [[ "$REF" == "$IMAGE@"* && "$REF" =~ @sha256:[0-9a-f]{64}$ ]]
+          sed "s|REPLACE_WITH_DIGEST|$REF|" k8s/valuation.yaml > "$RUNNER_TEMP/job.yaml"
+          kubectl -n sheriff-sale apply --dry-run=server -f "$RUNNER_TEMP/job.yaml" -o json | jq -e '.spec.suspend == true'
+          kubectl -n sheriff-sale apply -f "$RUNNER_TEMP/job.yaml"
+          kubectl -n sheriff-sale get cronjob sheriff-sale-valuation -o json | jq -e --arg ref "$REF" '.spec.suspend and .spec.jobTemplate.spec.template.spec.containers[0].image==$ref'
