@@ -1,3 +1,5 @@
+import { buildLibrary } from "./build/research";
+
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   modules: ["@nuxt/ui"],
@@ -17,7 +19,11 @@ export default defineNuxtConfig({
       adsEnabled: false,
     },
   },
-  nitro: { compressPublicAssets: true },
+  watch: ["content/guides/**"],
+  nitro: {
+    compressPublicAssets: true,
+    virtual: { "#research-library": buildLibrary(import.meta.dirname) },
+  },
   app: {
     head: {
       htmlAttrs: { lang: "en" },

@@ -229,3 +229,5 @@ Phase 4.6 separately fits the latest-sale-first sheriff sample and an explorator
 ## Public property research application
 
 The independent Nuxt web application and FastAPI read service are under `apps/web` and `src/sheriff_public`. The public publication schema and deployment templates are under `deploy/public-platform`. See the [local and production runbook](docs/public-platform/operations.md), [field availability](docs/public-platform/data-availability.md) and [verification results](docs/public-platform/progress.md).
+
+See [Publishing Research Guides](docs/public-platform/research-guides.md) for the Markdown format, source and privacy review, and local validation.

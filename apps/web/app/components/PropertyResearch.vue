@@ -10,7 +10,20 @@ import {
   Search,
 } from "lucide-vue-next";
 import type { Detail } from "~~/shared/types";
+import { paths, resources } from "~~/shared/research";
 const props = defineProps<{ item: Detail; compact?: boolean }>();
+const parcels = computed(() =>
+  props.item.parcel_ids.length
+    ? props.item.parcel_ids
+    : [props.item.research_parcel_id || props.item.county_parid].filter(
+        (v): v is string => !!v,
+      ),
+);
+const scope = computed(() =>
+  props.item.property_id
+    ? "property-" + props.item.property_id
+    : "listing-" + props.item.listing_id,
+);
 const groups = computed(() =>
   Array.from(
     new Set(
@@ -74,12 +87,11 @@ async function share() {
 </script>
 <template>
   <section
-    v-if="item.research_links?.length"
     :class="['research-panel', compact ? 'compact-research' : 'report-section']"
     aria-label="Property research"
   >
     <template v-if="!compact"
-      ><h2>Property research</h2>
+      ><h2>Research This Property</h2>
       <p>
         Use the address or parcel ID to compare independent records. External
         sites may show different or outdated information.
@@ -94,11 +106,20 @@ async function share() {
         <Copy :size="15" />Copy address
       </button>
       <button
-        v-if="item.research_parcel_id"
+        v-if="item.case_number"
         type="button"
-        @click="copy(item.research_parcel_id, 'Parcel ID copied')"
+        @click="copy(item.case_number, 'Case number copied')"
+      >
+        <Copy :size="15" />Copy case number
+      </button>
+      <button
+        v-for="parcel in parcels"
+        :key="parcel"
+        type="button"
+        @click="copy(parcel, 'Parcel ID copied')"
       >
         <Clipboard :size="15" />Copy parcel ID
+        {{ parcels.length > 1 ? parcel : "" }}
       </button>
       <button
         v-if="!compact"
@@ -124,11 +145,35 @@ async function share() {
       :value="manual"
       aria-label="Text to copy"
     />
+    <div class="research-group">
+      <h3><Landmark :size="16" />Records and guides</h3>
+      <p>Open a new tab and enter the copied number manually.</p>
+      <div class="research-grid">
+        <a
+          v-for="[url, label] in [
+            [resources.court[2], 'Search court records'],
+            [resources.property[2], 'County parcel search'],
+            [paths.court, 'How to research this case'],
+            [paths.liens, 'How to check for liens'],
+            [
+              paths.checklist + '?scope=' + scope + '#property-checklist',
+              'Due diligence checklist',
+            ],
+            [paths.bid + '#maximum-bid-calculator', 'Maximum bid calculator'],
+          ]"
+          :key="url"
+          :href="url"
+          target="_blank"
+          rel="noopener noreferrer"
+          >{{ label }}<ExternalLink :size="15"
+        /></a>
+      </div>
+    </div>
     <div v-for="group in groups" :key="group" class="research-group">
       <h3><component :is="icons[group]" :size="16" />{{ group }}</h3>
       <div class="research-grid">
         <template
-          v-for="link in item.research_links.filter(
+          v-for="link in item.research_links?.filter(
             (l) => l.category === group,
           )"
           :key="link.provider"

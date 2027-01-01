@@ -969,8 +969,9 @@ footer nav a {
 }
 @media (max-width: 700px) {
   .mast {
+    flex-direction: column;
     min-height: 58px;
-    padding: 0 14px;
+    padding: 10px 14px 0;
     gap: 8px;
   }
   .brand {
@@ -982,18 +983,21 @@ footer nav a {
     height: 29px;
   }
   .mast nav {
-    gap: 12px;
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
   }
   .mast nav a {
-    min-height: 56px;
+    min-height: 42px;
     font-size: 12px;
   }
-  .mast .browse-link,
+  .mast .guides-link svg,
   .mast nav a span {
     display: none;
   }
   .mast nav a[aria-label] {
     min-width: 30px;
+    justify-content: center;
   }
   .search-head {
     flex-direction: column;
