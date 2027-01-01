@@ -14,7 +14,16 @@ import {
   ArrowUpRight,
 } from "lucide-vue-next";
 import type { Page, Auction, MapPage, Card } from "~~/shared/types";
-import { prettyDate, archivePath, readable } from "~~/shared/format";
+import { prettyDate, archivePath, quantity } from "~~/shared/format";
+import { auctionToday, effectiveSearch } from "~~/shared/auction";
+import {
+  activeCount,
+  advancedKeys,
+  filterLabel,
+  optionLabel,
+  primaryChoices,
+  type Criteria,
+} from "~~/shared/filters";
 const props = withDefaults(
   defineProps<{
     base?: Record<string, string>;
@@ -33,17 +42,28 @@ const state = computed(() =>
     ),
   ),
 );
-const query = computed(() => ({ ...state.value, ...props.base }));
+const criteria = computed(() => ({ ...state.value, ...props.base }));
 const api = useRequestFetch();
-const { data: calendar } = await useAsyncData(
-  "auction-calendar",
-  (_app, { signal }) => api<Auction[]>("/api/v1/auctions", { signal }),
-);
-const { data: options } = await useAsyncData(
-  "public-facets",
-  (_app, { signal }) =>
+const [{ data: calendar }, { data: options }] = await Promise.all([
+  useAsyncData("auction-calendar", (_app, { signal }) =>
+    api<Auction[]>("/api/v1/auctions", { signal }),
+  ),
+  useAsyncData("public-facets", (_app, { signal }) =>
     api<Record<string, string[]>>("/api/v1/filters", { signal }),
+  ),
+]);
+const today = useState("auction-local-date", () => auctionToday());
+const query = computed<Criteria>(() =>
+  effectiveSearch(criteria.value, calendar.value || [], today.value),
 );
+const mapQuery = computed(() => {
+  const { page, sort, limit, ...filters } = query.value;
+  return filters;
+});
+const selectedStatus = computed(
+  () => query.value.status?.toUpperCase() || "ALL",
+);
+const advancedCount = computed(() => activeCount(advancedKeys, state.value));
 const { data, error, status, refresh } = await useAsyncData(
   () => "records:" + JSON.stringify(query.value),
   (_app, { signal }) =>
@@ -51,10 +71,10 @@ const { data, error, status, refresh } = await useAsyncData(
   { dedupe: "cancel" },
 );
 const { data: points, error: mapError } = useAsyncData(
-  () => "points:" + JSON.stringify(query.value),
+  () => "points:" + JSON.stringify(mapQuery.value),
   (_app, { signal }) =>
     api<MapPage>("/api/v1/map/properties", {
-      query: query.value,
+      query: mapQuery.value,
       signal,
       retry: 0,
     }),
@@ -74,17 +94,29 @@ const selectedMonth = computed(
       : (latest.value?.slice(0, 7) ?? "")),
 );
 const matchingDate = computed(() =>
-  calendar.value?.find(
-    (a) => a.auction_date.slice(0, 7) === selectedMonth.value,
+  calendar.value?.find((a) =>
+    query.value.date
+      ? a.auction_date === query.value.date
+      : a.auction_date.slice(0, 7) === selectedMonth.value,
   ),
 );
-const period = computed(() =>
-  selectedMonth.value === "all"
-    ? "All auction dates"
-    : selectedMonth.value
-      ? prettyDate(selectedMonth.value + "-01", true)
-      : "Latest advertisement",
+const auctionArchive = computed(() =>
+  matchingDate.value
+    ? {
+        path: archivePath(matchingDate.value.auction_date),
+        query: { status: state.value.status },
+      }
+    : undefined,
 );
+const period = computed(() => {
+  if (query.value.date && matchingDate.value)
+    return prettyDate(query.value.date);
+  if (selectedMonth.value === "all")
+    return query.value.year || "All auction dates";
+  if (!months.value.includes(selectedMonth.value))
+    return "Latest advertisement";
+  return prettyDate(selectedMonth.value + "-01", true);
+});
 const canonical = computed(
   () =>
     (route.path === "/" ? "/sheriff-sales" : route.path) +
@@ -94,8 +126,8 @@ usePageMeta(
   () => props.heading,
   () =>
     data.value
-      ? data.value.total +
-        " published property records. Browse auction dates, county assessments and verified parcel locations."
+      ? quantity(data.value.total, "record", "published property") +
+        ". Browse auction dates, county assessments and verified parcel locations."
       : "Search published Allegheny County sheriff sale records.",
   canonical,
   () =>
@@ -106,7 +138,13 @@ usePageMeta(
 );
 if (import.meta.server && error.value)
   setResponseStatus(error.value.statusCode || 503);
-if (props.archive && !error.value && !data.value?.items.length)
+if (
+  props.archive &&
+  !error.value &&
+  !data.value?.items.length &&
+  !Object.keys(state.value).some((k) => k !== "page") &&
+  !Object.keys(data.value?.status_counts || {}).length
+)
   throw createError({
     statusCode: 404,
     statusMessage: "No published records for this archive",
@@ -120,13 +158,20 @@ watch(
     search.value = v || "";
   },
 );
+const lastSearch = useState("last-property-search", () => "/sheriff-sales");
 let pendingQuery: Record<string, string> | undefined;
-async function update(changes: Record<string, string>, replace = false) {
-  const next = {
-    ...(pendingQuery ?? router.currentRoute.value.query),
-    ...changes,
-  };
-  if (!Object.hasOwn(changes, "page")) delete next.page;
+function update(changes: Criteria, replace = false) {
+  return navigateSearch(
+    { ...(pendingQuery ?? router.currentRoute.value.query), ...changes },
+    replace,
+  );
+}
+async function navigateSearch(
+  next: typeof route.query,
+  replace = false,
+  path = route.path,
+) {
+  delete next.page;
   const cleaned = Object.fromEntries(
     Object.entries(next).filter(
       (entry): entry is [string, string] =>
@@ -136,7 +181,7 @@ async function update(changes: Record<string, string>, replace = false) {
   pendingQuery = cleaned;
   try {
     await router[replace ? "replace" : "push"]({
-      path: route.path,
+      path,
       query: cleaned,
     });
   } finally {
@@ -156,12 +201,21 @@ const more = ref(false),
   mobileMap = ref(false),
   highlight = ref<number | null>(null),
   selected = ref<Card>();
+function toggleView(event: MouseEvent) {
+  const header = (event.currentTarget as HTMLElement).parentElement;
+  mobileMap.value = !mobileMap.value;
+  nextTick(() => header?.scrollIntoView({ block: "start" }));
+}
 const list = ref<HTMLElement>();
-const scrolls = useState<Record<string, number>>("list-scroll", () => ({}));
+const scrolls = useState<Record<string, { top: number; map: boolean }>>(
+  "list-scroll",
+  () => ({}),
+);
 onBeforeRouteLeave(() => {
   clearTimeout(timer);
+  lastSearch.value = route.fullPath;
   scrolls.value = {
-    [route.fullPath]: list.value?.scrollTop || 0,
+    [route.fullPath]: { top: list.value?.scrollTop || 0, map: mobileMap.value },
     ...Object.fromEntries(
       Object.entries(scrolls.value)
         .filter(([k]) => k !== route.fullPath)
@@ -170,9 +224,17 @@ onBeforeRouteLeave(() => {
   };
 });
 const interactive = ref(false);
+let clock: ReturnType<typeof setInterval>;
+onBeforeUnmount(() => clearInterval(clock));
 onMounted(() => {
+  today.value = auctionToday();
+  clock = setInterval(() => {
+    today.value = auctionToday();
+  }, 60000);
   interactive.value = true;
-  if (list.value) list.value.scrollTop = scrolls.value[route.fullPath] || 0;
+  const restored = scrolls.value[route.fullPath];
+  mobileMap.value = restored?.map ?? false;
+  if (list.value) list.value.scrollTop = restored?.top ?? 0;
 });
 watch(query, () => {
   selected.value = undefined;
@@ -198,7 +260,7 @@ function selectMonth(month: string) {
     return navigateTo({
       path: "/sheriff-sales",
       query: {
-        ...query.value,
+        ...criteria.value,
         year: undefined,
         date: undefined,
         page: undefined,
@@ -210,23 +272,57 @@ function selectMonth(month: string) {
 function value(event: Event) {
   return (event.target as HTMLSelectElement).value;
 }
-function apply(changes: Record<string, string>) {
-  more.value = false;
-  void update(
-    Object.fromEntries(
-      Object.entries(changes).map(([key, value]) => [key, String(value ?? "")]),
+function draftSearch(changes: Criteria) {
+  const next: Criteria = { ...criteria.value, ...changes };
+  delete next.page;
+  if (changes.date) {
+    if (
+      next.month &&
+      next.month !== "all" &&
+      !changes.date.startsWith(next.month)
+    )
+      delete next.month;
+    if (next.year && !changes.date.startsWith(next.year)) delete next.year;
+  } else if (changes.year) {
+    if (
+      next.month &&
+      next.month !== "all" &&
+      !next.month.startsWith(changes.year)
+    )
+      delete next.month;
+    if (next.date && !next.date.startsWith(changes.year)) delete next.date;
+  }
+  return Object.fromEntries(Object.entries(next).filter(([, v]) => !!v));
+}
+function preview(changes: Criteria, signal: AbortSignal) {
+  return api<number>("/api/v1/listings/count", {
+    query: effectiveSearch(
+      draftSearch(changes),
+      calendar.value || [],
+      today.value,
     ),
+    signal,
+    retry: 0,
+  });
+}
+function apply(changes: Criteria) {
+  if (!Object.keys(changes).length) return;
+  const next = draftSearch(changes);
+  const leaveArchive = Object.entries(props.base).some(
+    ([k, v]) => next[k] !== v,
+  );
+  if (!leaveArchive) for (const k of Object.keys(props.base)) delete next[k];
+  void navigateSearch(
+    next,
+    false,
+    leaveArchive ? "/sheriff-sales" : route.path,
   );
 }
-const labels: Record<string, string> = {
-  q: "Search",
-  bbox: "Map area",
-  bedsMin: "Minimum beds",
-  bathsMin: "Minimum baths",
-  assessedMin: "Minimum assessment",
-  month: "Month",
-  sort: "Sort",
-};
+function clearAll() {
+  clearTimeout(timer);
+  search.value = "";
+  void navigateSearch({});
+}
 const checked = ref<number[]>([]);
 function selectOne(id: number) {
   checked.value = checked.value.includes(id)
@@ -242,9 +338,25 @@ watch(
     checked.value = [];
   },
 );
+const roomFilters = [
+  {
+    key: "bedsMin",
+    max: "bedsMax",
+    label: "Minimum bedrooms",
+    unit: "bed",
+    values: ["1", "2", "3", "4", "5", "6"],
+  },
+  {
+    key: "bathsMin",
+    max: "bathsMax",
+    label: "Minimum bathrooms",
+    unit: "bath",
+    values: ["1", "1.5", "2", "2.5", "3", "4"],
+  },
+] as const;
 const chips = computed(() =>
   Object.entries(state.value).filter(
-    ([key]) => key !== "page" && key !== "sort",
+    ([key]) => !["page", "sort", "limit", "areaLevel"].includes(key),
   ),
 );
 const pages = computed(() =>
@@ -262,6 +374,7 @@ const pages = computed(() =>
       </div>
       <div class="search-box">
         <SearchIcon :size="19" /><input
+          maxlength="120"
           v-model="search"
           type="search"
           aria-label="Search address, municipality, ZIP or parcel"
@@ -286,34 +399,70 @@ const pages = computed(() =>
           </option>
         </select></label
       >
-      <label class="filter"
-        ><select
-          aria-label="Minimum bedrooms"
-          :value="state.bedsMin || ''"
-          @change="update({ bedsMin: value($event) })"
-        >
-          <option value="">Beds</option>
-          <option v-for="n in 6" :key="n" :value="n">{{ n }}+ beds</option>
-        </select></label
+      <label
+        v-for="field in primaryChoices"
+        :key="field.key"
+        class="filter choice-filter"
       >
-      <label class="filter"
-        ><select
-          aria-label="Minimum bathrooms"
-          :value="state.bathsMin || ''"
-          @change="update({ bathsMin: value($event) })"
+        <select
+          :aria-label="field.label"
+          :title="
+            state[field.key] ? optionLabel(state[field.key]!) : field.label
+          "
+          :value="state[field.key] || ''"
+          @change="update({ [field.key]: value($event) })"
         >
-          <option value="">Baths</option>
-          <option v-for="n in [1, 1.5, 2, 2.5, 3, 4]" :key="n" :value="n">
-            {{ n }}+ baths
+          <option value="">{{ field.label }}</option>
+          <option
+            v-if="
+              state[field.key] &&
+              !options?.[field.key]?.includes(state[field.key]!)
+            "
+            :value="state[field.key]"
+          >
+            {{ optionLabel(state[field.key]!) }}
           </option>
-        </select></label
+          <option v-for="v in options?.[field.key]" :key="v" :value="v">
+            {{ optionLabel(v) }}
+          </option>
+        </select>
+      </label>
+      <label
+        v-for="field in roomFilters"
+        :key="field.key"
+        class="filter room-filter"
       >
-      <button class="filter" @click="more = true">
-        <SlidersHorizontal :size="16" />More filters</button
-      ><button
-        v-if="chips.length"
+        <select
+          :aria-label="field.label"
+          :value="state[field.key] || ''"
+          @change="update({ [field.key]: value($event) })"
+        >
+          <option value="">
+            {{ field.unit === "bed" ? "Beds" : "Baths" }}
+          </option>
+          <option
+            v-for="n in new Set(
+              [...field.values, state[field.key]].filter(Boolean),
+            )"
+            :key="n"
+            :value="n"
+            :disabled="
+              !!state[field.max] && Number(n) > Number(state[field.max])
+            "
+          >
+            {{ quantity(n, field.unit).replace(" ", "+ ") }}
+          </option>
+        </select>
+      </label>
+      <button class="filter more" aria-haspopup="dialog" @click="more = true">
+        <SlidersHorizontal :size="16" />More filters{{
+          advancedCount ? " (" + advancedCount + ")" : ""
+        }}
+      </button>
+      <button
         class="text-btn"
-        @click="router.push({ path: route.path, query: {} })"
+        :disabled="!Object.keys(state).length && !search"
+        @click="clearAll"
       >
         Clear all
       </button>
@@ -323,13 +472,47 @@ const pages = computed(() =>
         /></NuxtLink>
       </div>
     </div>
-    <div v-if="chips.length" class="chips">
-      <button v-for="[k, v] in chips" :key="k" @click="update({ [k]: '' })">
-        {{ labels[k] || readable(k) }} {{ k === "bbox" ? "" : v }}
+    <div
+      v-if="chips.length"
+      class="chips"
+      role="group"
+      aria-label="Applied filters"
+    >
+      <button
+        v-for="[k, v] in chips"
+        :key="k"
+        :aria-label="'Remove ' + filterLabel(k, v)"
+        @click="
+          update(
+            k === 'areaCode' ? { areaLevel: '', areaCode: '' } : { [k]: '' },
+          )
+        "
+      >
+        {{ filterLabel(k, v) }}
         <X :size="13" />
       </button>
     </div>
+    <AuctionStatuses
+      :selected="selectedStatus"
+      :counts="data?.status_counts"
+      :updated="data?.latest_record_update"
+      @select="update({ status: $event })"
+    />
     <div class="workspace" :class="{ 'show-map': mobileMap }">
+      <div class="mobile-view">
+        <h2>{{ period }}</h2>
+        <NuxtLink
+          v-if="auctionArchive"
+          :to="auctionArchive"
+          aria-label="Open auction archive"
+          ><CalendarDays :size="19"
+        /></NuxtLink>
+        <button class="mobile-toggle" @click="toggleView">
+          <component :is="mobileMap ? List : MapIcon" :size="16" />{{
+            mobileMap ? "Show list" : "Show map"
+          }}
+        </button>
+      </div>
       <section class="map-pane" aria-label="Geographic property search">
         <ClientOnly
           ><LazyCountyMap
@@ -359,8 +542,8 @@ const pages = computed(() =>
             <h2>{{ period }}</h2>
           </div>
           <NuxtLink
-            v-if="matchingDate"
-            :to="archivePath(matchingDate.auction_date)"
+            v-if="auctionArchive"
+            :to="auctionArchive"
             aria-label="Open auction archive"
             ><CalendarDays :size="21"
           /></NuxtLink>
@@ -373,10 +556,13 @@ const pages = computed(() =>
             :page-count="data?.items.length || 0"
             :selected="checked"
           />
-          <span aria-live="polite"
-            ><strong>{{ data?.total?.toLocaleString("en-US") ?? "—" }}</strong>
-            property records</span
-          ><label
+          <span role="status" aria-live="polite" aria-atomic="true">{{
+            data
+              ? quantity(data.total, "record", "property")
+              : status === "pending"
+                ? "Searching…"
+                : "Unavailable"
+          }}</span><label
             >Sort
             <select
               aria-label="Sort results"
@@ -416,6 +602,7 @@ const pages = computed(() =>
               Try again
             </button>
           </div>
+          <div v-else-if="status === 'pending'" class="empty">Searching…</div>
           <div v-else-if="!data?.items.length" class="empty">
             <Compass />
             <h3>No matching properties</h3>
@@ -487,14 +674,11 @@ const pages = computed(() =>
         </div>
       </section>
     </div>
-    <button class="mobile-toggle" @click="mobileMap = !mobileMap">
-      <component :is="mobileMap ? List : MapIcon" :size="16" />{{
-        mobileMap ? "Show list" : "Show map"
-      }}
-    </button>
     <FilterPanel
       v-if="more"
-      :current="state"
+      :current="criteria"
+      :preview="preview"
+      :total="data?.total"
       :options="options || {}"
       @apply="apply"
       @close="more = false"

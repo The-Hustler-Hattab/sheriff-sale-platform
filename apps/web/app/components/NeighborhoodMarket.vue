@@ -175,7 +175,7 @@ const ceiling = computed(() =>
           {{ annual.rolling_transactions }} · median
           {{ dollars(annual.rolling_median_price) }}
         </dd>
-        <dt>Upcoming active listings at refresh</dt>
+        <dt>Upcoming advertised listings at refresh</dt>
         <dd>{{ annual.active_listings }}</dd>
       </dl>
     </section>

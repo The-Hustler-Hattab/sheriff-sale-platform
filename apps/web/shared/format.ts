@@ -43,12 +43,40 @@ export const archivePath = (d: string) =>
   new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" })
     .format(new Date(d + "T12:00:00Z"))
     .toLowerCase();
-export const publicStatus = (p: Pick<Card, "status" | "document_type">) =>
-  p.status === "ACTIVE"
-    ? p.document_type === "LISTINGS"
-      ? "Advertised"
-      : "Reported active"
-    : readable(p.status) || "Outcome unknown";
+const units = {
+  bed: "beds",
+  bath: "baths",
+  property: "properties",
+  record: "records",
+  "sq ft": "sq ft",
+};
+export function quantity(
+  value: number | string | undefined | null,
+  unit: keyof typeof units,
+  adjective = "",
+) {
+  if (
+    value == null ||
+    String(value).trim() === "" ||
+    !Number.isFinite(Number(value))
+  )
+    return "";
+  return [number(value), adjective, Number(value) === 1 ? unit : units[unit]]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function propertyFacts(
+  item: Pick<Card, "bedrooms" | "bathrooms" | "living_area">,
+) {
+  return [
+    quantity(item.bedrooms, "bed"),
+    quantity(item.bathrooms, "bath"),
+    quantity(item.living_area, "sq ft"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 export const number = (s: string | number | null) =>
   s == null ? "Unknown" : Number(s).toLocaleString("en-US");
 

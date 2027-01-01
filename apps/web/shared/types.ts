@@ -166,7 +166,10 @@ export interface MapPage {
   truncated: boolean;
 }
 
-export interface Marker extends BenchmarkMetadata {
+export interface Marker
+  extends
+    BenchmarkMetadata,
+    Pick<Card, "status" | "bedrooms" | "bathrooms" | "living_area"> {
   listing_id: number;
   property_id: number | null;
   address: string | null;
@@ -176,6 +179,8 @@ export interface Marker extends BenchmarkMetadata {
 }
 
 export interface Page {
+  status_counts: Record<string, number>;
+  latest_record_update: string | null;
   items: Card[];
   total: number;
   page: number;

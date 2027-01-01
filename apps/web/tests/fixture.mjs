@@ -46,7 +46,29 @@ const make = (id, month) => ({
 
   updated_at: "2026-01-01T00:00:00Z",
 });
-const records = [make(1, "2027-01"), make(2, "2027-01"), make(3, "2026-12")];
+const records = [
+  {
+    ...make(1, "2097-01"),
+    property_use: "SINGLE FAMILY",
+    sale_type_original: "TAX LIEN",
+  },
+  {
+    ...make(2, "2097-01"),
+    bedrooms: 1,
+    bathrooms: "1",
+    living_area: "1436",
+    municipality: "Other Borough",
+  },
+  { ...make(3, "2001-12"), status: "COMPLETED" },
+  {
+    ...make(4, "2097-01"),
+    status: "POSTPONED",
+    bedrooms: 4,
+    bathrooms: "1.5",
+    latitude: 40.444,
+    longitude: -79.999,
+  },
+];
 createServer((req, res) => {
   const { pathname, searchParams: q } = new URL(req.url, "http://localhost");
   const path = pathname.replace("/api/v1", "");
@@ -73,20 +95,32 @@ createServer((req, res) => {
     return;
   }
   let data;
-  const list = records.filter(
+  const matches = records.filter(
     (p) =>
       (q.get("month") === "all" ||
-        p.auction_date.startsWith(q.get("month") || "2027-01")) &&
+        p.auction_date.startsWith(q.get("month") || "2097-01")) &&
+      (!q.has("municipality") || p.municipality === q.get("municipality")) &&
+      (!q.has("use") || p.property_use === q.get("use")) &&
+      (!q.has("saleType") || p.sale_type_original === q.get("saleType")) &&
+      (!q.has("bedsMax") || Number(p.bedrooms) <= Number(q.get("bedsMax"))) &&
       (!q.has("bedsMin") || Number(p.bedrooms) >= Number(q.get("bedsMin"))) &&
       (!q.has("bathsMin") ||
         Number(p.bathrooms) >= Number(q.get("bathsMin"))) &&
       p.address.toLowerCase().includes((q.get("q") || "").toLowerCase()),
   );
+  const list = matches.filter(
+    (p) =>
+      !q.has("status") ||
+      q.get("status") === "all" ||
+      p.status === q.get("status"),
+  );
+  const limit = Number(q.get("limit") || 24),
+    page = Number(q.get("page") || 1);
   if (path === "/auctions")
-    data = ["2027-01", "2026-12"].map((m) => ({
+    data = ["2097-01", "2001-12"].map((m) => ({
       auction_date: m + "-04",
       advertised: true,
-      count: m === "2027-01" ? 2 : 1,
+      count: m === "2097-01" ? 3 : 1,
     }));
   else if (path === "/rolling-periods") data = ["2026-09-30", "2020-12-31"];
   else if (
@@ -123,9 +157,27 @@ createServer((req, res) => {
         median_ppsf: "180",
       },
     ];
-  else if (path === "/filters") data = { status: ["ACTIVE"] };
+  else if (path === "/filters")
+    data = {
+      status: ["ACTIVE", "POSTPONED", "COMPLETED"],
+      municipality: ["Fixture Borough", "Other Borough"],
+      use: ["SINGLE FAMILY"],
+      saleType: ["TAX LIEN"],
+    };
+  else if (path === "/listings/count") data = list.length;
   else if (path === "/listings")
-    data = { items: list, total: list.length, page: 1, limit: 24 };
+    data = {
+      items: list.slice((page - 1) * limit, page * limit),
+      total: list.length,
+      page,
+      limit,
+      latest_record_update: matches[0]?.updated_at ?? null,
+      status_counts: Object.fromEntries(
+        Object.entries(Object.groupBy(matches, (p) => p.status)).map(
+          ([key, values]) => [key, values.length],
+        ),
+      ),
+    };
   else if (path === "/map/properties")
     data = { items: list.filter((p) => p.latitude), truncated: false };
   else if (path === "/properties/101") data = records[0];

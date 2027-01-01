@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { quantity } from "~~/shared/format";
+import { filterLabel } from "~~/shared/filters";
 import { Download, X } from "lucide-vue-next";
 const props = defineProps<{
   search: Record<string, string>;
@@ -7,59 +9,12 @@ const props = defineProps<{
   selected: number[];
   pageCount: number;
 }>();
-const filterSummary = computed(() => {
-  const labels: Record<string, string> = {
-    saleType: "Sale type",
-    caseNumber: "Court case",
-    category: "Foreclosure category",
-    attorney: "Attorney or firm",
-    q: "Search",
-    bbox: "Map bounds",
-    beds: "Bedrooms",
-    baths: "Bathrooms",
-    living: "Finished area",
-    lot: "Lot area",
-    built: "Year built",
-    value: "Market estimate",
-    assessed: "Assessment",
-    previousPrice: "Previous sale price",
-    previousFrom: "Previous sale from",
-    previousTo: "Previous sale through",
-    ranged: "Historical range",
-    valued: "Estimate",
-    type: "Property class",
-    use: "Property use",
-    zip: "ZIP",
-    district: "School district",
-    sort: "Sort",
-  };
-  return Object.entries(props.search)
+const filterSummary = computed(() =>
+  Object.entries(props.search)
     .filter(([key]) => !["month", "page", "limit"].includes(key))
-    .map(([key, v]) => {
-      const base = key.replace(/(Min|Max)$/, "");
-      const title = labels[base] || base[0]!.toUpperCase() + base.slice(1);
-      const operator = key.endsWith("Min")
-        ? " ≥ "
-        : key.endsWith("Max")
-          ? " ≤ "
-          : " · ";
-      const number = Number(v);
-      const value =
-        v === "true"
-          ? "available"
-          : v === "false"
-            ? "unavailable"
-            : key === "sort" && v === "estimate"
-              ? "highest estimate first"
-              : base !== key && Number.isFinite(number)
-                ? (["value", "assessed", "previousPrice"].includes(base)
-                    ? "$"
-                    : "") + number.toLocaleString("en-US")
-                : v;
-      return title + operator + value;
-    })
-    .join("  |  ");
-});
+    .map(([key, v]) => filterLabel(key, v))
+    .join("  |  "),
+);
 const dialog = ref<HTMLDialogElement>();
 const format = ref<"xlsx" | "csv">("xlsx"),
   scope = ref<"all" | "page" | "selected">("all"),
@@ -131,7 +86,7 @@ async function download() {
         </button>
       </header>
       <div class="filter-body">
-        <p>{{ period }} · {{ total.toLocaleString() }} matching records</p>
+        <p>{{ period }} · {{ quantity(total, "record", "matching") }}</p>
         <p v-if="filterSummary">{{ filterSummary }}</p>
         <div class="filter-grid">
           <label
@@ -141,9 +96,11 @@ async function download() {
             </select></label
           ><label
             >Include<select v-model="scope">
-              <option value="all">All {{ total }} matching records</option>
+              <option value="all">
+                All {{ quantity(total, "record", "matching") }}
+              </option>
               <option value="selected" :disabled="!selected.length">
-                {{ selected.length }} selected records
+                {{ quantity(selected.length, "record", "selected") }}
               </option>
               <option value="page">Current page ({{ pageCount }})</option>
             </select></label

@@ -37,6 +37,7 @@ from .models import (
     RollingMarket,
     Search,
     SitemapRecord,
+    StatusGroup,
     Valuation,
 )
 from .queries import (
@@ -46,6 +47,7 @@ from .queries import (
     LISTINGS,
     ORDER,
     RESEARCH_LISTINGS,
+    STATUS_CODE,
     columns,
     filters,
     rows,
@@ -71,7 +73,9 @@ def create_app(engine: Engine | None = None) -> FastAPI:
                 isolation_level="REPEATABLE READ",
                 connect_args={
                     "connect_timeout": 4,
-                    "options": "-c default_transaction_read_only=on -c statement_timeout=4500 -c timezone=America/New_York",
+                    # The publication's expanded joins can trigger seconds of JIT
+                    # compilation on bounded searches. Scope this to the API pool.
+                    "options": "-c default_transaction_read_only=on -c statement_timeout=4500 -c timezone=America/New_York -c jit=off",
                 },
             )
         app.state.engine = configured
@@ -277,23 +281,59 @@ def create_app(engine: Engine | None = None) -> FastAPI:
             raise HTTPException(404, "Unknown auction")
         return result[0]
 
+    @router.get("/listings/count")
+    def matching_count(search: Filters, db: DB) -> int:
+        """Preview a draft search without loading cards or map points."""
+        where, args = filters(search)
+        return int(
+            db.execute(
+                text(
+                    f"SELECT count(DISTINCT listing_id) FROM {LISTINGS} WHERE {where}"
+                ),
+                args,
+            ).scalar_one()
+        )
+
     @router.get("/listings")
     def listings(search: Filters, db: DB) -> Page:
         """Search published occurrences with a stable order across pages."""
-        where, args = filters(search)
-        total = int(
-            db.execute(
-                text(f"SELECT count(*) FROM {LISTINGS} WHERE {where}"), args
-            ).scalar_one()
-        )
-        args.update(limit=search.limit, offset=(search.page - 1) * search.limit)
-        items = rows(
+        # One occurrence per listing_id, even for multi-parcel cases. Use the
+        # publication's resolved status, never the original notice or outcome text.
+        where, args = filters(search.model_copy(update={"status": None}))
+        groups = rows(
             db,
-            Card,
-            f"SELECT {columns(Card)} FROM {LISTINGS} WHERE {where} ORDER BY {ORDER[search.sort]},listing_id LIMIT :limit OFFSET :offset",
+            StatusGroup,
+            f"""SELECT {STATUS_CODE} AS code, count(DISTINCT listing_id) AS occurrences,
+                       max(updated_at) AS updated
+                FROM {LISTINGS} WHERE {where} GROUP BY 1""",
             args,
         )
-        return Page(items=items, total=total, page=search.page, limit=search.limit)
+        counts = {group.code: group.occurrences for group in groups}
+        code = (search.status or "all").upper()
+        total = sum(counts.values()) if code == "ALL" else counts.get(code, 0)
+        where, args = filters(search)
+        offset = (search.page - 1) * search.limit
+        args.update(limit=search.limit, offset=offset)
+        items = (
+            []
+            if offset >= total
+            else rows(
+                db,
+                Card,
+                f"SELECT {columns(Card)} FROM {LISTINGS} WHERE {where} ORDER BY {ORDER[search.sort]},listing_id LIMIT :limit OFFSET :offset",
+                args,
+            )
+        )
+        return Page(
+            items=items,
+            total=total,
+            page=search.page,
+            limit=search.limit,
+            status_counts=counts,
+            latest_record_update=max(
+                (g.updated for g in groups if g.updated), default=None
+            ),
+        )
 
     @router.get("/map/properties")
     def markers(search: Filters, db: DB) -> MapPage:
@@ -433,20 +473,22 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     @router.get("/filters")
     def facets(db: DB) -> dict[str, list[str]]:
         """Return categorical choices actually present in the publication."""
+        choices = {
+            **FACETS,
+            "saleType": "sale_type_original",
+            "category": "foreclosure_category",
+        }
+        # Scan the joined publication once on a metadata cache miss. Only the
+        # static allowlist above contributes identifiers to this projection.
+        projection = ", ".join(
+            f"(array_agg(DISTINCT {column} ORDER BY {column}) "
+            f"FILTER (WHERE {column} IS NOT NULL))[1:500]"
+            for column in choices.values()
+        )
+        values = db.execute(text(f"SELECT {projection} FROM {LISTINGS}")).one()
         return {
-            name: [
-                str(v)
-                for v in db.execute(
-                    text(
-                        f"SELECT DISTINCT {col} FROM {LISTINGS} WHERE {col} IS NOT NULL ORDER BY 1 LIMIT 500"
-                    )
-                ).scalars()
-            ]
-            for name, col in {
-                **FACETS,
-                "saleType": "sale_type_original",
-                "category": "foreclosure_category",
-            }.items()
+            name: [str(v) for v in options or ()]
+            for name, options in zip(choices, values, strict=True)
         }
 
     @router.get("/municipalities")

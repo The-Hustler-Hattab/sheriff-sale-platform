@@ -7,16 +7,16 @@ import {
   ArrowUpRight,
   MapPin,
 } from "lucide-vue-next";
+import { auctionStatus } from "~~/shared/auction";
 import { benchmarkMoney, reason } from "~~/shared/format";
 import type { Card } from "~~/shared/types";
 import {
   caseMoney,
   propertyPath,
   prettyDate,
-  publicStatus,
+  quantity,
   money,
   readable,
-  number,
 } from "~~/shared/format";
 defineProps<{ item: Card; active?: boolean }>();
 const { toggle, contains } = useFavorites();
@@ -28,8 +28,11 @@ const { toggle, contains } = useFavorites();
     :id="'record-' + item.listing_id"
   >
     <div class="card-top">
-      <span class="status" :class="item.status?.toLowerCase()"
-        ><i />{{ publicStatus(item) }}</span
+      <span
+        class="status"
+        :class="auctionStatus(item.status).tone"
+        :title="auctionStatus(item.status).description"
+        ><i />{{ auctionStatus(item.status).label }}</span
       ><span class="card-date">{{ prettyDate(item.auction_date) }}</span
       ><button
         class="icon save"
@@ -47,9 +50,7 @@ const { toggle, contains } = useFavorites();
       /></NuxtLink>
     </h3>
     <p class="case-line">
-      {{
-        readable(item.sale_type?.replaceAll("_", " ")) || "Type unavailable"
-      }}
+      {{ readable(item.sale_type?.replaceAll("_", " ")) || "Type unavailable" }}
       ·
       <NuxtLink :to="'/listing/' + item.listing_id"
         >Case {{ item.case_number }}</NuxtLink
@@ -67,18 +68,18 @@ const { toggle, contains } = useFavorites();
     </p>
     <div
       v-if="
-        item.bedrooms !== null ||
-        item.bathrooms !== null ||
-        item.living_area !== null
+        item.bedrooms != null ||
+        item.bathrooms != null ||
+        item.living_area != null
       "
       class="facts"
     >
-      <span v-if="item.bedrooms !== null"
-        ><BedDouble /> {{ item.bedrooms }} beds</span
-      ><span v-if="item.bathrooms !== null"
-        ><Bath /> {{ number(item.bathrooms) }} baths</span
-      ><span v-if="item.living_area !== null"
-        ><Ruler /> {{ number(item.living_area) }} sq ft</span
+      <span v-if="item.bedrooms != null"
+        ><BedDouble /> {{ quantity(item.bedrooms, "bed") }}</span
+      ><span v-if="item.bathrooms != null"
+        ><Bath /> {{ quantity(item.bathrooms, "bath") }}</span
+      ><span v-if="item.living_area != null"
+        ><Ruler /> {{ quantity(item.living_area, "sq ft") }}</span
       >
     </div>
     <div class="card-value">

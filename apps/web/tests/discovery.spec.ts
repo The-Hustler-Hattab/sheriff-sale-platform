@@ -9,11 +9,11 @@ test("SSR, history, filters, shared state, saved cards and missing data", async 
   );
   await page.goto("/sheriff-sales");
   await expect(page.locator(".property-card")).toHaveCount(2);
-  await page.getByLabel("Auction month").selectOption("2026-12");
+  await page.getByLabel("Auction month").selectOption("2001-12");
   await expect(
     page.getByRole("link", { name: "Synthetic 3 Lane" }),
   ).toBeVisible();
-  await page.getByLabel("Auction month").selectOption("2027-01");
+  await page.getByLabel("Auction month").selectOption("2097-01");
   await page.getByLabel("Minimum bedrooms").selectOption("3");
   await page.getByLabel("Minimum bathrooms").selectOption("2");
   await page.getByRole("searchbox").fill("Synthetic 1");
@@ -46,7 +46,7 @@ test("map selection and accessible responsive search", async ({ page }) => {
     popup.getByRole("link", { name: "View on Google Maps" }),
   ).toHaveAttribute("target", "_blank");
   await popup.getByRole("button", { name: "Research tools" }).click();
-  for (const width of [375, 390, 768, 1024, 1440, 1920]) {
+  for (const width of [375, 390, 768, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 850 });
     expect(
       await page.evaluate(
@@ -69,11 +69,14 @@ test("advanced numeric filters, generic service failure and recovery", async ({
 }) => {
   await page.goto("/sheriff-sales");
   await page.getByRole("button", { name: "More filters" }).click();
+  await page.getByRole("button", { name: "Property characteristics" }).click();
   await page
     .getByRole("group", { name: "Bedrooms", exact: true })
     .getByLabel("Minimum")
     .fill("3");
-  await page.getByRole("button", { name: "Apply filters" }).click();
+  await page
+    .getByRole("button", { name: /Show (matching properties|1 property)/ })
+    .click();
   await expect(page).toHaveURL(/bedsMin=3/);
   await expect(page.locator(".property-card")).toHaveCount(1);
   await page.goto("/sheriff-sales?q=fixture-service-error");

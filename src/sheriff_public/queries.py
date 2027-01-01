@@ -14,6 +14,7 @@ type Params = dict[str, Param]
 LISTINGS = "sheriff_sale_public.rolling_market_listings"
 RESEARCH_LISTINGS = "sheriff_sale_public.rolling_market_listings"
 CALENDAR = "sheriff_sale_public.calendar"
+STATUS_CODE = "coalesce(nullif(upper(trim(status)), ''), 'UNKNOWN')"
 DEEDS = "sheriff_sale_public.deeds"
 ASSESSMENTS = "sheriff_sale_public.assessments"
 ORDER = {
@@ -86,7 +87,11 @@ def filters(search: Search) -> tuple[str, Params]:
             args[key] = term.strip()
     for name, column in FACETS.items():
         value = getattr(search, name)
-        if value is not None:
+        if name == "status":
+            if search.status and search.status.upper() != "ALL":
+                clauses.append(f"{STATUS_CODE}=:status")
+                args[name] = search.status.upper()
+        elif value is not None:
             clauses.append(f"lower({column})=lower(:{name})")
             args[name] = value
     for name, column in RANGES.items():
