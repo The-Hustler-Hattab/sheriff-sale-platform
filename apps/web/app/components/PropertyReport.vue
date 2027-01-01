@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { benchmarkMoney, reason } from "~~/shared/format";
+import { paths } from "~~/shared/research";
 import type {
   Detail,
   Deed,
@@ -122,7 +123,10 @@ const entries = computed(() =>
         <p>
           Pennsylvania {{ item.zip_code }}
           <span v-if="item.county_parid">
-            · Parcel {{ item.county_parid }}</span
+            · Parcel {{ item.county_parid }} ·
+            <a :href="paths.liens" target="_blank" rel="noopener noreferrer"
+              >How to check for liens ↗</a
+            ></span
           >
         </p>
       </div>
@@ -156,6 +160,11 @@ const entries = computed(() =>
             >
               <dt>{{ label }}</dt>
               <dd>{{ value === 0 ? 0 : value || "Unavailable" }}</dd>
+              <dd v-if="label === 'Sale type'">
+                <a :href="paths.types" target="_blank" rel="noopener noreferrer"
+                  >Understand this foreclosure type ↗</a
+                >
+              </dd>
             </div>
             <div>
               <dt>Source document</dt>
@@ -170,6 +179,14 @@ const entries = computed(() =>
             <div>
               <dt>Reported status</dt>
               <dd>{{ publicStatus(item) }}</dd>
+              <dd>
+                <a
+                  :href="paths.start + '#sale-status'"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >What does this status mean? ↗</a
+                >
+              </dd>
             </div>
             <div>
               <dt>Sale number</dt>
@@ -178,6 +195,11 @@ const entries = computed(() =>
             <div>
               <dt>Court docket</dt>
               <dd class="official-id">{{ item.case_number }}</dd>
+              <dd>
+                <a :href="paths.court" target="_blank" rel="noopener noreferrer"
+                  >How to research this case ↗</a
+                >
+              </dd>
             </div>
             <div v-if="item.continued_to">
               <dt>Reported continuation</dt>
@@ -190,6 +212,11 @@ const entries = computed(() =>
             <div v-if="item.cost_and_tax_bid != null">
               <dt>Case cost and tax bid</dt>
               <dd>{{ caseMoney(item.cost_and_tax_bid) }}</dd>
+              <dd>
+                <a :href="paths.bid" target="_blank" rel="noopener noreferrer"
+                  >Why the final sale price may be higher ↗</a
+                >
+              </dd>
             </div>
             <div v-if="item.result_price != null">
               <dt>Reported case sale price</dt>

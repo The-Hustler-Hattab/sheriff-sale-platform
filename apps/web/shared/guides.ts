@@ -130,6 +130,10 @@ export const guides: Record<
         "Saving a property stores the card on your device using browser local storage. Remove a saved item with its bookmark button or clear site storage in your browser.",
       ],
       [
+        "Research checklist",
+        "Checklist progress is stored in this browser, separately for each linked property or listing. Reset the checklist or clear site storage to remove progress. The maximum bid calculator keeps figures in memory only.",
+      ],
+      [
         "Requests",
         "Search terms and map bounds appear in shareable URLs and reach the web service. Infrastructure access logs may include requested URLs and IP addresses. Avoid entering personal information in search.",
       ],

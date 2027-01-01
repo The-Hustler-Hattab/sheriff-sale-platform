@@ -1,0 +1,48 @@
+{
+  "Property Identification": [
+    "Confirm the street address.",
+    "Match the parcel number to county records.",
+    "Verify the municipality.",
+    "Compare the legal description with the deed.",
+    "Confirm the number of parcels and tracts."
+  ],
+  "Court Research": [
+    "Read the foreclosure complaint or applicable claim.",
+    "Review the judgment and any orders changing it.",
+    "Check the most recent docket entries.",
+    "Look for stays and postponements.",
+    "Review related cases for each parcel."
+  ],
+  "Financial Research": [
+    "Review the advertised bid and its label.",
+    "Record the historical judgment amount and date.",
+    "Obtain applicable payoff information where available.",
+    "Estimate a conservative resale value.",
+    "Estimate repair expenses.",
+    "Calculate a maximum bid including expenses and reserves.",
+    "Confirm funds are available by the required dates."
+  ],
+  "Title Research": [
+    "Trace mortgages and assignments.",
+    "Check county, school and municipal tax liens.",
+    "Investigate municipal liens and utility claims.",
+    "Search for judgments affecting title.",
+    "Review recorded deeds, satisfactions and releases.",
+    "Obtain a professional title search and review exceptions.",
+    "Investigate any applicable redemption rights."
+  ],
+  "Property Condition": [
+    "Review publicly available imagery and its date.",
+    "Evaluate the exterior from a lawful public location.",
+    "Review flood risk and insurance availability.",
+    "Investigate occupancy and possible leases.",
+    "Estimate possession and lawful eviction expenses if applicable."
+  ],
+  "Auction Preparation": [
+    "Confirm bidder registration and access.",
+    "Confirm payment amounts, deadlines and payees.",
+    "Verify the latest auction status.",
+    "Write down the maximum bid you will enforce.",
+    "Review the current official auction instructions."
+  ]
+}
