@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import type { Auction, Place } from "~~/shared/types";
-import { archivePath, prettyDate, readable, slug } from "~~/shared/format";
+import { auctionToday } from "~~/shared/auction";
+import {
+  quantity,
+  archivePath,
+  prettyDate,
+  readable,
+  slug,
+} from "~~/shared/format";
 const api = useRequestFetch();
 const { data, error } = await useAsyncData("archive-directory", async () => {
   const [dates, places, zips] = await Promise.all([
@@ -15,14 +22,7 @@ if (error.value)
     statusCode: 503,
     statusMessage: "Archive temporarily unavailable",
   });
-const today = useState("auction-local-date", () =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date()),
-);
+const today = useState("auction-local-date", () => auctionToday());
 const upcoming = computed(
   () =>
     data.value?.dates
@@ -57,7 +57,7 @@ usePageMeta(
             :to="{ path: '/sheriff-sales', query: { date: d.auction_date } }"
             >{{ prettyDate(d.auction_date) }}</NuxtLink
           >
-          � {{ d.count }} property records
+          · {{ quantity(d.count, "record", "property") }}
         </li>
       </ul>
       <p>Individual cases may have subsequent status changes.</p>
@@ -76,7 +76,7 @@ usePageMeta(
               prettyDate(a.auction_date)
             }}</NuxtLink>
             · {{ a.advertised ? "Advertisement" : "Results" }} ·
-            {{ a.count }} records
+            {{ quantity(a.count, "record") }}
           </li>
         </ul>
       </section>

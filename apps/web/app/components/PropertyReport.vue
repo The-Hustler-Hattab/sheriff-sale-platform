@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { auctionStatus } from "~~/shared/auction";
 import { benchmarkMoney, reason } from "~~/shared/format";
 import { paths } from "~~/shared/research";
 import type {
@@ -11,10 +12,9 @@ import type {
 import {
   caseMoney,
   prettyDate,
-  publicStatus,
+  quantity,
   readable,
   money,
-  number,
   propertyPath,
   archivePath,
 } from "~~/shared/format";
@@ -29,6 +29,7 @@ import {
 const { item } = defineProps<{ item: Detail }>();
 const { contains, toggle } = useFavorites();
 const api = useRequestFetch();
+const lastSearch = useState("last-property-search", () => "/sheriff-sales");
 const path = "/api/v1/properties/" + item.property_id;
 const { data: history, error: historyError } = await useAsyncData(
   "history-" + item.listing_id,
@@ -51,12 +52,12 @@ const legalFacts = computed(() => ({
     item.original_auction_date && prettyDate(item.original_auction_date),
   "Law firm": item.law_firm,
   "Legal category": item.foreclosure_category,
-  "Published status": item.sale_status_original,
+  "Original notice wording": item.sale_status_original,
   Plaintiffs: item.plaintiffs?.join(" · "),
   Defendants: item.defendants?.join(" · "),
   "Plaintiff attorney or firm": item.attorneys?.join(" · "),
   Tracts: item.number_of_tracts,
-  "Auction outcome": item.auction_outcome,
+  "Auction outcome (source wording)": item.auction_outcome,
   "Winning bidder class": item.bidder_class,
   "Marked boxes": item.official_flags?.join(", "),
   "Source page":
@@ -81,8 +82,9 @@ const characteristics = computed(() =>
     Bedrooms: item.bedrooms,
     "Full baths": item.full_bathrooms,
     "Half baths": item.half_bathrooms,
-    "Living area (sq ft)": item.living_area,
-    "Lot area (sq ft)": item.lot_area,
+    "Living area":
+      item.living_area != null ? quantity(item.living_area, "sq ft") : null,
+    "Lot area": item.lot_area != null ? quantity(item.lot_area, "sq ft") : null,
     "Year built": item.year_built,
     Stories: item.stories,
     "Building style": item.style,
@@ -106,7 +108,7 @@ const entries = computed(() =>
 <template>
   <div class="report shell">
     <nav class="crumb" aria-label="Breadcrumb">
-      <NuxtLink to="/sheriff-sales"
+      <NuxtLink :to="lastSearch"
         ><ArrowLeft :size="14" />Property search</NuxtLink
       ><span>/</span
       ><NuxtLink :to="archivePath(item.auction_date)">{{
@@ -178,7 +180,7 @@ const entries = computed(() =>
             </div>
             <div>
               <dt>Reported status</dt>
-              <dd>{{ publicStatus(item) }}</dd>
+              <dd>{{ auctionStatus(item.status).label }}</dd>
               <dd>
                 <a
                   :href="paths.start + '#sale-status'"
@@ -272,9 +274,9 @@ const entries = computed(() =>
                   >{{
                     a.document_type === "LISTINGS" ? "Advertisement" : "Results"
                   }}
-                  · {{ publicStatus(a) }}</span
+                  · {{ auctionStatus(a.status).label }}</span
                 ><span v-if="a.outcome_url"
-                  >Originally {{ readable(a.source_status) }}</span
+                  >Originally {{ auctionStatus(a.source_status).label }}</span
                 >
               </div>
               <NuxtLink :to="'/listing/' + a.listing_id"
@@ -342,7 +344,7 @@ const entries = computed(() =>
               <NuxtLink :to="propertyPath({ ...c, listing_id: 0 })">{{
                 readable(c.address)
               }}</NuxtLink>
-              · {{ number(c.living_area) }} sq ft ·
+              · {{ quantity(c.living_area, "sq ft") }} ·
               {{ prettyDate(c.sale_date) }} · {{ money(c.price) }}
             </li>
           </ul>
@@ -386,8 +388,11 @@ const entries = computed(() =>
             </p>
             <p v-else>{{ reason(item.range_reason) }}</p>
             <p>
-              {{ number(item.living_area) }} finished sq ft · assessment
-              {{ prettyDate(item.assessed_on) }} · calculated
+              {{
+                quantity(item.living_area, "sq ft", "finished") ||
+                "Living area unavailable"
+              }}
+              · assessment {{ prettyDate(item.assessed_on) }} · calculated
               {{ prettyDate(item.valued_at) }} · {{ item.model_version }}
             </p>
             <p v-if="item.model_version === 'countywide_ols_fhfa_2026q3_v1'">

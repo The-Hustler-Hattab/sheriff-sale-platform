@@ -161,6 +161,10 @@ def test_public_projection(
         ):
             assert client.get(base + url).json() == []
         assert client.get(base + "/health").status_code == 200
+        choices = client.get(base + "/filters").json()
+        assert choices["status"] == ["STAYED"]
+        assert choices["use"] == []
+        assert "Synthetic Borough" in choices["municipality"]
         assert (
             client.get(base + "/auctions/latest").json()["auction_date"] == "2027-01-04"
         )
@@ -168,6 +172,11 @@ def test_public_projection(
         first = client.get(base + "/listings?limit=1").json()
         second = client.get(base + "/listings?page=2&limit=1").json()
         assert first["total"] == 2
+        assert first["status_counts"] == second["status_counts"] == {"STAYED": 2}
+        assert first["latest_record_update"]
+        assert client.get(base + "/listings?status=all").json()["total"] == 2
+        empty = client.get(base + "/listings?status=ACTIVE").json()
+        assert empty["status_counts"] == {"STAYED": 2} and empty["total"] == 0
         assert first["items"][0]["listing_id"] != second["items"][0]["listing_id"]
         assert set(first["items"][0]) == (
             set(Card.model_fields) | set(Card.model_computed_fields)
@@ -190,6 +199,8 @@ def test_public_projection(
             ("page", {"page": 2, "limit": 1}, [], [second["items"][0]["listing_id"]]),
             ("selected", {"month": "2025-01"}, [201], []),
             ("selected", {}, [201], [201]),
+            ("selected", {"status": "active"}, [201], []),
+            ("selected", {"status": "stayed"}, [201], [201]),
             ("selected", {"plaintiff": "absent"}, [201], []),
             (
                 "selected",
@@ -277,6 +288,43 @@ def test_public_projection(
         assert (
             client.get(base + "/listings?valued=false&q=Synthetic").json()["total"] == 1
         )
+        # Add several statuses to the same public projection without changing
+        # the migrated records, and repeat one ID to simulate join fan-out.
+        with postgres_engine.begin() as c:
+            c.exec_driver_sql(f"""CREATE VIEW {public}.facet_test AS
+                SELECT x.*, now() AS updated_at FROM (VALUES
+                (1,'ACTIVE','A',3,1.5,-80,40,100),
+                (1,'ACTIVE','A',3,1.5,-80,40,100),
+                (2,'STAYED','A',3,2,-80,40,200),
+                (3,NULL,'A',4,1,-80,40,300),
+                (4,'OTHER','B',1,1,-79,41,400),
+                (5,'','A',1,1,-80,40,500)
+                ) AS x(listing_id,status,municipality,bedrooms,bathrooms,
+                       longitude,latitude,cost_and_tax_bid)""")
+        with monkeypatch.context() as patch:
+            patch.setattr(api, "LISTINGS", public + ".facet_test")
+            for query, counts in [
+                ("", {"ACTIVE": 1, "STAYED": 1, "UNKNOWN": 2, "OTHER": 1}),
+                ("&municipality=a", {"ACTIVE": 1, "STAYED": 1, "UNKNOWN": 2}),
+                ("&bedsMin=3&bathsMin=1.5", {"ACTIVE": 1, "STAYED": 1}),
+                ("&bbox=-79.5,40.5,-78,42", {"OTHER": 1}),
+                ("&caseCostMin=150&caseCostMax=250", {"STAYED": 1}),
+                ("&municipality=absent", {}),
+            ]:
+                url = base + "/listings?month=all" + query
+                result = client.get(url + "&status=POSTPONED").json()
+                assert result["status_counts"] == counts and result["items"] == []
+                for code, count in counts.items():
+                    assert (
+                        client.get(
+                            base
+                            + "/listings/count?month=all"
+                            + query
+                            + "&status="
+                            + code
+                        ).json()
+                        == count
+                    )
     with postgres_engine.begin() as c:
         c.execute(
             text(f"UPDATE {source}.source_documents SET is_current=false WHERE id=17")

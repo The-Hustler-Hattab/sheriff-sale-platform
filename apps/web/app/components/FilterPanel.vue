@@ -1,61 +1,104 @@
 <script setup lang="ts">
-import { X } from "lucide-vue-next";
+import { ChevronDown, X } from "lucide-vue-next";
+import {
+  activeCount,
+  advancedKeys,
+  keysFor,
+  optionLabel,
+  sections,
+  type Criteria,
+} from "~~/shared/filters";
+import { quantity } from "~~/shared/format";
 const props = defineProps<{
-  current: Record<string, string>;
+  current: Criteria;
   options: Record<string, string[]>;
+  preview: (changes: Criteria, signal: AbortSignal) => Promise<number>;
+  total?: number;
 }>();
-const emit = defineEmits<{ apply: [Record<string, string>]; close: [] }>();
-const form = reactive({ ...props.current });
+const emit = defineEmits<{ apply: [Criteria]; close: [] }>();
+const form = reactive<Criteria>({ ...props.current });
 const dialog = ref<HTMLDialogElement>();
+const count = ref(props.total);
+const expanded = reactive(
+  new Set(
+    sections.filter((s) => activeCount(keysFor(s), form)).map((s) => s.title),
+  ),
+);
+const fields = sections.flatMap(keysFor);
+const changes = computed(() =>
+  Object.fromEntries(
+    fields
+      .filter((k) => (form[k] || "") !== (props.current[k] || ""))
+      .map((k) => [k, form[k] || ""]),
+  ),
+);
+const reversedDates = computed(
+  () =>
+    form.previousFrom && form.previousTo && form.previousFrom > form.previousTo,
+);
+function reversed(key: string) {
+  const min = form[key + "Min"],
+    max = form[key + "Max"];
+  return !!min && !!max && Number(min) > Number(max);
+}
+const invalid = computed(
+  () =>
+    reversedDates.value ||
+    sections.some((s) => s.fields.some((f) => reversed(f.key))),
+);
+function reset(keys: string[]) {
+  for (const key of keys) form[key] = "";
+}
+function input(event: Event, key: string) {
+  form[key] = (event.target as HTMLInputElement).value.trim();
+}
+function toggle(title: string) {
+  if (expanded.has(title)) expanded.delete(title);
+  else expanded.add(title);
+}
+watch(
+  changes,
+  (draft, _, cleanup) => {
+    count.value = undefined;
+    if (!Object.keys(draft).length) {
+      count.value = props.total;
+      return;
+    }
+    if (invalid.value || dialog.value?.querySelector("input:invalid")) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      if (dialog.value?.querySelector("input:invalid")) return;
+      try {
+        const total = await props.preview(draft, controller.signal);
+        if (!controller.signal.aborted) count.value = total;
+      } catch {
+        // A failed preview must not prevent applying a valid search.
+      }
+    }, 350);
+    cleanup(() => {
+      clearTimeout(timer);
+      controller.abort();
+    });
+  },
+  { flush: "post" },
+);
 onMounted(() => dialog.value?.showModal());
-const legalFilters = {
-  caseNumber: "Court case number",
-  plaintiff: "Plaintiff",
-  defendant: "Defendant",
-  attorney: "Plaintiff attorney or firm",
-};
-const categories: Record<string, string> = {
-  saleType: "Sale type",
-  category: "Foreclosure category",
-  status: "Auction status",
-  confidence: "Annual data confidence",
-  municipality: "Municipality",
-  neighborhood: "Market neighborhood",
-  zip: "ZIP code",
-  district: "School district",
-  type: "Property class",
-  use: "Property use",
-  condition: "Condition",
-  style: "Building style",
-};
-const ranges: Record<string, string> = {
-  activity: "Market Activity Score",
-  turnover: "Annual residential turnover (%)",
-  annualChange: "Annual median price change (%)",
-  threeYearChange: "Three-year median price change (%)",
-  fiveYearChange: "Five-year median price change (%)",
-  marketPrice: "Quarterly median area sale price ($)",
-  marketSales: "Quarterly residential transactions",
-  beds: "Bedrooms",
-  baths: "Bathrooms",
-  living: "Living area (sq ft)",
-  lot: "Lot area (sq ft)",
-  built: "Year built",
-  assessed: "County assessment ($)",
-  value: "Market estimate ($)",
-  previousPrice: "Previous eligible deed price ($)",
-};
+function apply() {
+  if (invalid.value) return;
+  dialog.value?.close();
+  emit("apply", changes.value);
+}
 </script>
 <template>
   <dialog
-    aria-label="Property filters"
+    aria-labelledby="advanced-title"
     ref="dialog"
-    class="filters-dialog"
+    class="filters-dialog advanced"
     @close="emit('close')"
   >
-    <form @submit.prevent="emit('apply', form)">
+    <form @submit.prevent="apply">
       <header>
-        <h2>Property filters</h2>
+        <h2 id="advanced-title">More filters</h2>
         <button
           type="button"
           class="icon"
@@ -67,119 +110,165 @@ const ranges: Record<string, string> = {
       </header>
       <div class="filter-body">
         <p>
-          Applying a filter includes only records with a reported value for that
-          field.
+          Filters use reported values only. Missing values are excluded when a
+          range is set.
         </p>
-        <div class="filter-grid">
-          <label v-for="(label, key) in legalFilters" :key="key"
-            >{{ label }}
-            <input
-              v-model.trim="form[key]"
-              maxlength="120"
-              placeholder="Contains…"
-          /></label>
-          <label v-for="(label, key) in categories" :key="key"
-            >{{ label
-            }}<select v-model="form[key]">
-              <option value="">Any</option>
-              <option
-                v-if="form[key] && !options[key]?.includes(form[key]!)"
-                :value="form[key]"
+        <div class="expand-tools">
+          <button
+            type="button"
+            @click="sections.forEach((s) => expanded.add(s.title))"
+          >
+            Expand all
+          </button>
+          <button type="button" @click="expanded.clear()">Collapse all</button>
+        </div>
+        <section
+          v-for="(section, i) in sections"
+          :key="section.title"
+          class="filter-section"
+        >
+          <div class="section-head">
+            <h3>
+              <button
+                type="button"
+                :aria-expanded="expanded.has(section.title)"
+                :aria-controls="'filters-' + i"
+                @click="toggle(section.title)"
               >
-                {{ form[key] }}
-              </option>
-              <option v-for="v in options[key]" :key="v">{{ v }}</option>
-            </select></label
-          >
-          <label
-            >Auction year<input
-              v-model="form.year"
-              type="number"
-              min="1900"
-              max="2200" /></label
-          ><label>Auction date<input v-model="form.date" type="date" /></label>
-        </div>
-        <fieldset v-for="(label, key) in ranges" :key="key">
-          <legend>{{ label }}</legend>
-          <div class="filter-grid">
-            <label
-              >Minimum<input
-                v-model="form[key + 'Min']"
-                type="number"
-                :min="String(key).endsWith('Change') ? -100 : 0"
-                step="any"
-                :max="form[key + 'Max'] || undefined"
-                placeholder="No minimum" /></label
-            ><label
-              >Maximum<input
-                v-model="form[key + 'Max']"
-                type="number"
-                step="any"
-                :min="
-                  form[key + 'Min'] ||
-                  (String(key).endsWith('Change') ? -100 : 0)
-                "
-                placeholder="No maximum"
-            /></label>
+                <component :is="section.icon" :size="18" aria-hidden="true" />{{
+                  section.title
+                }}
+                <span
+                  v-if="activeCount(keysFor(section), form)"
+                  class="filter-count"
+                  >{{ activeCount(keysFor(section), form) }}</span
+                >
+                <ChevronDown :size="17" aria-hidden="true" />
+              </button>
+            </h3>
+            <button
+              v-if="activeCount(keysFor(section), form)"
+              type="button"
+              class="text-btn"
+              :aria-label="'Reset ' + section.title"
+              @click="reset(keysFor(section))"
+            >
+              Reset
+            </button>
           </div>
-        </fieldset>
-        <div class="filter-grid">
-          <label
-            >Market Activity Score availability<select v-model="form.scored">
-              <option value="">Include all</option>
-              <option value="true">Scored areas</option>
-              <option value="false">Insufficient Data</option>
-            </select></label
+          <div
+            v-show="expanded.has(section.title)"
+            :id="'filters-' + i"
+            class="filter-grid advanced-grid"
+            @invalid.capture="expanded.add(section.title)"
           >
-          <label
-            >Area market data<select v-model="form.marketAvailable">
-              <option value="">Include all areas</option>
-              <option value="true">Published statistics available</option>
-              <option value="false">Insufficient data or unmatched</option>
-            </select></label
-          >
-          <label
-            >Stories<input
-              v-model="form.stories"
-              type="number"
-              min="0"
-              step="0.5" /></label
-          ><label
-            >Basement garage<select v-model="form.garage">
-              <option value="">Any</option>
-              <option value="true">Has recorded spaces</option>
-              <option value="false">Zero recorded spaces</option>
-            </select></label
-          ><label
-            >Market estimate<select v-model="form.valued">
-              <option value="">Any</option>
-              <option value="true">Available</option>
-              <option value="false">Unavailable</option>
-            </select></label
-          ><label
-            >Historical range<select v-model="form.ranged">
-              <option value="">Any</option>
-              <option value="true">Available</option>
-              <option value="false">Unavailable</option>
-            </select></label
-          ><label
-            >Previous eligible sale from<input
-              v-model="form.previousFrom"
-              type="date" /></label
-          ><label
-            >Previous eligible sale through<input
-              v-model="form.previousTo"
-              type="date"
-          /></label>
-        </div>
+            <template v-for="field in section.fields" :key="field.key">
+              <fieldset v-if="field.kind === 'range'">
+                <legend>{{ field.label }}</legend>
+                <div class="filter-grid">
+                  <label v-for="suffix in ['Min', 'Max']" :key="suffix"
+                    >{{ suffix === "Min" ? "Minimum" : "Maximum" }}
+                    <input
+                      type="number"
+                      :value="form[field.key + suffix]"
+                      @input="input($event, field.key + suffix)"
+                      :min="
+                        field.key === 'activity'
+                          ? 1
+                          : field.key.endsWith('Change')
+                            ? -100
+                            : 0
+                      "
+                      :max="field.key === 'activity' ? 10 : 1e12"
+                      :step="field.key === 'activity' ? 1 : 'any'"
+                      :aria-invalid="reversed(field.key)"
+                      placeholder="Any"
+                    />
+                  </label>
+                </div>
+                <p v-if="reversed(field.key)" role="alert">
+                  Minimum cannot exceed maximum.
+                </p>
+                <p v-if="field.key === 'caseCost'">
+                  Reported for the entire case. This is not an opening bid.
+                </p>
+              </fieldset>
+              <label v-else
+                >{{ field.label }}
+                <select
+                  v-if="field.kind === 'choice'"
+                  :value="form[field.key] || ''"
+                  @change="input($event, field.key)"
+                >
+                  <option value="">Any</option>
+                  <template v-if="field.choices">
+                    <option
+                      v-for="(label, key) in field.choices"
+                      :key="key"
+                      :value="key"
+                    >
+                      {{ label }}
+                    </option>
+                  </template>
+                  <template v-else>
+                    <option
+                      v-for="option in new Set(
+                        [...(options[field.key] || []), form[field.key]].filter(
+                          Boolean,
+                        ),
+                      )"
+                      :key="option"
+                      :value="option"
+                    >
+                      {{ optionLabel(option!) }}
+                    </option>
+                  </template>
+                </select>
+                <input
+                  v-else
+                  :value="form[field.key]"
+                  @input="input($event, field.key)"
+                  :type="field.kind"
+                  maxlength="120"
+                  :min="
+                    field.key === 'year'
+                      ? 1900
+                      : field.kind === 'number'
+                        ? 0
+                        : undefined
+                  "
+                  :max="field.key === 'year' ? 2200 : undefined"
+                  :step="field.key === 'stories' ? 0.5 : undefined"
+                  :placeholder="field.kind === 'text' ? 'Contains…' : 'Any'"
+                />
+              </label>
+              <p
+                v-if="field.key === 'previousTo' && reversedDates"
+                role="alert"
+              >
+                Start date cannot be after the end date.
+              </p>
+            </template>
+          </div>
+        </section>
       </div>
       <div class="dialog-actions">
+        <button type="button" @click="reset(advancedKeys)">
+          Reset filters
+        </button>
+        <button type="button" @click="dialog?.close()">Cancel</button>
         <button
-          type="button"
-          @click="Object.keys(form).forEach((k) => (form[k] = ''))"
+          type="submit"
+          class="primary"
+          :disabled="!!invalid"
+          aria-live="polite"
         >
-          Reset fields</button
-        ><UButton type="submit" class="primary">Apply filters</UButton>
+          {{
+            count == null
+              ? "Show matching properties"
+              : "Show " + quantity(count, "property")
+          }}
+        </button>
       </div>
     </form>
   </dialog>

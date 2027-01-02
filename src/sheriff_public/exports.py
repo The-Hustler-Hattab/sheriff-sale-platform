@@ -741,7 +741,10 @@ def write_workbook(
                 r.living_area,
             )
         towns[r.municipality or "Unknown"] += 1
-        statuses[r.status or "Unknown"] += 1
+        # Keep the original machine codes in the CSV and workbook data columns.
+        statuses[
+            "Advertised" if r.status == "ACTIVE" else (r.status or "Unknown").title()
+        ] += 1
         if len(r.parcel_ids) > 1:
             if parcels is None:
                 parcels = book.create_sheet("Associated Parcels")

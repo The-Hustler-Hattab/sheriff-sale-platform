@@ -8,7 +8,8 @@ import maplibregl, {
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Crosshair, MapPin, X, LocateFixed, Layers } from "lucide-vue-next";
 import type { Marker, RollingMarket } from "~~/shared/types";
-import { propertyPath, money, readable, reason } from "~~/shared/format";
+import { auctionStatus } from "~~/shared/auction";
+import { propertyFacts, propertyPath, money, readable, reason } from "~~/shared/format";
 const props = defineProps<{
   points: Marker[];
   highlight?: number | null;
@@ -592,7 +593,7 @@ onBeforeUnmount(() => {
               {{
                 money(annualById.get(selectedArea.code)?.rolling_median_price)
               }}
-              · Active listings
+              · Advertised listings at refresh
               {{
                 annualById.get(selectedArea.code)?.active_listings ??
                 "Unavailable"
@@ -683,6 +684,10 @@ onBeforeUnmount(() => {
       ><NuxtLink :to="propertyPath(picked)"
         >{{ readable(picked.address) || "View property" }} →</NuxtLink
       >
+      <p>
+        {{ auctionStatus(picked.status).label }}
+        <template v-if="propertyFacts(picked)"> · {{ propertyFacts(picked) }}</template>
+      </p>
       <p v-if="picked.estimate != null">
         {{
           picked.estimate_channel === "experimental"

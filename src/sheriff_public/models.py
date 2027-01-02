@@ -43,6 +43,7 @@ RANGES = {
     "built": "year_built",
     "value": "estimate",
     "assessed": "assessed_value",
+    "caseCost": "cost_and_tax_bid",
     "previousPrice": "previous_price",
 }
 FACETS = {
@@ -120,6 +121,8 @@ class Search(BaseModel):
     valueMax: Number | None = None
     assessedMin: Number | None = None
     assessedMax: Number | None = None
+    caseCostMin: Number | None = None
+    caseCostMax: Number | None = None
     previousPriceMin: Number | None = None
     previousPriceMax: Number | None = None
     stories: Number | None = None
@@ -319,6 +322,14 @@ class ResearchDetail(Detail):
     research_parcel_id: str | None
 
 
+class StatusGroup(BaseModel):
+    """One status across the full filtered publication, before pagination."""
+
+    code: str
+    occurrences: int
+    updated: datetime | None
+
+
 class Page(BaseModel):
     """One search page and the full matching count."""
 
@@ -326,6 +337,8 @@ class Page(BaseModel):
     total: int
     page: int
     limit: int
+    status_counts: dict[str, int]
+    latest_record_update: datetime | None
 
 
 class Marker(BenchmarkFields):
@@ -334,6 +347,10 @@ class Marker(BenchmarkFields):
     listing_id: int
     property_id: int | None
     address: str | None
+    status: str | None
+    bedrooms: int | None
+    bathrooms: Decimal | None
+    living_area: Decimal | None
     longitude: float
     latitude: float
     estimate: Dollars | None

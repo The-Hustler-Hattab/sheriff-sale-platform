@@ -168,6 +168,19 @@ test("calculator adds costs in cents, rejects malformed and missing amounts", as
   await expect(inputs.nth(1)).toHaveValue("");
 });
 
+test("the reported status uses the search label and links to its guide section", async ({
+  page,
+}) => {
+  await page.goto("/listing/1");
+  const status = page.getByText("Reported status", { exact: true }).locator("..");
+  await expect(status.getByText("Advertised", { exact: true })).toBeVisible();
+  const popup = page.waitForEvent("popup");
+  await status.getByRole("link", { name: "What does this status mean?" }).click();
+  const guide = await popup;
+  await expect(guide).toHaveURL(paths.start + "#sale-status");
+  await expect(guide.locator("#sale-status")).toBeVisible();
+});
+
 test("clipboard and checklist remain tied to the selected property", async ({
   page,
   context,
