@@ -7,7 +7,14 @@ import maplibregl, {
   type StyleSpecification,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Crosshair, MapPin, X, LocateFixed, Layers } from "lucide-vue-next";
+import {
+  ChevronDown,
+  Crosshair,
+  MapPin,
+  X,
+  LocateFixed,
+  Layers,
+} from "lucide-vue-next";
 import type { Marker, RollingMarket } from "~~/shared/types";
 import {
   propertyFacts,
@@ -26,6 +33,8 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [number]; area: [string] }>();
 const config = useRuntimeConfig().public;
 const container = ref<HTMLElement>();
+const layersOpen = ref(true);
+const layerPanelId = useId();
 const notice = ref("");
 const marketMetric = ref<
   | "activity_score"
@@ -563,10 +572,30 @@ onBeforeUnmount(() => {
       class="map-canvas"
       aria-label="Map of verified parcel locations"
     />
-    <div class="map-title">
-      <Layers :size="16" /> {{ detail ? "Parcel location" : "Parcel map" }}
+    <div v-if="detail" class="map-title">
+      <Layers :size="16" /> Parcel location
     </div>
-    <div v-if="!detail" class="market-controls">
+    <button
+      v-else
+      type="button"
+      class="layer-toggle"
+      aria-label="Layers"
+      :title="layersOpen ? 'Hide layer controls' : 'Show layer controls'"
+      :aria-controls="layerPanelId"
+      :aria-expanded="layersOpen"
+      @click="layersOpen = !layersOpen"
+    >
+      <Layers :size="16" />
+      <span>Layers</span>
+      <ChevronDown :size="14" />
+    </button>
+    <div
+      v-if="!detail"
+      v-show="layersOpen"
+      :id="layerPanelId"
+      class="market-controls"
+      :class="{ standard: marketMetric === 'standard' }"
+    >
       <label
         >Map layer
         <select v-model="marketMetric">
@@ -740,23 +769,67 @@ onBeforeUnmount(() => {
   </div>
 </template>
 <style scoped>
+.layer-toggle,
 .market-controls {
   position: absolute;
-  top: 3.4rem;
-  left: 0.65rem;
+  left: 10px;
   z-index: 2;
   background: var(--map-control);
   color: var(--ink);
   border: 1px solid var(--line);
-  padding: 0.5rem 0.7rem;
   border-radius: 0.4rem;
-  display: grid;
-  gap: 0.35rem;
-  max-width: 78%;
   box-shadow: var(--shadow);
-  max-height: calc(100% - 8rem);
+}
+.layer-toggle {
+  top: 11px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.layer-toggle:hover {
+  background: var(--hover);
+}
+.layer-toggle[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.county-map:has(.layer-toggle) {
+  container-type: inline-size;
+}
+@container (max-width: 400px) {
+  .layer-toggle span {
+    display: none;
+  }
+}
+.market-controls {
+  top: 54px;
+  width: clamp(14rem, 44%, 21rem);
+  min-width: min(12rem, 75%);
+  max-width: min(28rem, 75%);
+  min-height: 6rem;
+  max-height: min(55%, calc(100% - 9rem));
+  resize: both;
   overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 0.55rem 0.7rem 0.9rem;
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
   grid-template-columns: minmax(0, 1fr);
+}
+.market-controls.standard {
+  /* Ignore a previous manual height when the legend is hidden. */
+  height: auto !important;
+  min-height: 0;
+  resize: horizontal;
+}
+.market-controls label {
+  font-size: 13px;
+  font-weight: 600;
 }
 .map-key .saved-dot {
   background: var(--map-saved);
@@ -769,6 +842,8 @@ onBeforeUnmount(() => {
   border-radius: 4px;
   padding: 4px;
   font-size: 12px;
+  font-weight: 400;
+  text-overflow: ellipsis;
   appearance: auto;
   width: 100%;
   max-width: 100%;

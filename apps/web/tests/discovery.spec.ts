@@ -170,3 +170,42 @@ for (const width of [390, 1440]) {
     },
   );
 }
+
+test("small desktop users can resize and tuck away the layer panel", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/sheriff-sales");
+  const panel = page.locator(".market-controls");
+  const toggle = page.getByRole("button", { name: "Layers", exact: true });
+  const metric = page.getByLabel("Map layer");
+  const geography = page.getByLabel("Market geography");
+  await metric.selectOption("median_price");
+  await geography.selectOption("neighborhood");
+  await expect(panel).toContainText("2025Q4");
+
+  await panel.scrollIntoViewIfNeeded();
+  const before = (await panel.boundingBox())!;
+  const cornerX = before.x + before.width - 5;
+  const cornerY = before.y + before.height - 5;
+  await page.mouse.move(cornerX, cornerY);
+  await page.mouse.down();
+  await page.mouse.move(cornerX - 50, cornerY - 60, { steps: 8 });
+  await page.mouse.up();
+  const smaller = (await panel.boundingBox())!;
+  expect(smaller.width).toBeLessThan(before.width);
+  expect(smaller.height).toBeLessThan(before.height);
+  expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+
+  await toggle.click();
+  await expect(panel).toBeHidden();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.press("Enter");
+  await expect(panel).toBeVisible();
+  await expect(metric).toHaveValue("median_price");
+  await expect(geography).toHaveValue("neighborhood");
+  expect((await panel.boundingBox())!.width).toBeCloseTo(smaller.width);
+  expect((await panel.boundingBox())!.height).toBeCloseTo(smaller.height);
+});
