@@ -1,3 +1,4 @@
+import { themeBootstrap } from "./shared/theme";
 import { buildLibrary } from "./build/research";
 
 export default defineNuxtConfig({
@@ -27,6 +28,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: "en" },
+      script: [{ innerHTML: themeBootstrap, tagPriority: "critical" }],
       meta: [
         { name: "viewport", content: "width=device-width, initial-scale=1" },
       ],

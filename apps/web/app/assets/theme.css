@@ -1,0 +1,304 @@
+/* Base tokens also serve print. Only the screen palette changes. */
+:root {
+  color-scheme: light;
+  --page: #fff;
+  --header: #fff;
+  --surface: #fff;
+  --pale: #f3f6f8;
+  --card: #fff;
+  --elevated: #fff;
+  --input: #fff;
+  --ink: #192f46;
+  --secondary: #415367;
+  --reading: #253f55;
+  --muted: #526475;
+  --disabled: #566475;
+  --brand: #205baa;
+  --link: #205baa;
+  --on-brand: #fff;
+  --inverse: #fff;
+  --active-nav: #205baa;
+  --hover: #eaf1f8;
+  --selected: #e6effa;
+  --selection-text: #183e72;
+  --line: #dce3e7;
+  --control-border: #718296;
+  --focus: #2168c3;
+  --shadow: 0 4px 16px #11284220;
+  --card-shadow: 0 2px 3px #11284205;
+  --modal-shadow: 0 20px 65px #152a4260;
+  --overlay: #132a4266;
+  --image-overlay: #0f253ede;
+  --success: #16683f;
+  --warning: #825510;
+  --danger: #a12d27;
+  --info: #174f93;
+  --notice: #eff5fa;
+  --caution: #fff4dc;
+  --positive: #edf6f2;
+  --editorial: #93401f;
+  --feature: #f5f3ec;
+  --chart-line: #326ab0;
+  --chart-point: #17458a;
+  --chart-track: #d6e2ec;
+  --chart-cost: #a44722;
+  --chart-return: #23705d;
+  --map-land: #edece3;
+  --map-districts: #e1e9dc #edeee2 #e7ebdc #e1e8de #ebebdf;
+  --map-boundary: #94a792;
+  --map-water: #a4cddc;
+  --map-road-edge: #c6c4b6;
+  --map-road: #fffdf7;
+  --map-label: #44534b;
+  --map-halo: #f2f2e8;
+  --map-cluster: #244a80;
+  --map-ring: #fff;
+  --map-value: #162f55;
+  --map-market: #d1d5db #eff3ff #bdd7e7 #6baed6 #2171b5 #08306b;
+  --map-outline: #53657b;
+  --map-loading: #e8ecdf;
+  --map-point: #2863b0;
+  --map-saved: #883667;
+  --map-highlight: #102b50;
+  --table-heading: #192f46;
+  --on-heading: #fff;
+}
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0b1120;
+    --header: #0f172a;
+    --surface: #111c2e;
+    --pale: #101a2a;
+    --card: #162235;
+    --elevated: #1e2d43;
+    --input: #101a2b;
+    --ink: #edf3fb;
+    --secondary: #cbd5e1;
+    --reading: #d6e0ed;
+    --muted: #aebed1;
+    --disabled: #9aaec5;
+    --brand: #81b9fa;
+    --link: #99caff;
+    --on-brand: #0b1a30;
+    --inverse: #111c2e;
+    --active-nav: #93c5fd;
+    --hover: #243449;
+    --selected: #213a59;
+    --selection-text: #c5e2ff;
+    --line: #33465e;
+    --control-border: #8095af;
+    --focus: #8fc9ff;
+    --shadow: 0 5px 18px #03091250;
+    --card-shadow: none;
+    --modal-shadow: 0 20px 65px #03091280;
+    --overlay: #030916b8;
+    --image-overlay: #030916e8;
+    --success: #75e3b2;
+    --warning: #ffca71;
+    --danger: #ff9d98;
+    --info: #95c9ff;
+    --notice: #172d45;
+    --caution: #352b1c;
+    --positive: #143431;
+    --editorial: #ffb58e;
+    --feature: #19283c;
+    --chart-line: #86c2ff;
+    --chart-point: #c5e3ff;
+    --chart-track: #34475e;
+    --chart-cost: #ffb58e;
+    --chart-return: #74debe;
+    --map-land: #142031;
+    --map-districts: #1e3042 #203547 #1b2d41 #243749 #1a2c3b;
+    --map-boundary: #71889e;
+    --map-water: #32658b;
+    --map-road-edge: #142135;
+    --map-road: #627993;
+    --map-label: #d6e5f2;
+    --map-halo: #0d1a2b;
+    --map-cluster: #96ccff;
+    --map-ring: #0a192e;
+    --map-value: #e3f1ff;
+    --map-market: #414a5a #213956 #265982 #3184ae #68bcdb #b3edfa;
+    --map-outline: #93b3c9;
+    --map-loading: #182638;
+    --map-point: #85ccff;
+    --map-saved: #f6aad8;
+    --map-highlight: #ffd37c;
+    --table-heading: #233750;
+    --on-heading: #edf3fb;
+  }
+}
+:root {
+  --dropdown: var(--elevated);
+  --modal: var(--surface);
+  --tooltip: var(--elevated);
+  --map-control: var(--card);
+  --divider: var(--line);
+  --ui-bg: var(--page);
+  --ui-bg-muted: var(--pale);
+  --ui-bg-elevated: var(--elevated);
+  --ui-text: var(--secondary);
+  --ui-text-highlighted: var(--ink);
+  --ui-text-muted: var(--muted);
+  --ui-border: var(--line);
+  --ui-primary: var(--brand);
+  --ui-error: var(--danger);
+  --ui-success: var(--success);
+  --ui-warning: var(--warning);
+  --ui-info: var(--info);
+}
+
+/* The tone names come from shared/auction.ts. Derive each badge and
+   interactive state from its own indicator, including unpublished codes. */
+:is(.status, .status-options button, .status-chip) {
+  --status-indicator: var(--secondary);
+  --status-text: var(--status-indicator);
+  --status-bg: color-mix(in srgb, var(--status-indicator) 9%, var(--card));
+  --status-border: color-mix(in srgb, var(--status-indicator) 32%, var(--card));
+  --status-hover: color-mix(
+    in srgb,
+    var(--status-indicator) 8%,
+    var(--surface)
+  );
+  --status-selected: color-mix(
+    in srgb,
+    var(--status-indicator) 14%,
+    var(--surface)
+  );
+}
+:is(.status, .status-options button, .status-chip).active {
+  --status-indicator: var(--success);
+}
+:is(.status, .status-options button, .status-chip).postponed {
+  --status-indicator: var(--warning);
+}
+:is(.status, .status-options button, .status-chip):is(
+  .stayed,
+  .canceled,
+  .withdrawn,
+  .forfeited
+) {
+  --status-indicator: var(--danger);
+}
+:is(.status, .status-options button, .status-chip):is(.completed, .all) {
+  --status-indicator: var(--info);
+}
+:is(.status, .status-options button, .status-chip).unknown {
+  --status-indicator: var(--reading);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root.theme-ready
+    :where(
+      .mast,
+      .property-card,
+      .report-section,
+      .theme-trigger,
+      .filter,
+      .status-options button
+    ) {
+    transition:
+      background-color 160ms,
+      border-color 160ms,
+      color 160ms,
+      box-shadow 160ms;
+  }
+}
+@media (forced-colors: active) {
+  :is(button, a, input, select, summary):focus-visible {
+    outline-color: Highlight;
+  }
+  [aria-pressed="true"],
+  [aria-checked="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  .chart polyline {
+    stroke: CanvasText;
+  }
+  .chart circle {
+    fill: CanvasText;
+  }
+}
+@media print {
+  :root {
+    --shadow: none;
+    --card-shadow: none;
+  }
+}
+
+.report-section td:has(meter) {
+  width: 46%;
+}
+.report-section meter {
+  appearance: none;
+  width: 100%;
+  height: 0.7rem;
+  background: var(--chart-track);
+  border: 0;
+  border-radius: 3px;
+}
+.report-section meter::-webkit-meter-bar {
+  height: 100%;
+  background: var(--chart-track);
+  border: none;
+}
+.report-section meter::-webkit-meter-optimum-value {
+  background: var(--chart-line);
+}
+.report-section meter::-moz-meter-bar {
+  background: var(--chart-line);
+}
+.county-map .maplibregl-ctrl-group:not(:empty),
+.county-map .maplibregl-ctrl.maplibregl-ctrl-attrib,
+.county-map .maplibregl-ctrl-scale {
+  background: var(--map-control);
+  color: var(--secondary);
+  box-shadow: var(--shadow);
+  border-color: var(--control-border);
+}
+.county-map .maplibregl-ctrl-attrib a {
+  color: var(--link);
+  text-decoration: underline;
+}
+.county-map .map-reset:hover,
+.county-map .search-area:hover {
+  background: var(--hover);
+}
+.county-map .maplibregl-ctrl-group button + button {
+  border-color: var(--line);
+}
+.county-map .maplibregl-ctrl-group button:hover {
+  background: var(--hover);
+}
+.county-map .maplibregl-ctrl button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.county-map
+  .maplibregl-ctrl
+  button:is(.maplibregl-ctrl-zoom-out, .maplibregl-ctrl-zoom-in)
+  .maplibregl-ctrl-icon {
+  background-image: none;
+  font-size: 22px;
+  line-height: 28px;
+}
+.county-map .maplibregl-ctrl-zoom-in span::before {
+  content: "+";
+}
+.county-map .maplibregl-ctrl-zoom-out span::before {
+  content: "−";
+}
+.county-map .maplibregl-ctrl-attrib summary.maplibregl-ctrl-attrib-button {
+  background: var(--map-control);
+  color: var(--ink);
+}
+.county-map .maplibregl-ctrl-attrib-button::before {
+  content: "i";
+  font:
+    bold 16px/24px Georgia,
+    serif;
+  display: block;
+  text-align: center;
+}

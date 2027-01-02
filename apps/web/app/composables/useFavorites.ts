@@ -22,9 +22,10 @@ export function useFavorites() {
     }
     loaded.value = true;
   });
-  const key = (p: Card) =>
+  type Identity = Pick<Card, "listing_id" | "property_id">;
+  const key = (p: Identity) =>
     p.property_id ? "p" + p.property_id : "l" + p.listing_id;
-  const contains = (p: Card) =>
+  const contains = (p: Identity) =>
     saved.value.some((other) => key(p) === key(other));
   function toggle(p: Card) {
     saved.value = contains(p)

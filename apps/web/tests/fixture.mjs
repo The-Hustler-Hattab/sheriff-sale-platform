@@ -122,6 +122,13 @@ createServer((req, res) => {
       advertised: true,
       count: m === "2097-01" ? 3 : 1,
     }));
+  else if (path === "/municipalities")
+    data = [
+      {
+        name: q.get("kind") === "zip_code" ? "15201" : "Fixture Borough",
+        count: 3,
+      },
+    ];
   else if (path === "/rolling-periods") data = ["2026-09-30", "2020-12-31"];
   else if (
     path.startsWith("/rolling-market/") ||
@@ -136,6 +143,12 @@ createServer((req, res) => {
         refreshed_at: "2026-12-21T00:00:00Z",
         window_months: 12,
         rolling_transactions: 28,
+        inventory_status: "Observed",
+        score_version: "v1",
+        inventory_source: "Synthetic inventory",
+        latest_inventory: 1250,
+        latest_inventory_observed: "2026-09-30",
+        active_listings: 2,
         rolling_median_price: "215000",
         activity_score: historical ? 6 : null,
         residential_turnover: historical ? 2.5 : null,
@@ -143,20 +156,35 @@ createServer((req, res) => {
         activity_class: historical ? "Moderate Activity" : "Insufficient Data",
       },
     ];
-  } else if (path.endsWith("/market") || path.startsWith("/market-overlay/"))
+  } else if (path === "/market-overlay/municipality")
     data = [
-      {
-        area_name: "Fixture neighborhood",
-        geography: "neighborhood",
-        area_id: "68",
-        sale_quarter: "2025Q4",
-        transactions: 28,
-        properties_sold: 27,
-        area_sample: 23,
-        median_price: "215000",
-        median_ppsf: "180",
-      },
-    ];
+      "4200361000",
+      "4200345900",
+      "4200350784",
+      "4200359032",
+      "4200361536",
+    ].map((area_id, i) => ({
+      area_id,
+      sale_quarter: "2025Q4",
+      median_price: String([215000, 110000, 430000, 65000, 310000][i]),
+      transactions: 10 * (i + 1),
+      median_ppsf: "170",
+      change_1y: String(i * 12 - 16),
+      change_3y: "14",
+      change_5y: "20",
+    }));
+  else if (path.endsWith("/market") || path.startsWith("/market-overlay/"))
+    data = [215000, 184000, 200000, 180000, 160000].map((price, i) => ({
+      area_name: "Fixture neighborhood",
+      geography: "neighborhood",
+      area_id: "68",
+      sale_quarter: i === 4 ? "2024Q4" : "2025Q" + (4 - i),
+      transactions: 28,
+      properties_sold: 27,
+      area_sample: 23,
+      median_price: String(price),
+      median_ppsf: "180",
+    }));
   else if (path === "/filters")
     data = {
       status: ["ACTIVE", "POSTPONED", "COMPLETED"],
@@ -181,6 +209,13 @@ createServer((req, res) => {
   else if (path === "/map/properties")
     data = { items: list.filter((p) => p.latitude), truncated: false };
   else if (path === "/properties/101") data = records[0];
+  else if (path === "/properties/101/transactions")
+    data = [215000, 181500, 154000].map((price, index) => ({
+      transaction_id: index + 1,
+      sale_date: 2025 - index * 4 + "-05-14",
+      eligibility: "ELIGIBLE",
+      price,
+    }));
   else if (path.startsWith("/properties/101/")) data = [];
   else if (path.startsWith("/listings/"))
     data = records.find((p) => p.listing_id === Number(path.split("/").pop()));

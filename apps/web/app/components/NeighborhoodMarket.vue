@@ -28,9 +28,9 @@ const { data: annualRows, error: annualError } = await useAsyncData(
 );
 const annual = computed(() => annualRows.value?.[0]);
 const recent = computed(() => data.value?.[0]);
-function change(years: number): string {
+function change(years: number): number | null {
   const current = recent.value;
-  if (!current || current.transactions < 20) return "Insufficient data";
+  if (!current || current.transactions < 20) return null;
   const previous = data.value?.find(
     (q) =>
       q.sale_quarter ===
@@ -42,14 +42,23 @@ function change(years: number): string {
     previous.transactions < 20 ||
     Number(previous.median_price) <= 0
   )
-    return "Insufficient data";
+    return null;
   return (
-    (
-      100 *
-      (Number(current.median_price) / Number(previous.median_price) - 1)
-    ).toFixed(1) + "%"
+    100 * (Number(current.median_price) / Number(previous.median_price) - 1)
   );
 }
+const changes = computed(() =>
+  [1, 3, 5].map((years) => {
+    const value = change(years);
+    if (value === null) return { years, label: "Insufficient data", tone: "" };
+    const label = value.toFixed(1);
+    return {
+      years,
+      label: (Number(label) > 0 ? "+" : "") + label + "%",
+      tone: Number(label) > 0 ? "gain" : Number(label) < 0 ? "decline" : "",
+    };
+  }),
+);
 const dollars = (value: string | null) =>
   value == null
     ? "Unavailable"
@@ -64,10 +73,12 @@ const ceiling = computed(() =>
 );
 </script>
 <template>
-  <section class="report-section">
+  <section class="report-section neighborhood">
     <h2>Neighborhood Market Intelligence</h2>
     <p v-if="error">Market records could not be loaded.</p>
-    <p v-else-if="!recent">Quarterly statistics are unavailable for this parcel.</p>
+    <p v-else-if="!recent">
+      Quarterly statistics are unavailable for this parcel.
+    </p>
     <template v-else>
       <h3>{{ recent.area_name }}</h3>
       <p>
@@ -86,10 +97,10 @@ const ceiling = computed(() =>
           {{ dollars(recent.median_ppsf) }} · {{ recent.area_sample }} sales
           with measured area
         </dd>
-        <template v-for="n in [1, 3, 5]" :key="n"
-          ><dt>{{ n }}-year median price change (same quarter)</dt>
-          <dd>{{ change(n) }}</dd></template
-        >
+        <template v-for="item in changes" :key="item.years">
+          <dt>{{ item.years }}-year median price change (same quarter)</dt>
+          <dd :class="item.tone">{{ item.label }}</dd>
+        </template>
         <dt>Allegheny County median, same quarter</dt>
         <dd>
           {{
@@ -161,7 +172,11 @@ const ceiling = computed(() =>
           {{ annual.latest_inventory?.toLocaleString() ?? "Unavailable" }} ·
           {{ annual.latest_inventory_observed }}
         </dd>
-        <dt>Inventory basis and method</dt><dd>{{ annual.inventory_status }} · {{ annual.score_version }} · {{ annual.inventory_source }}</dd>
+        <dt>Inventory basis and method</dt>
+        <dd>
+          {{ annual.inventory_status }} · {{ annual.score_version }} ·
+          {{ annual.inventory_source }}
+        </dd>
         <dt>Period inventory</dt>
         <dd>
           {{
@@ -187,10 +202,40 @@ const ceiling = computed(() =>
         the same geographic level. Turnover counts distinct parcels sold
         relative to a full residential inventory observed within 92 days before
         period end. A score requires at least 20 sold parcels, 100 inventory
-        parcels and five qualifying peers. Estimated dashboard turnover may use a later county inventory within 90 days. This retrospective estimate was unavailable at period end. Missing inventory leaves the score
+        parcels and five qualifying peers. Estimated dashboard turnover may use
+        a later county inventory within 90 days. This retrospective estimate was
+        unavailable at period end. Missing inventory leaves the score
         unavailable. Confidence describes the evidence for the annual
         statistics. Neither measure estimates buyer demand or future returns.
       </p>
     </details>
   </section>
 </template>
+<style scoped>
+.neighborhood dt {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 10px;
+}
+.neighborhood dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.neighborhood .gain {
+  color: var(--success);
+}
+.neighborhood .decline {
+  color: var(--danger);
+}
+.neighborhood details,
+.annual-market {
+  margin-top: 16px;
+}
+.neighborhood summary {
+  font-weight: 600;
+  color: var(--link);
+}
+.neighborhood table {
+  margin-top: 8px;
+}
+</style>

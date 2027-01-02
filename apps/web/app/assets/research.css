@@ -1,5 +1,4 @@
 .publication {
-  --accent: #93401f;
   --rule: 1px solid var(--line);
   padding-top: 34px;
   overflow-wrap: anywhere;
@@ -28,7 +27,7 @@
 .story-header p,
 .lead-story p,
 .story-card p {
-  color: #475d70;
+  color: var(--secondary);
   font-size: 16px;
 }
 .library-head .search-box {
@@ -39,7 +38,7 @@
   color: var(--ink);
 }
 .lead-story {
-  background: #f5f3ec;
+  background: var(--feature);
   grid-template-columns: 1.1fr 1fr;
   align-items: center;
   gap: 0;
@@ -64,7 +63,7 @@
   justify-content: space-between;
   gap: 8px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--editorial);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.105em;
@@ -80,7 +79,7 @@
 .record-image p {
   font-size: 13px;
   line-height: 1.6;
-  color: #526475;
+  color: var(--muted);
   margin-top: 12px;
 }
 .lead-story strong,
@@ -98,7 +97,7 @@
 }
 .lead-story strong {
   margin-top: 18px;
-  color: var(--blue);
+  color: var(--link);
   font-size: 14px;
 }
 .lead-story:hover,
@@ -138,8 +137,8 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  color: #284f7c;
-  background: #eaf1f8;
+  color: var(--selection-text);
+  background: var(--selected);
   border-radius: 50%;
   font-weight: bold;
   font-size: 12px;
@@ -152,8 +151,8 @@
 .check-head button,
 .bid-result button,
 .record-image dialog button {
-  background: white;
-  border: 1px solid #c4d0db;
+  background: var(--surface);
+  border: 1px solid var(--control-border);
   min-height: 39px;
   border-radius: 5px;
   font-weight: 600;
@@ -161,17 +160,17 @@
   padding: 8px 14px;
 }
 .category-bar button[aria-pressed="true"] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: white;
+  background: var(--table-heading);
+  border-color: var(--table-heading);
+  color: var(--on-heading);
 }
 .category-bar button:hover,
 .check-head button:hover,
 .bid-result button:hover {
-  border-color: var(--blue);
+  border-color: var(--link);
 }
 .reset-guides {
-  color: var(--blue);
+  color: var(--link);
   text-decoration: underline;
   margin: 0 0 18px 12px;
 }
@@ -275,7 +274,7 @@
 }
 .contents a {
   display: block;
-  color: #415b73;
+  color: var(--secondary);
   margin-top: 12px;
   line-height: 1.42;
 }
@@ -284,7 +283,7 @@
 }
 .reading-body {
   font-size: 17px;
-  color: #253f55;
+  color: var(--reading);
   line-height: 1.65;
   min-width: 0;
 }
@@ -313,7 +312,7 @@
 }
 .reading-body ol li::marker {
   font-weight: bold;
-  color: var(--blue);
+  color: var(--link);
 }
 .reading-body ul {
   list-style: disc;
@@ -333,27 +332,27 @@
 .check-head,
 .bid-graph {
   padding: 20px 23px;
-  background: #eff5fa;
+  background: var(--notice);
   margin: 24px 0;
   border-radius: 5px;
   font-size: 16px;
 }
 .notice-box {
-  border-left: 4px solid var(--blue);
+  border-left: 4px solid var(--link);
 }
 .notice-box.warning {
-  background: #fff6e4;
-  border-color: #b96913;
+  background: var(--caution);
+  border-color: var(--warning);
 }
 .notice-box.experience {
-  background: #edf6f2;
-  border-color: #307260;
+  background: var(--positive);
+  border-color: var(--success);
 }
 .notice-box strong {
   margin-bottom: 7px;
 }
 .guide-faq {
-  background: white;
+  background: var(--surface);
   border: var(--rule);
 }
 .guide-faq summary,
@@ -382,8 +381,8 @@
   min-width: 132px;
 }
 .guide-table th {
-  background: var(--ink);
-  color: white;
+  background: var(--table-heading);
+  color: var(--on-heading);
 }
 .guide-table td:first-child {
   font-weight: 600;
@@ -408,13 +407,14 @@
 .record-image button span {
   justify-content: end;
   font-size: 13px;
-  color: var(--blue);
+  color: var(--link);
   margin-top: 6px;
 }
 .record-image figcaption {
   margin-top: 0;
 }
 .record-image dialog {
+  background: var(--modal);
   margin: auto;
   border: 0;
   border-radius: 8px;
@@ -424,7 +424,7 @@
   color: var(--ink);
 }
 .record-image dialog::backdrop {
-  background: #0f253ede;
+  background: var(--image-overlay);
 }
 .record-image dialog button {
   margin: 0 0 8px auto;
@@ -467,18 +467,18 @@
 .bid-graph span,
 .bid-graph i {
   display: block;
-  background: #d6e2ec;
+  background: var(--chart-track);
   height: 12px;
   border-radius: 2px;
 }
 .bid-graph i {
-  background: var(--blue);
+  background: var(--link);
 }
 .bid-graph > div:first-of-type i {
-  background: #a44722;
+  background: var(--chart-cost);
 }
 .bid-graph > div:last-child i {
-  background: #23705d;
+  background: var(--chart-return);
 }
 .bid-inputs {
   gap: 16px;
@@ -492,8 +492,8 @@
   font-weight: 600;
 }
 .bid-inputs input {
-  background: white;
-  border: 1px solid #99aec0;
+  background: var(--input);
+  border: 1px solid var(--control-border);
   padding: 9px 10px;
   border-radius: 4px;
   width: 100%;
@@ -501,10 +501,10 @@
   margin-top: 4px;
 }
 .bid-inputs small {
-  color: #982e12;
+  color: var(--danger);
 }
 .bid-result {
-  border-top: 1px solid #bac9d6;
+  border-top: 1px solid var(--line);
   padding-top: 12px;
 }
 .bid-result output {
@@ -519,15 +519,30 @@
   text-transform: capitalize;
 }
 .check-head progress {
+  appearance: none;
   width: 100%;
-  accent-color: #245da3;
+  height: 10px;
+  overflow: hidden;
+  border: none;
+  border-radius: 5px;
+  background: var(--chart-track);
+  color: var(--chart-line);
+}
+.check-head progress::-webkit-progress-bar {
+  background: var(--chart-track);
+}
+.check-head progress::-webkit-progress-value {
+  background: var(--chart-line);
+}
+.check-head progress::-moz-progress-bar {
+  background: var(--chart-line);
 }
 .check-head p {
   font-size: 14px;
   margin-bottom: 6px;
 }
 .check-head button:disabled {
-  opacity: 0.6;
+  color: var(--disabled);
   cursor: default;
 }
 .check-tool fieldset {
@@ -552,7 +567,7 @@
   width: 17px;
   height: 17px;
   flex: none;
-  accent-color: var(--blue);
+  accent-color: var(--link);
   position: relative;
   top: 3px;
 }
@@ -672,7 +687,7 @@
     display: block;
     margin: 0;
     padding: 0;
-    background: white;
+    background: var(--surface);
   }
   .long-read .story-header h1 {
     font-size: 18pt;
@@ -703,3 +718,19 @@
     print-color-adjust: exact;
   }
 }
+
+.reading-body blockquote {
+  border-inline-start: 3px solid var(--brand);
+  padding-inline-start: 1rem;
+  color: var(--secondary);
+}
+.reading-body :is(pre, code) {
+  background: var(--pale);
+  color: var(--reading);
+  border-radius: 4px;
+  padding: .12em .25em;
+}
+.reading-body pre { padding: 1rem; overflow-x:auto; }
+.reading-body hr { border-color:var(--divider); }
+.guide-table tbody tr:hover { background:var(--hover); }
+.guide-table td { font-variant-numeric:tabular-nums; }

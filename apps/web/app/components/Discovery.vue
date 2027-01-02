@@ -15,7 +15,7 @@ import {
 } from "lucide-vue-next";
 import type { Page, Auction, MapPage, Card } from "~~/shared/types";
 import { prettyDate, archivePath, quantity } from "~~/shared/format";
-import { auctionToday, effectiveSearch } from "~~/shared/auction";
+import { auctionStatus, auctionToday, effectiveSearch } from "~~/shared/auction";
 import {
   activeCount,
   advancedKeys,
@@ -481,6 +481,7 @@ const pages = computed(() =>
       <button
         v-for="[k, v] in chips"
         :key="k"
+        :class="k === 'status' ? ['status-chip', auctionStatus(v).tone] : undefined"
         :aria-label="'Remove ' + filterLabel(k, v)"
         @click="
           update(
