@@ -7,7 +7,6 @@ import {
   ArrowUpRight,
   MapPin,
 } from "lucide-vue-next";
-import { auctionStatus } from "~~/shared/auction";
 import { benchmarkMoney, reason } from "~~/shared/format";
 import type { Card } from "~~/shared/types";
 import {
@@ -28,12 +27,9 @@ const { toggle, contains } = useFavorites();
     :id="'record-' + item.listing_id"
   >
     <div class="card-top">
-      <span
-        class="status"
-        :class="auctionStatus(item.status).tone"
-        :title="auctionStatus(item.status).description"
-        ><i />{{ auctionStatus(item.status).label }}</span
-      ><span class="card-date">{{ prettyDate(item.auction_date) }}</span
+      <AuctionBadge :status="item.status" /><span class="card-date">{{
+        prettyDate(item.auction_date)
+      }}</span
       ><button
         class="icon save"
         :aria-label="contains(item) ? 'Remove saved property' : 'Save property'"

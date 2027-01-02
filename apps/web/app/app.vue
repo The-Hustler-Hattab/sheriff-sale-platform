@@ -25,6 +25,7 @@ const { saved } = useFavorites();
         ><Bookmark :size="16" /> Saved
         <small v-if="saved.length">{{ saved.length }}</small></NuxtLink
       >
+      <ThemeSwitcher />
     </nav>
   </header>
   <main id="content"><NuxtPage /></main>

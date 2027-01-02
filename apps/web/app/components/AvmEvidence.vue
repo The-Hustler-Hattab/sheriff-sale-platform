@@ -18,7 +18,7 @@ defineProps<{ item: BenchmarkMetadata }>();
 <style scoped>
 .avm {
   display: block;
-  color: #475569;
+  color: var(--secondary);
   line-height: 1.5;
   overflow-wrap: anywhere;
   margin-block: 0.45rem;

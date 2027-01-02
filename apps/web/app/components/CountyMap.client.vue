@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readMapPaint, repaintLayers } from "~/mapPaint";
 import type * as GeoJSON from "geojson";
 import maplibregl, {
   type Map as GLMap,
@@ -8,8 +9,13 @@ import maplibregl, {
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Crosshair, MapPin, X, LocateFixed, Layers } from "lucide-vue-next";
 import type { Marker, RollingMarket } from "~~/shared/types";
-import { auctionStatus } from "~~/shared/auction";
-import { propertyFacts, propertyPath, money, readable, reason } from "~~/shared/format";
+import {
+  propertyFacts,
+  propertyPath,
+  money,
+  readable,
+  reason,
+} from "~~/shared/format";
 const props = defineProps<{
   points: Marker[];
   highlight?: number | null;
@@ -71,14 +77,17 @@ const legend = computed(() =>
             ? [50, 100, 175, 250]
             : [75000, 150000, 250000, 400000],
 );
-const palette = [
-  "#d1d5db",
-  "#eff3ff",
-  "#bdd7e7",
-  "#6baed6",
-  "#2171b5",
-  "#08306b",
-];
+const { saved, contains } = useFavorites();
+const scheme = useScheme();
+const paint = shallowRef(readMapPaint());
+const palette = computed(() => paint.value.palette);
+function repaint() {
+  paint.value = readMapPaint();
+  if (!map || !mapReady.value) return;
+  if (!config.mapStyle) repaintLayers(map, paint.value.base);
+  repaintLayers(map, paint.value.overlays);
+}
+watch(scheme, repaint);
 const moved = ref(false);
 const picked = ref<Marker>();
 const route = useRoute();
@@ -118,34 +127,20 @@ const local: StyleSpecification = {
     {
       id: "paper",
       type: "background",
-      paint: { "background-color": "#edece3" },
+      paint: paint.value.base.paper,
     },
     {
       id: "districts",
       type: "fill",
       source: "districts",
-      paint: {
-        "fill-color": [
-          "match",
-          ["%", ["id"], 5],
-          0,
-          "#e1e9dc",
-          1,
-          "#edeee2",
-          2,
-          "#e7ebdc",
-          3,
-          "#e1e8de",
-          "#ebebdf",
-        ],
-      },
+      paint: paint.value.base.districts,
     },
     {
       id: "bounds",
       type: "line",
       source: "districts",
       paint: {
-        "line-color": "#bcc8b7",
+        ...paint.value.base.bounds,
         "line-width": 1,
         "line-dasharray": [3, 2],
       },
@@ -154,14 +149,14 @@ const local: StyleSpecification = {
       id: "rivers",
       type: "fill",
       source: "water",
-      paint: { "fill-color": "#a4cddc" },
+      paint: paint.value.base.rivers,
     },
     {
       id: "routes-edge",
       type: "line",
       source: "roads",
       paint: {
-        "line-color": "#c6c4b6",
+        ...paint.value.base["routes-edge"],
         "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.5, 13, 5],
       },
     },
@@ -170,7 +165,7 @@ const local: StyleSpecification = {
       type: "line",
       source: "roads",
       paint: {
-        "line-color": "#fffdf7",
+        ...paint.value.base.routes,
         "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1, 13, 3.5],
       },
     },
@@ -186,8 +181,7 @@ const local: StyleSpecification = {
         "text-padding": 12,
       },
       paint: {
-        "text-color": "#56645c",
-        "text-halo-color": "#f2f2e8",
+        ...paint.value.base.names,
         "text-halo-width": 1.6,
       },
     },
@@ -202,6 +196,7 @@ function data(): GeoJSON.FeatureCollection<GeoJSON.Point> {
       geometry: { type: "Point", coordinates: [p.longitude, p.latitude] },
       properties: {
         id: p.listing_id,
+        saved: contains(p),
         value:
           p.estimate != null
             ? (p.estimate_channel === "experimental"
@@ -302,8 +297,7 @@ onMounted(() => {
         filter: ["has", "point_count"],
         paint: {
           "circle-radius": ["step", ["get", "point_count"], 14, 8, 19, 35, 24],
-          "circle-color": "#244a80",
-          "circle-stroke-color": "#fff",
+          ...paint.value.overlays.groups,
           "circle-stroke-width": 2,
         },
       });
@@ -317,7 +311,7 @@ onMounted(() => {
           "text-font": ["sans-serif"],
           "text-size": 12,
         },
-        paint: { "text-color": "white" },
+        paint: paint.value.overlays.counts,
       });
       m.addLayer({
         id: "dots",
@@ -325,9 +319,15 @@ onMounted(() => {
         source: "parcels",
         filter: ["!", ["has", "point_count"]],
         paint: {
-          "circle-radius": 7,
-          "circle-color": "#2863b0",
-          "circle-stroke-color": "white",
+          "circle-radius": [
+            "case",
+            ["boolean", ["feature-state", "hover"], false],
+            10,
+            ["get", "saved"],
+            8,
+            7,
+          ],
+          ...paint.value.overlays.dots,
           "circle-stroke-width": 2,
         },
       });
@@ -343,8 +343,7 @@ onMounted(() => {
           "text-offset": [0, 1.5],
         },
         paint: {
-          "text-color": "#162f55",
-          "text-halo-color": "white",
+          ...paint.value.overlays.values,
           "text-halo-width": 2,
         },
       });
@@ -355,12 +354,13 @@ onMounted(() => {
         filter: ["==", ["get", "id"], -1],
         paint: {
           "circle-radius": 11,
-          "circle-color": "#fff",
+          ...paint.value.overlays.highlight,
           "circle-opacity": 0.25,
           "circle-stroke-width": 3,
-          "circle-stroke-color": "#102b50",
         },
       });
+      // The user may have switched while the GeoJSON was loading.
+      repaint();
       setHighlight(props.highlight);
       m.on("click", "groups", async (event) => {
         const f = event.features?.[0];
@@ -385,10 +385,25 @@ onMounted(() => {
         });
       });
       for (const layer of ["dots", "groups"]) {
+        let hovered: number | string | undefined;
+        const clearHover = () => {
+          if (hovered != null)
+            m.removeFeatureState({ source: "parcels", id: hovered }, "hover");
+          hovered = undefined;
+        };
+        m.on("mousemove", layer, (event) => {
+          const id = event.features?.[0]?.id;
+          if (hovered === id) return;
+          clearHover();
+          hovered = id;
+          if (id != null)
+            m.setFeatureState({ source: "parcels", id }, { hover: true });
+        });
         m.on("mouseenter", layer, () => {
           m.getCanvas().style.cursor = "pointer";
         });
         m.on("mouseleave", layer, () => {
+          clearHover();
           m.getCanvas().style.cursor = "";
         });
       }
@@ -425,6 +440,9 @@ watch(
     (map?.getSource("parcels") as GeoJSONSource | undefined)?.setData(data());
   },
 );
+watch(saved, () => {
+  (map?.getSource("parcels") as GeoJSONSource | undefined)?.setData(data());
+});
 watch(() => props.highlight, setHighlight);
 watch(
   [mapReady, marketMetric, marketLevel, marketEnd],
@@ -488,7 +506,7 @@ watch(
                 : Number(value).toLocaleString("en-US", {
                     maximumFractionDigits: 2,
                   }),
-            color: palette[index],
+            bin: index,
           },
         };
       });
@@ -501,18 +519,24 @@ watch(
           id: "market-fill",
           type: "fill",
           source: "market",
-          paint: { "fill-color": ["get", "color"], "fill-opacity": 0.6 },
+          paint: {
+            ...paint.value.overlays["market-fill"],
+            "fill-opacity": 0.68,
+          },
         },
-        "groups",
+        config.mapStyle ? "groups" : "names",
       );
       m.addLayer(
         {
           id: "market-outline",
           type: "line",
           source: "market",
-          paint: { "line-color": "#53657b", "line-width": 0.8 },
+          paint: {
+            ...paint.value.overlays["market-outline"],
+            "line-width": 0.8,
+          },
         },
-        "groups",
+        config.mapStyle ? "groups" : "names",
       );
       overlayMessage.value =
         (annualMetric.value
@@ -659,7 +683,12 @@ onBeforeUnmount(() => {
     <button class="map-reset" aria-label="Reset map position" @click="reset">
       <LocateFixed :size="18" />
     </button>
-    <div class="map-key"><i /> Verified parcel centroid</div>
+    <div class="map-key">
+      <i /> Verified parcel centroid
+      <template v-if="points.some(contains)"
+        ><i class="saved-dot" /> Saved</template
+      >
+    </div>
     <div
       v-if="notice || failed || !points.length || truncated"
       class="map-notice"
@@ -685,8 +714,10 @@ onBeforeUnmount(() => {
         >{{ readable(picked.address) || "View property" }} →</NuxtLink
       >
       <p>
-        {{ auctionStatus(picked.status).label }}
-        <template v-if="propertyFacts(picked)"> · {{ propertyFacts(picked) }}</template>
+        <AuctionBadge :status="picked.status" />
+        <template v-if="propertyFacts(picked)">
+          · {{ propertyFacts(picked) }}</template
+        >
       </p>
       <p v-if="picked.estimate != null">
         {{
@@ -714,16 +745,32 @@ onBeforeUnmount(() => {
   top: 3.4rem;
   left: 0.65rem;
   z-index: 2;
-  background: white;
-  color: #162f55;
+  background: var(--map-control);
+  color: var(--ink);
+  border: 1px solid var(--line);
   padding: 0.5rem 0.7rem;
   border-radius: 0.4rem;
   display: grid;
   gap: 0.35rem;
   max-width: 78%;
-  box-shadow: 0 2px 8px #182f4930;
+  box-shadow: var(--shadow);
+  max-height: calc(100% - 8rem);
+  overflow: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.map-key .saved-dot {
+  background: var(--map-saved);
 }
 .market-controls select {
+  display: block;
+  border: 1px solid var(--control-border);
+  background: var(--input);
+  color: var(--ink);
+  border-radius: 4px;
+  padding: 4px;
+  font-size: 12px;
+  appearance: auto;
+  width: 100%;
   max-width: 100%;
 }
 .market-bin {
@@ -735,5 +782,6 @@ onBeforeUnmount(() => {
 .market-bin i {
   width: 0.7rem;
   height: 0.7rem;
+  box-shadow: 0 0 0 1px var(--control-border);
 }
 </style>

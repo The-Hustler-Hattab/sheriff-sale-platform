@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { auctionStatus } from "~~/shared/auction";
 import { benchmarkMoney, reason } from "~~/shared/format";
 import { paths } from "~~/shared/research";
 import type {
@@ -180,7 +179,7 @@ const entries = computed(() =>
             </div>
             <div>
               <dt>Reported status</dt>
-              <dd>{{ auctionStatus(item.status).label }}</dd>
+              <dd><AuctionBadge :status="item.status" /></dd>
               <dd>
                 <a
                   :href="paths.start + '#sale-status'"
@@ -274,9 +273,9 @@ const entries = computed(() =>
                   >{{
                     a.document_type === "LISTINGS" ? "Advertisement" : "Results"
                   }}
-                  · {{ auctionStatus(a.status).label }}</span
+                  · <AuctionBadge :status="a.status" /></span
                 ><span v-if="a.outcome_url"
-                  >Originally {{ auctionStatus(a.source_status).label }}</span
+                  >Originally <AuctionBadge :status="a.source_status" /></span
                 >
               </div>
               <NuxtLink :to="'/listing/' + a.listing_id"

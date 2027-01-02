@@ -36,7 +36,7 @@ const points = computed(() => {
       <polyline
         :points="points.map((p) => p.join(',')).join(' ')"
         fill="none"
-        stroke="#326ab0"
+        stroke="var(--chart-line)"
         stroke-width="2"
       />
       <circle
@@ -45,7 +45,7 @@ const points = computed(() => {
         :cx="p[0]"
         :cy="p[1]"
         r="3"
-        fill="#17458a"
+        fill="var(--chart-point)"
       >
         <title>
           {{ prettyDate(series[i]?.sale_date) }} ·
