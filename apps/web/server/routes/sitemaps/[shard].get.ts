@@ -1,6 +1,7 @@
 import type { Auction, Place } from "~~/shared/types";
 import { archivePath, slug, propertyPath } from "~~/shared/format";
 import { guides } from "~~/shared/guides";
+import library from "#research-library";
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event),
     base = config.apiOrigin + "/api/v1",
@@ -10,6 +11,8 @@ export default defineEventHandler(async (event) => {
     paths.push(
       "/sheriff-sales",
       "/archive",
+      "/guides",
+      ...library.map((article) => "/guides/" + article.slug),
       ...Object.keys(guides).map((k) => "/" + k),
     );
     const [dates, munis, zips] = await Promise.all([

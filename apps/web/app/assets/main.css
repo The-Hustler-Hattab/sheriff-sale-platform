@@ -843,6 +843,33 @@ footer nav a {
   height: 280px;
   position: relative;
 }
+.map-preview:has(.avm) {
+  z-index: 5;
+  max-width: min(340px, calc(100% - 32px));
+  max-height: calc(100% - 100px);
+  overflow: auto;
+}
+.detail-map:has(.map-preview .avm) {
+  height: auto;
+}
+.detail-map .county-map:has(.map-preview .avm) {
+  position: relative;
+  padding-top: 290px;
+}
+.detail-map .county-map .map-canvas {
+  height: 280px;
+  bottom: auto;
+}
+.detail-map .map-preview:has(.avm) {
+  position: static;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+}
+.detail-map .county-map:has(.avm) .map-key {
+  bottom: auto;
+  top: 212px;
+}
 .chart {
   margin: 12px 0;
   color: var(--muted);
@@ -946,8 +973,9 @@ footer nav a {
 }
 @media (max-width: 700px) {
   .mast {
+    flex-direction: column;
     min-height: 58px;
-    padding: 0 14px;
+    padding: 10px 14px 0;
     gap: 8px;
   }
   .brand {
@@ -959,18 +987,21 @@ footer nav a {
     height: 29px;
   }
   .mast nav {
-    gap: 12px;
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
   }
   .mast nav a {
-    min-height: 56px;
+    min-height: 42px;
     font-size: 12px;
   }
-  .mast .browse-link,
+  .mast .guides-link svg,
   .mast nav a span {
     display: none;
   }
   .mast nav a[aria-label] {
     min-width: 30px;
+    justify-content: center;
   }
   .search-head {
     flex-direction: column;

@@ -3,6 +3,7 @@ export function usePageMeta(
   description: MaybeRefOrGetter<string>,
   path: MaybeRefOrGetter<string>,
   noindex: MaybeRefOrGetter<boolean> = false,
+  article?: { image: string; alt: string; title?: string },
 ) {
   const config = useRuntimeConfig().public;
   const canonical = computed(
@@ -15,8 +16,14 @@ export function usePageMeta(
     ogTitle: fullTitle,
     ogDescription: () => toValue(description),
     ogUrl: canonical,
-    ogType: "website",
-    twitterCard: "summary",
+    ogType: article?.title ? "article" : "website",
+    twitterCard: article ? "summary_large_image" : "summary",
+    ...(article && {
+      ogImage: new URL("/guides/" + article.image, config.siteOrigin).href,
+      ogImageAlt: article.alt,
+      twitterImage: new URL("/guides/" + article.image, config.siteOrigin).href,
+      twitterImageAlt: article.alt,
+    }),
     robots: () => (toValue(noindex) ? "noindex, follow" : "index, follow"),
   });
   useHead(() => ({
@@ -34,10 +41,20 @@ export function usePageMeta(
               name: "Property search",
               item: new URL("/sheriff-sales", config.siteOrigin).href,
             },
+            ...(article?.title
+              ? [
+                  {
+                    "@type": "ListItem",
+                    position: 2,
+                    name: "Research Guides",
+                    item: new URL("/guides", config.siteOrigin).href,
+                  },
+                ]
+              : []),
             {
               "@type": "ListItem",
-              position: 2,
-              name: toValue(title),
+              position: article?.title ? 3 : 2,
+              name: article?.title || toValue(title),
               item: canonical.value,
             },
           ],

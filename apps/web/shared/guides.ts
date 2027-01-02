@@ -61,15 +61,23 @@ export const guides: Record<
         "Validated publication requires the estimate, lower and upper prediction bounds, nominal coverage, valuation date, model version, quality indicators and methodology. A separate pipeline must validate predictions on held-out properties.",
       ],
       [
-        "What is available today",
+        "Experimental XGBoost estimates",
+        "Versions beginning with allegheny_residential_xgb use county property characteristics, location and earlier market sales to estimate an ordinary residential sale in nominal dollars. The count covers nearby candidate sales within three miles and 730 days. Local summaries use up to 20. Limited evidence flags missing characteristics or location, sparse sales or higher historical error. Moderate evidence still carries substantial uncertainty.",
+      ],
+      [
+        "Reading the XGBoost range",
+        "The range comes from two separately fitted price quantiles. It contained only 35 of 64 previously inspected sheriff-linked sales in 2026. The historical assessments were old and their release dates could not be confirmed. The valuation date applies even on older listing pages. Treat the estimate as experimental and avoid comparing it directly with the inflation-adjusted size model.",
+      ],
+      [
+        "Countywide OLS benchmark",
         "An optional experimental channel publishes countywide_ols_fhfa_2026q3_v1, a frozen countywide size-only equation for ordinary residential sales in Pittsburgh FHFA 2026 Q3 dollars. Approved estimates take precedence. The property page reports the finished area, observation date and generation date. Older auction pages show a retrospective calculation; original historical data vintages were unverified.",
       ],
       [
-        "Observed errors",
+        "OLS errors",
         "The countywide test covered 37,491 events (MAE $105,560, R² 0.5997). On 286 sheriff-linked events from 264 parcels, MAE was $122,201, R² -0.1044 and mean overestimation $82,343. The 65 pre-listing events are a subset (MAE $133,392, R² -2.0912). Training median price per square foot performed better on sheriff-linked MAE and RMSE. The model omits location, condition, occupancy and renovations.",
       ],
       [
-        "Historical error range",
+        "OLS historical error range",
         "The 10th and 90th percentiles of signed log observed-to-predicted ratios scale the unrounded point. Each reference parcel receives equal total weight and the subject parcel is excluded. The inspected sheriff-linked sample had 80.07% retrospective event coverage. This range cannot guarantee future coverage.",
       ],
       [
@@ -120,6 +128,10 @@ export const guides: Record<
       [
         "Saved properties",
         "Saving a property stores the card on your device using browser local storage. Remove a saved item with its bookmark button or clear site storage in your browser.",
+      ],
+      [
+        "Research checklist",
+        "Checklist progress is stored in this browser, separately for each linked property or listing. Reset the checklist or clear site storage to remove progress. The maximum bid calculator keeps figures in memory only.",
       ],
       [
         "Requests",

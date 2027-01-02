@@ -84,6 +84,8 @@ export const benchmarkMoney = (value: number | null) =>
   value == null ? "Unavailable" : money(Math.round(value / 1000) * 1000);
 export function reason(code: string | null | undefined) {
   const reasons: Record<string, string> = {
+    unsupported_class: "This property is outside the residential model.",
+    invalid_area: "No usable finished living area was reported.",
     pending_parcel_verification: "A verified county parcel link is required.",
     multiparcel_bundle:
       "This record covers multiple parcels. A combined estimate is unavailable.",

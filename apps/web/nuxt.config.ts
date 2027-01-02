@@ -1,8 +1,12 @@
+import { buildLibrary } from "./build/research";
+
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   modules: ["@nuxt/ui"],
   ui: { fonts: false, colorMode: false },
   devtools: { enabled: false },
+  // Rolldown fails to decode the map chunk in Nuxt's stable-entry hook on Linux.
+  experimental: { entryImportMap: false },
   css: ["~/assets/main.css"],
   typescript: { strict: true },
   vite: { ssr: { noExternal: ["lucide-vue-next"] } },
@@ -15,7 +19,11 @@ export default defineNuxtConfig({
       adsEnabled: false,
     },
   },
-  nitro: { compressPublicAssets: true },
+  watch: ["content/guides/**"],
+  nitro: {
+    compressPublicAssets: true,
+    virtual: { "#research-library": buildLibrary(import.meta.dirname) },
+  },
   app: {
     head: {
       htmlAttrs: { lang: "en" },

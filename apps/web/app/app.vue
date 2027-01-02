@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bookmark, LibraryBig } from "lucide-vue-next";
+import { Bookmark, LibraryBig, BookOpen } from "lucide-vue-next";
 const config = useRuntimeConfig().public;
 const { saved } = useFavorites();
 </script>
@@ -14,6 +14,11 @@ const { saved } = useFavorites();
     <nav aria-label="Primary">
       <NuxtLink to="/sheriff-sales" class="browse-link"
         >Property search</NuxtLink
+      ><NuxtLink
+        to="/guides"
+        class="guides-link"
+        :class="{ 'router-link-active': $route.path.startsWith('/guides/') }"
+        ><BookOpen :size="16" /> Research Guides</NuxtLink
       ><NuxtLink to="/archive" aria-label="Auction archive"
         ><LibraryBig :size="16" /> <span>Auction archive</span></NuxtLink
       ><NuxtLink to="/saved"

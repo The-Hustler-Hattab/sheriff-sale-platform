@@ -1,0 +1,50 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sheriff-sale-valuation
+  namespace: sheriff-sale
+spec:
+  schedule: "15 3 * * *"
+  timeZone: America/New_York
+  suspend: true
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 1200
+      backoffLimit: 1
+      template:
+        metadata:
+          labels: {app: sheriff-sale-valuation}
+        spec:
+          automountServiceAccountToken: false
+          imagePullSecrets: [{name: vultr-regcred}]
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: valuation
+              image: REPLACE_WITH_DIGEST
+              args: ["--refresh"]
+              env:
+                - name: AVM_DATABASE_URL
+                  valueFrom: {secretKeyRef: {name: sheriff-avm-worker, key: url}}
+                - name: AVM_READ_SAS
+                  valueFrom: {secretKeyRef: {name: sheriff-avm-worker, key: read-sas}}
+              resources:
+                requests: {cpu: 100m, memory: 256Mi, ephemeral-storage: 256Mi}
+                limits: {cpu: "1", memory: 1Gi, ephemeral-storage: 1Gi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: ["ALL"]}
+              volumeMounts: [{name: scratch, mountPath: /tmp}]
+          volumes:
+            - name: scratch
+              emptyDir: {sizeLimit: 768Mi}
